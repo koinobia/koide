@@ -27,6 +27,10 @@
   }
   window.FamilySupport = {
     url: URL,
+    /* 아이폰 앱(native/) 안인가(앱이 만든 통로가 있을 때). 앱 안에서는 후원 안내 줄을 보이지 않는다(2026-11-30):
+       애플은 앱에서 결제·후원을 앱 밖으로 안내하는 것을 막는다(심사 3.1.1). 웹(사파리·홈 화면 앱)에서는 그대로 보인다.
+       앱 안 결제(IAP) 후원은 출시 뒤에 따로 정한다. */
+    hidden: function () { var m = window.webkit && window.webkit.messageHandlers; return !!(m && (m.familyAuth || m.familyNotify)); },
     /* app: 앱 이름("디다코" 또는 "코이데"). 반환: 본문 카드들의 HTML 글자 */
     html: function (app) {
       inject();
