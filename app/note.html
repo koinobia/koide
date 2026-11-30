@@ -3355,9 +3355,7 @@ button.pg-tag::before { content: ''; position: absolute; inset: -10px; }
       <section class="card mrows"><p class="label">궁금한 것 찾아보기</p>
         ${HELP.map(([q, text, go, to], k) => { const on = S.helpQ === k;
           return `<button class="mrow" data-a="helpq" data-v="${k}" aria-expanded="${on}"><span><b>${q}</b></span><span class="chev" aria-hidden="true">›</span></button>
-            ${on ? `<div class="help-body"><p class="plain">${text}</p><button class="link" data-a="helpgo" data-v="${to}">${go} ›</button></div>` : ''}`; }).join('')}</section>
-      <section class="card"><p class="label">사용 안내서</p><p class="plain">그림과 함께 차근차근 설명한 안내서예요.</p>
-        <a class="link" style="text-decoration:none" href="manual.pdf" target="_blank" rel="noopener">사용 안내서(PDF) ›</a></section>`;
+            ${on ? `<div class="help-body"><p class="plain">${text}</p><button class="link" data-a="helpgo" data-v="${to}">${go} ›</button></div>` : ''}`; }).join('')}</section>`;
   }
   // 더보기의 '내가 기도하는 사람들' 한 줄(동기화 줄과 같은 모양): 앞 세 사람 이름과 사람 수. 누르면 사람 화면으로 간다
   function peopleRow() {
