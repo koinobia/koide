@@ -722,6 +722,7 @@ button.pg-tag::before { content: ''; position: absolute; inset: -10px; }
 <script src="info-tip.js"></script>
 <script src="family-push.js"></script>
 <script src="family-vault.js"></script>
+<script src="family-support.js"></script>
 <script src="ask.js"></script>
 <script src="account-delete.js"></script>
 <script>
@@ -3349,15 +3350,11 @@ button.pg-tag::before { content: ''; position: absolute; inset: -10px; }
         </div></div>
       </div>`;
   }
-  // 후원 안내(더보기 › 후원 안내): 앱 안에는 안내 글만 두고, 후원 방법은 웹사이트(koinobia.com/support/)에서 본다. 요금표·결제 단추는 앱에 두지 않는다(2026-11-30). 디다코 노트와 같은 글
-  const SUPPORT_URL = 'https://koinobia.com/support/';
+  // 후원 안내(더보기 › 후원 안내): 본문 글과 모양은 디다코 노트와 한 파일(family-support.js, FamilySupport)을 같이 쓴다. 여기서는 위 "‹ 더보기"와 제목만 그린다(2026-11-30)
   function supportView() {
     return `<button class="link" data-a="tab" data-v="more" style="align-self:flex-start;margin-bottom:6px">‹ 더보기</button>
       <header class="top"><div><h1>후원 안내</h1></div></header>
-      <section class="card"><p class="label">함께 이어 가는 작은 일</p><p class="plain">코이데는 코이노비아가 만드는 앱이에요. 누구나 부담 없이 쓰도록 광고 없이, 모두에게 같은 기능으로 만들고 있어요.</p><p class="plain" style="margin-top:0">그래도 서버를 돌리고, 소중한 기록을 안전하게 지키고, 앱을 고치고 새로 만드는 일에는 손과 비용이 들어요. 후원은 이 일을 오래 이어 가는 힘이에요.</p></section>
-      <section class="card"><p class="label">후원금은 이렇게 쓰여요</p><ul class="na-keep"><li style="display:block"><b>서버 운영과 기록 보호</b></li><li style="display:block"><b>앱을 고치고 새로 만드는 일</b></li><li style="display:block"><b>교재와 말씀 자료를 만들고 검토하는 일</b></li><li style="display:block"><b>도메인과 사이트 운영</b></li></ul></section>
-      <section class="card"><p class="label">우리가 지키는 것</p><ul class="na-keep"><li><b>마음이 원할 때만</b><span>후원은 언제든 시작하고 멈출 수 있어요. 앱 안에서 후원을 권하는 알림은 보내지 않아요.</span></li><li><b>모두에게 같은 앱</b><span>후원하든 하지 않든 같은 기능을 써요. 후원자만 쓰는 기능이나 등급은 없어요.</span></li><li><b>가장 큰 도움은 기도예요</b><span>이 일을 위해, 그리고 이 앱을 쓰는 공동체를 위해 기도해 주세요.</span></li></ul></section>
-      <section class="card"><p class="label">자세한 안내</p><p class="plain">후원 방법과 후원금 사용 내역은 코이노비아 웹사이트에서 볼 수 있어요.</p><a class="btn wide" style="margin-top:.9em;display:flex;align-items:center;justify-content:center;text-decoration:none" href="${SUPPORT_URL}" target="_blank" rel="noopener">웹사이트에서 보기</a></section>`;
+      ${FamilySupport.html('코이데')}`;
   }
   function helpView() {
     return `<button class="link" data-a="tab" data-v="more" style="align-self:flex-start;margin-bottom:6px">‹ 더보기</button>
