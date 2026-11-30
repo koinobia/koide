@@ -27,7 +27,7 @@
 @supports (-webkit-touch-callout: none) { input, textarea, select { font-size: max(16px, 1em) !important; } }
 /* 두 번 눌러 확대 막기(아이폰 홈 화면 앱). 두 손가락 확대는 허용하고, 3D 무대·큰 그림 등 자기 touch-action을 가진 곳은 그대로 둔다 */
 html { touch-action: manipulation; }
-.wrap { width: 100%; max-width: 1160px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { width: 100%; max-width: var(--w-shell); margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 /* 안쪽 줄 51px + 아래 테두리 1px = 디다코 노트 위쪽 바 52px */
 .topbar .wrap { display: flex; align-items: center; gap: .6em; min-height: 51px; position: relative; }
 .brand { display: inline-flex; align-items: center; gap: .45em; background: none; border: 0; padding: .3em 0; color: var(--ink); cursor: pointer; min-height: 44px; }
@@ -74,7 +74,7 @@ main.wrap { padding-top: 14px; padding-bottom: calc(110px + env(safe-area-inset-
   /* 오른쪽 칸은 따로 스크롤하지 않는다. 화면보다 길면 화면과 함께 내려가다가 칸의 끝이 보이면 거기서 붙는다(stickSide가 top을 정한다) */
   .home-grid .side { grid-column: 2; grid-row: 1; position: sticky; top: calc(4.4em + env(safe-area-inset-top, 0px)); }
   .home-grid .main { grid-column: 1; grid-row: 1; }
-  .two-col { grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; }
+  .two-col { grid-template-columns: minmax(0, 1fr) var(--w-side); gap: var(--w-gap); }
   .two-col .side { position: sticky; top: calc(4.4em + env(safe-area-inset-top, 0px)); }
   .fam-grid.wide { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .card { padding: 1.15em 1.25em; }
@@ -991,7 +991,9 @@ details[open] > :not(summary) { animation: reveal .22s ease-out; }
 .mrow small { flex-basis: 100%; color: var(--ink-2); font-size: .85em; }
 .mrow > .ic, .mrow > .ops-chev { color: var(--ink-2); flex: none; }
 .mrow[aria-expanded="true"] .ops-chev { transform: rotate(180deg); }
-.help-page, .acct-page { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; max-width: 640px; }
+.help-page, .acct-page { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+/* 하위 페이지(코이데 소개·사용법·의견 보내기·계정과 동기화·계정 탈퇴)는 노트와 같은 640px 한 줄을 가운데에 둔다(--w-page, 디다코 교회·공동체와 같다). 뒤로 가기 줄과 제목도 같은 줄 안에 든다. 첫 화면(탭 화면)은 1160px 두 칸 그대로 */
+#main[data-narrow] { max-width: var(--w-page); }
 .help-page .plain { margin: 0; line-height: 1.65; word-break: keep-all; }
 .help-go { min-height: 56px; font-size: 1.1em; font-weight: 700; margin-top: .6em; }
 .folds .fold-body .plain { margin: 0; line-height: 1.65; word-break: keep-all; }
@@ -5655,6 +5657,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
     const tb = $('.today-body'), tbKeep = tb && { id: tb.dataset.id, top: tb.scrollTop };
     svShown = false;
     $('#main').innerHTML = VIEWS[S.view]();
+    $('#main').toggleAttribute('data-narrow', app && ['about', 'help', 'feedback', 'account', 'acctdel'].includes(S.tab));   // 하위 페이지는 한 줄 폭을 좁게(CSS #main[data-narrow])
     svAfterDraw();
     if (app) placeTip();
     // 내 사랑방이 시범 중인지(서버가 월 데이터에 실어 줌). 목사님·운영 화면·모임 화면에는 이 값이 없다

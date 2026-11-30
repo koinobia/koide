@@ -60,7 +60,7 @@ body { margin: 0; background: var(--page); color: var(--ink); font-family: var(-
 button, input, textarea { font: inherit; color: inherit; }
 /* 아이폰에서 빠르게 두세 번 눌러도 화면이 확대되지 않게. 캔버스·3D 무대는 건드리지 않는다 */
 button, a, label, summary, select, input, [role="button"], [data-a], .brand { touch-action: manipulation; }
-.wrap { max-width: 640px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px calc(96px + env(safe-area-inset-bottom, 0px)); }
+.wrap { max-width: var(--w-page); margin: 0 auto; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px calc(96px + env(safe-area-inset-bottom, 0px)); }
 /* 위쪽 막대(공동체 화면과 같은 짜임): 코이데 · 배지(함께하는 곳) · 톱니바퀴(화면 설정) */
 .ic { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .topbar { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top, 0px); transition: transform .25s ease; }
@@ -79,10 +79,10 @@ button, a, label, summary, select, input, [role="button"], [data-a], .brand { to
 @media (min-width: 1000px) {
   .topnav { display: flex; }
   .tabs { display: none !important; }
-  .topbar .wrap { max-width: 1160px; }
-  .wrap.has-top { max-width: 960px; padding-top: 28px; padding-bottom: 56px; }
+  .topbar .wrap { max-width: var(--w-shell); }
+  .wrap.has-top { max-width: var(--w-page); padding-top: 28px; padding-bottom: 56px; }   /* 하위 페이지(소개·사용법·의견 보내기·계정·배지·그물 등)는 640px 한 줄: 디다코 노트와 같다(--w-page). 첫 화면(탭 화면)은 아래 두 칸 틀이 1160px로 넓힌다 */
   /* 오늘 화면: 왼쪽에 오늘 기도할 제목, 오른쪽에 끈과 감사(공동체 '이번 달'과 같은 짜임). 위쪽 메뉴와 같은 폭으로 맞춘다 */
-  .wrap.has-top:has(.t-grid) { max-width: 1160px; }
+  .wrap.has-top:has(.t-grid) { max-width: var(--w-shell); }
   .t-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 0 24px; align-items: start; }
   .t-side { position: sticky; top: calc(4.4em + env(safe-area-inset-top, 0px)); }
 }
@@ -226,8 +226,8 @@ h2 { font-family: var(--f-display); font-size: 1.15em; margin: 0; }
 @media (min-width: 1000px) {
   /* 기도 제목·기도하기·돌아보기·더보기도 같은 두 칸: 왼쪽 본문 + 오른쪽 380px 고정 칸(공동체 .two-col과 같은 짜임). 오른쪽이 화면보다 길면 칸 안에서 스크롤.
      오른쪽 칸(sticky)은 두 칸 틀(.n-two) 전체 안에서 따라 내려오므로, 틀 아래의 전체 폭 카드(.n-end)는 틀 밖(.n-two 바로 다음 형제)에 둔다. 틀 안(2행)에 두면 스크롤할 때 오른쪽 칸이 그 카드를 덮는다 */
-  .wrap.has-top:has(.n-two) { max-width: 1160px; }
-  .n-two { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 0 24px; align-items: start; }
+  .wrap.has-top:has(.n-two) { max-width: var(--w-shell); }
+  .n-two { display: grid; grid-template-columns: minmax(0, 1fr) var(--w-side); gap: 0 var(--w-gap); align-items: start; }
   .n-main, .n-side { display: block; min-width: 0; grid-row: 1; }
   .n-main { grid-column: 1; }
   .n-side { grid-column: 2; position: sticky; top: calc(4.4em + env(safe-area-inset-top, 0px)); max-height: calc(100vh - 5.4em - env(safe-area-inset-top, 0px)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
