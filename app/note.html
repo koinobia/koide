@@ -3059,13 +3059,15 @@ button.pg-tag::before { content: ''; position: absolute; inset: -10px; }
   const BADGE_ART = true;
   const bimg = b => BADGE_ART && !b.noArt ? `<img src="img/badges/${b.k}.webp" alt="" decoding="sync">` : bico(b.ic);
   // 모두 보인다: 받은 배지는 색이 있고, 안 한 배지는 같은 모양이 색 없이 흐리다(.off). 숫자(3/10)나 자물쇠는 없다
+  // 묶음: 처음 해 본 일 · 기념 · 순례길 본선 · 절기 곁길(디다코 나의 배지도 같은 방식으로 묶음 제목 아래 칸을 둔다, ux-common 83번)
+  const BADGE_SEASON = ['p-advent', 'p-lent', 'p-easter'];
+  const BADGE_GROUPS = [['처음 해 본 일', b => b.tut], ['기념', b => b.k.startsWith('m-')], ['순례길 본선', b => b.k.startsWith('p-') && !BADGE_SEASON.includes(b.k)], ['절기 곁길', b => BADGE_SEASON.includes(b.k)]];
   function badgesView() {
     const cell = b => { const on = b.at() != null;
       return `<button class="bdg${on ? '' : ' off'}" data-a="bdg" data-v="${b.k}" aria-label="${esc(b.name)}${on ? '' : ', 아직 못 받았어요'}"><span class="bdg-c" aria-hidden="true">${bimg(b)}</span><span class="bdg-n">${esc(b.name)}</span></button>`; };
     return `<button class="link" data-a="tab" data-v="look" style="align-self:flex-start;margin-bottom:6px">‹ 돌아보기</button>
-      <header class="top"><div><h1>나의 배지</h1></div></header>
-      <section class="card"><p class="label">해 보는 일마다 배지에 색이 들어와요${KoideTip.btn('해 보는 일마다 배지에 색이 들어와요. 배지를 눌러 보세요.', '나의 배지')}</p>
-      <div class="bdgs">${BADGES.map(cell).join('')}</div></section>`;
+      <header class="top"><div><h1>나의 배지${KoideTip.btn('해 보는 일마다 배지에 색이 들어와요. 배지를 눌러 보세요.', '나의 배지')}</h1></div></header>
+      ${BADGE_GROUPS.map(([t, f]) => `<section class="card"><p class="label">${t}</p><div class="bdgs">${BADGES.filter(f).map(cell).join('')}</div></section>`).join('')}`;
   }
   // 배지를 누르면 열리는 작은 창: 받은 배지는 뜻과 받은 날. 안 한 써 보기 배지는 할 일 한 문장과 해 보기 단추, 안 한 기념 배지는 언제 생기는지(닫기만)
   function bdgSheet() {
