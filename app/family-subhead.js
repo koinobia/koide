@@ -15,7 +15,10 @@
     + '.fsh-title + .card,.fsh-title + .fsup{margin-top:18px}'
     /* 위쪽 메뉴(넓은 화면): 교회·공동체 화면이 쓰는 family-ui.css의 .topnav 규칙과 같은 값이다(.92em · 높이 40px · 선택은 600). 노트는 family-ui.css를 안 불러서 여기에 같이 둔다 */
     + '.topnav :is(button,a){display:inline-flex;align-items:center;text-decoration:none;font-family:var(--f-body);font-size:.92em;font-weight:400;background:none;border:0;color:var(--ink-2);padding:.5em .9em;border-radius:var(--r-sm,10px);cursor:pointer;min-height:40px;white-space:nowrap}'
-    + '.topnav :is(button,a).on{background:var(--accent-soft);color:var(--accent);font-weight:600}';
+    + '.topnav :is(button,a).on{background:var(--accent-soft);color:var(--accent);font-weight:600}'
+    /* 단추: family-ui.css의 .btn과 같은 값(높이 44px · 굵기 600 · 둥글기 12px · 옆 여백 1.1em). 큰 단추(.lg, 코이데 .help-go)는 56px · 1.1em · 700. 앱 안 .btn 규칙보다 먼저 이기도록 html을 앞에 붙였다 */
+    + 'html .btn{min-height:var(--touch,44px);padding-top:0;padding-bottom:0;padding-left:1.1em;padding-right:1.1em;border-radius:var(--r-md,12px);font-weight:600}'
+    + 'html .btn.lg,html .btn.help-go{min-height:56px;font-size:1.1em;font-weight:700;border-radius:var(--r-md,12px)}';
   function inject() {
     if (document.getElementById('fsh-css')) return;
     var s = document.createElement('style'); s.id = 'fsh-css'; s.textContent = CSS; document.head.appendChild(s);
