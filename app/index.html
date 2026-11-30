@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
 <script src="font-warm.js"></script>
 <script src="family-flow.js"></script>
+<script src="family-support.js"></script>
 <link rel="stylesheet" href="family-tokens.css">
 <link rel="stylesheet" href="family-ui.css">
 <link rel="stylesheet" href="church-survey.css">
@@ -2258,7 +2259,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
       <p class="wait-links"><a class="link" href="note.html${DEMO_LINK ? '?demo' : ''}">기다리는 동안 노트 쓰기 ›</a>${CHURCHSB ? '<button class="link" data-act="cancellink">신청 취소</button>' : ''}<button class="link" data-act="logout">로그아웃</button></p>`,
     app: () => KOINONIA && S.month && S.month.closed
       ? '<section class="card"><h1>이 공동체는 닫혔어요</h1><a class="btn" href="note.html' + (KOINONIA_DEMO ? '?demo' : '') + '#my-groups">코이데 노트로</a></section>'
-      : ({ home: homeView, mine: mineView, pray: prayView, history: historyView, more: moreView, about: aboutView, help: helpView, praytext: prayTextView, feedback: feedbackView, acctdel: acctDelView, account: accountView, church: churchView, status: statusView, admin: adminView, import: importView, reorg: () => `<div class="rg-wiz">${reorgView()}</div>` })[S.tab]() + (KOINONIA ? careSheet() : '') + mvGroupSheet()
+      : ({ home: homeView, mine: mineView, pray: prayView, history: historyView, more: moreView, about: aboutView, support: supportView, help: helpView, praytext: prayTextView, feedback: feedbackView, acctdel: acctDelView, account: accountView, church: churchView, status: statusView, admin: adminView, import: importView, reorg: () => `<div class="rg-wiz">${reorgView()}</div>` })[S.tab]() + (KOINONIA ? careSheet() : '') + mvGroupSheet()
   };
   // 고른 가정: 사랑방 가정, 또는 '목사님·장로님으로 들어가기'에서 고른 교역자 가정
   const famPicked = () => S.pick.staff ? (dept().staff || []).find(f => f.id === S.pick.familyId) : S.rooms.find(x => x.id === S.pick.roomId).families.find(f => f.id === S.pick.familyId);
@@ -3790,7 +3791,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
             ${KoidePilot.moreRows()}
           </section>
           ${S.grp && !KOINONIA ? '' : `<p class="more-h">코이데</p>
-          <section class="card mrows">${row('tab', 'about', '코이데 소개', '')}${row('tab', 'help', '사용법', '')}${row('tab', 'feedback', '의견 보내기', '')}<a class="mrow" style="text-decoration:none;color:inherit;border-top:1px solid var(--line)" href="${PRIVACY_URL}" target="_blank" rel="noopener"><span><b>개인정보 처리방침</b></span>${ICON.chevR}</a></section>`}
+          <section class="card mrows">${row('tab', 'about', '코이데 소개', '')}${row('tab', 'help', '사용법', '')}${row('tab', 'feedback', '의견 보내기', '')}<a class="mrow" style="text-decoration:none;color:inherit;border-top:1px solid var(--line)" href="${PRIVACY_URL}" target="_blank" rel="noopener"><span><b>개인정보 처리방침</b></span>${ICON.chevR}</a>${row('tab', 'support', '후원 안내', '')}</section>`}
         </div></div>`;
   }
 
@@ -5214,6 +5215,12 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
     catch (e) { A.busy = false; A.err = (e && e.message) || '탈퇴하지 못했어요. 잠시 뒤 다시 해 주세요.'; return render(); }
     await acctDelCleanup(who); S.ad = null; S.view = 'acctdone'; S.tab = 'home'; render(); window.scrollTo(0, 0);
   }
+  // 후원 안내(더보기 › 후원 안내): 본문 글과 모양은 두 노트와 한 파일(family-support.js, FamilySupport)을 같이 쓴다. 여기서는 위 "더보기" 링크와 제목만 그린다(2026-11-30)
+  function supportView() {
+    return `<button class="link back" data-act="tab" data-v="more">${ICON.chevL}더보기</button>
+      <div class="page-top"><div><h1>후원 안내</h1></div></div>
+      <div style="margin-top:12px">${FamilySupport.html('코이데')}</div>`;
+  }
   function feedbackView() {
     const F = S.fb || (S.fb = { kind: '이랬으면', text: '', named: false });
     return `<button class="link back" data-act="tab" data-v="more">${ICON.chevL}더보기</button>
@@ -5450,7 +5457,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
   // 화면 설정 한 벌(톱니 메뉴와 더보기가 같이 쓴다): 화면 모드 · 색 테마 · 디자인 · 큰 글씨, 칸마다 이름표(ux-common 50번)
   const screenControls = () => `${themeControls(true)}<div><p class="mlabel">큰 글씨</p>${bigControls()}</div>`;
 
-  const tabOn = (t = S.tab) => S.op || ['import', 'status', 'admin', 'reorg', 'about', 'help', 'church', 'feedback', 'acctdel', 'account', 'praytext'].includes(t) ? 'more' : t;
+  const tabOn = (t = S.tab) => S.op || ['import', 'status', 'admin', 'reorg', 'about', 'support', 'help', 'church', 'feedback', 'acctdel', 'account', 'praytext'].includes(t) ? 'more' : t;
   // 위 막대 이름표의 이름(2026-11-23, 디다코와 같게): 교회 화면에서는 교회 이름만 보인다. 사랑방·부서 이름은 제목 윗글과 더보기에 있다. 모임 화면은 다른 곳이라 모임 이름을 보인다. 교회 이름을 모르면(데모는 "예시교회") 사랑방·부서 이름, 그것도 없으면 "코이데 교회"
   function badgeName() {
     const M = S.month, me = M.me;
@@ -5657,7 +5664,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
     const tb = $('.today-body'), tbKeep = tb && { id: tb.dataset.id, top: tb.scrollTop };
     svShown = false;
     $('#main').innerHTML = VIEWS[S.view]();
-    $('#main').toggleAttribute('data-narrow', app && ['about', 'help', 'feedback', 'account', 'acctdel'].includes(S.tab));   // 하위 페이지는 한 줄 폭을 좁게(CSS #main[data-narrow])
+    $('#main').toggleAttribute('data-narrow', app && ['about', 'support', 'help', 'feedback', 'account', 'acctdel'].includes(S.tab));   // 하위 페이지는 한 줄 폭을 좁게(CSS #main[data-narrow])
     svAfterDraw();
     if (app) placeTip();
     // 내 사랑방이 시범 중인지(서버가 월 데이터에 실어 줌). 목사님·운영 화면·모임 화면에는 이 값이 없다
