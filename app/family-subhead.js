@@ -1,4 +1,5 @@
-/* 하위 화면 머리: "‹ 앞 화면" 링크와 화면 제목. 디다코 노트와 코이데 노트가 이 한 파일을 같이 쓴다(2026-11-30).
+/* 화면 머리: 탭 첫 화면의 제목(.fsh-tab, 휴대폰 22px·넓은 화면 26px)과, 하위 화면의 "‹ 앞 화면" 링크·제목(.fsh-back·.fsh-title)을 모은다.
+ * 하위 화면 머리: "‹ 앞 화면" 링크와 화면 제목. 디다코 노트와 코이데 노트가 이 한 파일을 같이 쓴다(2026-11-30).
  * 모양은 디다코 노트의 것이 기준이다(제목 30px 바탕체 굵게, 링크는 테마색 보통 굵기 16px와 꺾쇠 그림).
  * 쓰는 법: FamilySubhead.back('더보기', '#/more')  → 주소로 가는 링크(디다코 방식)
  *          FamilySubhead.back('더보기', 'more')     → 같은 화면 안에서 탭을 바꾸는 단추(코이데 방식, data-a="tab" data-v="more")
@@ -8,6 +9,8 @@
   var CHEV = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
   var CSS = ''
     + '.fsh-back{align-self:flex-start;min-height:44px;margin-left:-6px;padding:0 6px;background:none;border:0;color:var(--accent);font:500 1rem var(--f-body);display:inline-flex;align-items:center;gap:2px;text-decoration:none;cursor:pointer}'
+    + '.fsh-tab{font:700 1.375rem/1.4 var(--f-display);margin:0}'
+    + '@media (min-width:1000px){.fsh-tab{font-size:1.625rem}}'
     + '.fsh-title{font:700 1.875rem/1.3 var(--f-display);margin:14px 0 0;color:var(--ink)}'
     + '.fsh-title + .card,.fsh-title + .fsup{margin-top:18px}';
   function inject() {
