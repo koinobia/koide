@@ -51,7 +51,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
   --accent: #7CC2B7; --accent-mid: #3F7C73; --accent-soft: #1E3934; --on-accent: #0F1A18;
   --warm: #E2A563; --warm-soft: #3A2C1B; --shadow: rgba(0, 0, 0, .5); --leader: #B6A8EA; --private: #252E2B; --neu-hi: rgba(255, 255, 255, .06); --neu-lo: rgba(0, 0, 0, .6); --wood: #7A5636; --wood-back: #3A2E24; --plaque: #2B2620; --linen: #3A3328; color-scheme: dark; }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html { font-size: var(--base); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }   /* rem이 기본 글씨(--base)를 따라가게 한다: 큰 글씨 모드에서 위쪽 메뉴·화면 제목·단추가 함께 커진다(디다코 노트와 같다, 2026-11-30) */
 /* 두 번 눌러 확대 막기(아이폰 홈 화면 앱). 두 손가락 확대는 허용하고, 3D 무대·큰 그림 등 자기 touch-action을 가진 곳은 그대로 둔다 */
 html { touch-action: manipulation; }
 /* 시트를 열어 스크롤을 잠가도 스크롤 막대 자리가 그대로라 화면이 옆으로 흔들리지 않는다 */
