@@ -289,7 +289,7 @@ body.wbig-open { overflow: hidden; }
 .ab-lead { margin: .4em auto 0; max-width: 34em; font-family: var(--f-display); line-height: 1.75; word-break: keep-all; text-wrap: pretty; }
 .ab-cols { display: grid; gap: 12px; align-items: start; }
 .ab-cols .col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-@media (min-width: 900px) { .ab-cols { grid-template-columns: 1fr 1fr; gap: 16px; } }
+/* 소개는 하위 페이지(640px 한 줄)라 카드를 두 단으로 나누지 않는다(ux-common 84번) */
 .ab-ex { max-width: 340px; margin: 0 auto; }
 .ab-ex .cord-head { display: none; }
 .ab-go { align-self: flex-start; display: inline-flex; align-items: center; gap: .15em; font-size: .85em; }
