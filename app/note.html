@@ -73,9 +73,7 @@ button, a, label, summary, select, input, [role="button"], [data-a], .brand { to
 .brand-name { font-family: var(--f-display); font-size: 1.05em; font-weight: 700; white-space: nowrap; }
 .spacer { flex: 1; }
 .topnav { display: none; gap: .2em; margin-left: 1.2em; }
-/* 위쪽 메뉴 글씨: 디다코 노트(.tm)와 같은 14px·500, 선택은 700. 높이 44px, 옆 여백 12px(2026-11-30) */
-.topnav button { font: 500 .875rem var(--f-body); background: none; border: 0; color: var(--ink-2); padding: 0 12px; border-radius: 10px; cursor: pointer; min-height: 44px; white-space: nowrap; }
-.topnav button.on { background: var(--accent-soft); color: var(--accent-deep, var(--accent)); font-weight: 700; }
+/* 위쪽 메뉴 글씨 모양은 공용 family-subhead.js(교회·공동체의 family-ui.css와 같은 값)가 정한다 */
 /* PC(공동체 화면과 같은 1000px): 아래 탭 대신 위쪽 메뉴, 내용은 가운데 한 칸을 넓게 */
 @media (min-width: 1000px) {
   .topnav { display: flex; }
