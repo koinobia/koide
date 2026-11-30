@@ -1,0 +1,26 @@
+/* 하위 화면 머리: "‹ 앞 화면" 링크와 화면 제목. 디다코 노트와 코이데 노트가 이 한 파일을 같이 쓴다(2026-11-30).
+ * 모양은 디다코 노트의 것이 기준이다(제목 30px 바탕체 굵게, 링크는 테마색 보통 굵기 16px와 꺾쇠 그림).
+ * 쓰는 법: FamilySubhead.back('더보기', '#/more')  → 주소로 가는 링크(디다코 방식)
+ *          FamilySubhead.back('더보기', 'more')     → 같은 화면 안에서 탭을 바꾸는 단추(코이데 방식, data-a="tab" data-v="more")
+ *          FamilySubhead.title('후원 안내', 덧붙일 HTML)  → <h1> 제목. 덧붙일 것은 ⓘ 같은 작은 단추
+ * 글자 크기·색·여백을 앱 쪽에서 따로 정하지 않는다. 고칠 때는 원본(gbs/shared/family-ui/)만 고치고 sync.sh로 복사한다. */
+(function () {
+  var CHEV = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+  var CSS = ''
+    + '.fsh-back{align-self:flex-start;min-height:44px;margin-left:-6px;padding:0 6px;background:none;border:0;color:var(--accent);font:500 1rem var(--f-body);display:inline-flex;align-items:center;gap:2px;text-decoration:none;cursor:pointer}'
+    + '.fsh-title{font:700 1.875rem/1.3 var(--f-display);margin:14px 0 0;color:var(--ink)}'
+    + '.fsh-title + .card,.fsh-title + .fsup{margin-top:18px}';
+  function inject() {
+    if (document.getElementById('fsh-css')) return;
+    var s = document.createElement('style'); s.id = 'fsh-css'; s.textContent = CSS; document.head.appendChild(s);
+  }
+  inject();
+  window.FamilySubhead = {
+    back: function (label, target) {
+      inject();
+      if (String(target).charAt(0) === '#') return '<a class="fsh-back" href="' + target + '">' + CHEV + label + '</a>';
+      return '<button class="fsh-back" type="button" data-a="tab" data-v="' + target + '">' + CHEV + label + '</button>';
+    },
+    title: function (text, after) { inject(); return '<h1 class="fsh-title">' + text + (after || '') + '</h1>'; }
+  };
+})();
