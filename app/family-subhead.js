@@ -18,7 +18,9 @@
     + '.topnav :is(button,a).on{background:var(--accent-soft);color:var(--accent);font-weight:600}'
     /* 단추: family-ui.css의 .btn과 같은 값(높이 44px · 굵기 600 · 둥글기 12px · 옆 여백 1.1em). 큰 단추(.lg, 코이데 .help-go)는 56px · 1.1em · 700. 앱 안 .btn 규칙보다 먼저 이기도록 html을 앞에 붙였다 */
     + 'html .btn{min-height:var(--touch,44px);padding-top:0;padding-bottom:0;padding-left:1.1em;padding-right:1.1em;border-radius:var(--r-md,12px);font-weight:600}'
-    + 'html .btn.lg,html .btn.help-go{min-height:56px;font-size:1.1em;font-weight:700;border-radius:var(--r-md,12px)}';
+    + 'html .btn.lg,html .btn.help-go{min-height:56px;font-size:1.1em;font-weight:700;border-radius:var(--r-md,12px)}'
+    /* 작은 단추: family-ui.css의 .btn.small과 같은 값(높이 36px · .88em · 둥글기 10px · 옆 여백 .8em). 디다코 노트의 .sm2도 같은 단추다 */
+    + 'html .btn.small,html .btn.sm2{min-height:36px;padding-left:.8em;padding-right:.8em;font-size:.88em;border-radius:var(--r-sm,10px)}';
   function inject() {
     if (document.getElementById('fsh-css')) return;
     var s = document.createElement('style'); s.id = 'fsh-css'; s.textContent = CSS; document.head.appendChild(s);
