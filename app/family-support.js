@@ -218,9 +218,10 @@
   function introView() {
     var t = thanks(), line = '';
     if (subNow()) {
+      // 감사 상자(2026-12-01, 사용자가 정한 형태): 몇 번째인지는 서버가 알려 준 뒤에만 넣는다
       line = '<div class="fo-thanks"><b>함께해 주셔서 고맙습니다.</b>'
-        + '<p>' + (sub.since ? ym(sub.since) + '부터 ' : '') + '매달 마음을 보태 주고 계십니다.' + (sub.rank ? ' ' + sub.rank + '번째로 동참해 주셨습니다.' : '') + ' 보내 주신 마음은 서버와 앱, 교재를 오래 이어 가는 데 쓰겠습니다.</p>'
-        + '<p>이번 동참은 ' + md(sub.until) + '까지 이어집니다. 해지는 아이폰 설정 앱의 "구독"에서 언제든 할 수 있습니다.</p></div>';
+        + '<p>' + (sub.rank ? sub.rank + '번째로 ' : '') + '동참해 주셨습니다. 보내 주신 마음은 서버와 앱, 교재를 오래 이어 가는 데 쓰겠습니다.</p>'
+        + '<p>' + (sub.since ? ym(sub.since) + '부터 ' : '') + '매달 마음을 보태 주고 계십니다. 이번 동참은 ' + md(sub.until) + '까지 이어집니다. 해지는 아이폰 설정의 "구독"에서 언제든 할 수 있습니다.</p></div>';
     } else if (t) {
       line = '<div class="fo-thanks"><b>함께해 주셔서 고맙습니다.</b><p>' + t.y + '년 ' + t.m + '월에 마음을 보내 주셨습니다. 보내 주신 마음은 서버와 앱, 교재를 오래 이어 가는 데 쓰겠습니다.</p></div>';
     }
@@ -231,10 +232,9 @@
       + '<section class="fo-sec"><h2 class="fo-hd"><i>' + HEART + '</i>어떤 사역인가요?</h2>' + aboutHtml() + '</section>'
       + statsHtml()
       + '<section class="fo-sec"><h2 class="fo-hd"><i>' + HEART + '</i>보내 주신 마음은 어디에 쓰이나요?</h2>'
-      + '<p class="fo-p">광고를 넣으면 말씀 앞에 앉은 조용한 시간에 다른 것이 끼어듭니다. 그래서 광고 없이, 함께해 주시는 분들의 마음으로 이어 가기로 했습니다.</p>'
-      + '<p class="fo-p">서버를 돌리고, 소중한 기록을 안전하게 지키고, 앱을 고치고 새로 만드는 일이 날마다 이어집니다.</p>'
+      + '<p class="fo-p">이 앱에는 광고가 없습니다. 말씀 앞에 앉은 조용한 시간에 다른 것이 끼어들지 않도록, 함께해 주시는 분들의 마음으로 이어 갑니다. 서버를 돌리고, 기록을 지키고, 앱을 고치고, 교재를 만드는 일은 날마다 이어집니다.</p>'
       + '<div class="fo-uses">' + uses + '</div>'
-      + '<p class="fo-p">마음을 보내 주셔도 앱의 기능은 같습니다. 쓰시다가 바라는 점이 있으면 응원 글로 알려 주세요.</p></section>'
+      + '<p class="fo-p">마음을 보내 주셔도 앱의 기능은 같습니다. 금액이 아니어도 괜찮습니다. 응원 한 줄과 기도가 가장 큰 힘이 됩니다.</p></section>'
       + '<div class="fo-bot"><div><button class="fo-btn" type="button" data-fs-go="cheer">응원 보내기</button><button class="fo-btn p" type="button" data-fs-go="amount">동참하기</button></div></div>';
   }
   function cheerView() {
