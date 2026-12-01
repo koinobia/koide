@@ -3495,8 +3495,7 @@ button.pg-tag::before { content: ''; position: absolute; inset: -10px; }
     const head = `<div class="sync-h"><h2>동기화 켜기</h2>${sw}</div>`;
     if (!conn) return `<section class="card" style="margin-top:12px">${head}
       <p class="sync-st off"><i class="dot" aria-hidden="true"></i><span>켜면 기기를 바꿔도 기록이 이어져요</span></p>
-      ${S.syncMsg ? `<p class="sync-st"><i class="dot err" aria-hidden="true"></i><span>${esc(S.syncMsg)}</span></p>` : ''}${SYNC_LOCK}
-      <div class="sync-act"><button class="btn small" data-a="vstart"${S.vbusy ? ' disabled' : ''}>${churchless() ? (S.sbIn === false ? '로그인하고 켜기' : '켜기') : getToken() ? '켜기' : '카카오로 로그인하고 켜기'}</button></div></section>`;
+      ${S.syncMsg ? `<p class="sync-st"><i class="dot err" aria-hidden="true"></i><span>${esc(S.syncMsg)}</span></p>` : ''}${SYNC_LOCK}</section>`;
     const cut = '<button class="quiet-link" data-a="cutopen">연결 끊기</button>';
     if (paused) return `<section class="card" style="margin-top:12px">${head}
       <p class="sync-st off"><i class="dot" aria-hidden="true"></i><span>동기화하지 않아요. 이 기기의 기록은 그대로 있고, 켜면 이어서 동기화해요.</span></p>${SYNC_LOCK}
