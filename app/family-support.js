@@ -19,6 +19,9 @@
     + '.fsup .fs-keep b{color:var(--accent)}'
     + '.fsup .fs-tiers{display:flex;flex-direction:column;gap:var(--sp-2,8px)}'
     + '.fsup .fs-btn:disabled{opacity:.5}'
+    + '.fsup .fs-tier{flex-direction:column;gap:2px;min-height:64px;padding:10px 20px;white-space:normal;text-align:center}'
+    + '.fsup .fs-tier b{font-size:1.05rem}'
+    + '.fsup .fs-tier span{font-weight:400;font-size:.86em;opacity:.92}'
     + '.fsup .fs-note{margin:0;font-size:.84em;line-height:1.6;color:var(--ink-2);word-break:keep-all}'
     + '.fsup .fs-status{margin:0;min-height:1.4em;font-size:.9em;line-height:1.5;color:var(--ink)}'
     + '.fsup .fs-btn{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;min-height:48px;padding:0 20px;border:0;border-radius:var(--r-md,12px);background:var(--accent);color:var(--on-accent);font-weight:600;font-size:1rem;text-decoration:none;white-space:nowrap;cursor:pointer}';
@@ -37,7 +40,8 @@
   var IH = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.familyIap;
   var IAP = !!IH;
   var PREFIX = window.FAMILY_IAP_PREFIX || 'didako.support.';
-  var TIERS = [['5000', '5,000원'], ['15000', '15,000원'], ['30000', '30,000원']];   // 앱스토어 커넥트의 소비형 상품 3개(상품 ID = PREFIX + 숫자)와 같아야 한다
+  // 앱스토어 커넥트의 소비형 상품 3개(상품 ID = PREFIX + 숫자)와 같아야 한다. 두 번째 칸은 금액마다 붙는 친근한 한 줄(비블레시아처럼, 2026-12-01)
+  var TIERS = [['5000', '차 한 잔 나누는 마음'], ['15000', '따뜻한 밥 한 끼 나누는 마음'], ['30000', '교재 한 권 보태는 마음']];
   var THANKS_KEY = 'family-support-thanks';
   var iSeq = 0, iWait = {}, prices = null, busy = false;   // prices: 상품 ID → 현지 가격 글자(null이면 아직 불러오는 중, {}이면 상품이 없음)
   function icall(op, data, ms) {
@@ -66,7 +70,7 @@
       if (box) {
         if (prices === null) box.innerHTML = '<p class="fs-note">불러오는 중…</p>';
         else {
-          var h = TIERS.map(function (t) { var id = PREFIX + t[0]; return prices[id] ? '<button type="button" class="btn fs-btn" data-fs-buy="' + id + '"' + (busy ? ' disabled' : '') + '>한 번 ' + prices[id] + '으로 함께하기</button>' : ''; }).join('');
+          var h = TIERS.map(function (t) { var id = PREFIX + t[0]; return prices[id] ? '<button type="button" class="btn fs-btn fs-tier" data-fs-buy="' + id + '"' + (busy ? ' disabled' : '') + '><b>한 번 ' + prices[id] + '</b><span>' + t[1] + '</span></button>' : ''; }).join('');
           box.innerHTML = h || '<p class="fs-note">지금은 후원을 열 수 없어요. 잠시 뒤 다시 와 주세요.</p>';
         }
       }
