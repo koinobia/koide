@@ -35,7 +35,22 @@
     + '.fsov .fo-app{margin:var(--sp-4,16px) 0 0;text-align:center;font-size:.8em;font-weight:600;letter-spacing:.14em;color:var(--accent)}'
     + '.fsov .fo-title{margin:var(--sp-3,12px) 0 0;font-size:var(--fs-title,1.65em);line-height:1.35;font-weight:800;word-break:keep-all}'
     + '.fsov .fo-title.c{text-align:center}'
-    + '.fsov .fo-thanks{margin:var(--sp-4,16px) 0 0;padding:var(--sp-3,12px) var(--sp-4,16px);border-radius:var(--r-md,12px);background:var(--accent-soft);color:var(--ink);font-size:.92em;line-height:1.6;word-break:keep-all}'
+    + '.fsov .fo-thanks{margin:var(--sp-5,24px) 0 0;padding:var(--sp-4,16px) var(--sp-4,16px) var(--sp-3,12px);border-radius:var(--r-lg,16px);background:var(--accent-soft);color:var(--ink);line-height:1.75;word-break:keep-all}'
+    + '.fsov .fo-thanks b{display:block;margin-bottom:var(--sp-2,8px);font-size:1.05em}'
+    + '.fsov .fo-thanks p{margin:0 0 var(--sp-2,8px);font-size:.94em}'
+    + '.fsov .fo-card small em{font-style:normal;font-weight:600;color:var(--accent)}'
+    // 화면 전환: 앞으로 가면 오른쪽에서, 뒤로 가면 왼쪽에서 미끄러져 들어오고, 처음 열 때는 아래에서 올라온다. 아래 고정 단추는 움직이지 않고 흐려지며 나타난다
+    + '@keyframes fo-fwd{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}'
+    + '@keyframes fo-back{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}'
+    + '@keyframes fo-up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}'
+    + '@keyframes fo-fade{from{opacity:0}to{opacity:1}}'
+    + '.fsov .fo-in-fwd>:not(.fo-bot){animation:fo-fwd .3s cubic-bezier(.2,.8,.2,1)}'
+    + '.fsov .fo-in-back>:not(.fo-bot){animation:fo-back .3s cubic-bezier(.2,.8,.2,1)}'
+    + '.fsov .fo-in-up>:not(.fo-bot){animation:fo-up .34s cubic-bezier(.2,.8,.2,1)}'
+    + '.fsov .fo-in-fwd>.fo-bot,.fsov .fo-in-back>.fo-bot,.fsov .fo-in-up>.fo-bot,.fsov .fo-in-fade .fo-cards,.fsov .fo-in-fade .fo-dots,.fsov .fo-in-fade .fo-partner{animation:fo-fade .3s ease-out}'
+    + '.fsov .fo-btn,.fsov .fo-card,.fsov .fo-ic{transition:transform .12s ease,background-color .2s ease,border-color .2s ease}'
+    + '.fsov .fo-btn:active:not(:disabled),.fsov .fo-card:active{transform:scale(.98)}'
+    + '@media (prefers-reduced-motion:reduce){.fsov *{animation:none!important;transition:none!important}}'
     + '.fsov .fo-sec{margin-top:var(--sp-5,24px) }'
     + '.fsov .fo-sec+.fo-sec{margin-top:36px}'
     + '.fsov .fo-hd{display:flex;align-items:center;gap:10px;margin:0 0 var(--sp-3,12px);font-size:1.2em;font-weight:800}'
@@ -185,25 +200,41 @@
     }).join('');
     if (!rows) return '';
     return '<section class="fo-sec"><h2 class="fo-hd"><i>' + HEART + '</i>어떤 일이 일어나고 있나요?</h2>'
-      + '<p class="fo-p">지금까지 이렇게 함께하고 있어요.</p><div class="fo-rows">' + rows + '</div>'
-      + '<p class="fo-note">합계만 보여요. 작은 숫자는 보이지 않아요.</p></section>';
+      + '<p class="fo-p">지금까지 이렇게 함께하고 있습니다.</p><div class="fo-rows">' + rows + '</div>'
+      + '<p class="fo-note">합계만 보입니다. 작은 숫자는 보이지 않습니다.</p></section>';
+  }
+  // 소개 글: 코이노비아 웹사이트의 문체(합쇼체, 담담하게, 쉼표로 이어 가는 반복 리듬)로 쓴다. 앱마다 기획 의도가 달라 글이 둘이다
+  function aboutHtml() {
+    var P = function (t) { return '<p class="fo-p">' + t + '</p>'; };
+    if (/코이데/.test(curApp)) {
+      return P('코이데는 기도제목을 적고 함께 기도하는 앱입니다. 기도는 응답으로 이어지고, 응답은 다시 기도로 돌아옵니다.')
+        + P('혼자서는 이어 가기 어려운 기도를 사랑방이 곁에서 붙들어 줍니다. 기도한 날은 그림이 자라고, 같은 날 함께 기도하면 서로의 자리가 환해집니다. 서로를 비교하지도, 순위를 매기지도 않습니다.')
+        + P('기도제목은 내 폰에서 잠가서 맡기기 때문에 나만 볼 수 있습니다. 광고 없이, 모두에게 같은 기능으로 오래 가꾸어 가려 합니다.');
+    }
+    return P('디다코는 말씀 앞에서 생긴 궁금증을 붙잡았다가, 답을 만나는 순간까지 함께 걷는 앱입니다. 예수님도 질문으로 가르치셨습니다. 질문을 품는 일에는 값이 있다고 믿습니다.')
+      + P('답이 바로 오지 않아도 괜찮습니다. 품고 있는 질문은 실패가 아니라 걸어가는 중입니다. 몇 해가 걸려도 그 시간은 그대로 쌓입니다.')
+      + P('기록은 내 폰에서 잠가서 맡기기 때문에 나만 볼 수 있습니다. 교재와 모임은 교회와 공동체가 함께합니다. 광고 없이, 모두에게 같은 기능으로 오래 가꾸어 가려 합니다.');
   }
   function introView() {
     var t = thanks(), line = '';
-    if (subNow()) line = '<p class="fo-thanks"><b>지금 함께하는 분이에요.</b> ' + (sub.since ? ym(sub.since) + '부터 이어 오고 있어요. ' : '') + md(sub.until) + '까지 이어져요. ' + (sub.rank ? sub.rank + '번째로 함께해 주셨어요. ' : '') + '이 글은 나에게만 보여요.</p>';
-    else if (t) line = '<p class="fo-thanks">' + t.y + '년 ' + t.m + '월에 함께해 주셨어요. 고마워요. 이 글은 나에게만 보여요.</p>';
+    if (subNow()) {
+      line = '<div class="fo-thanks"><b>함께해 주셔서 고맙습니다.</b>'
+        + '<p>' + (sub.since ? ym(sub.since) + '부터 ' : '') + '매달 마음을 보태 주고 계십니다.' + (sub.rank ? ' ' + sub.rank + '번째로 동참해 주셨습니다.' : '') + ' 보내 주신 마음은 서버와 앱, 교재를 오래 이어 가는 데 쓰겠습니다.</p>'
+        + '<p>이번 동참은 ' + md(sub.until) + '까지 이어집니다. 해지는 아이폰 설정 앱의 "구독"에서 언제든 할 수 있습니다.</p></div>';
+    } else if (t) {
+      line = '<div class="fo-thanks"><b>함께해 주셔서 고맙습니다.</b><p>' + t.y + '년 ' + t.m + '월에 마음을 보내 주셨습니다. 보내 주신 마음은 서버와 앱, 교재를 오래 이어 가는 데 쓰겠습니다.</p></div>';
+    }
     var uses = USES.map(function (u, i) { return '<div class="fo-use">' + USE_SVG[i] + '<span>' + u + '</span></div>'; }).join('');
     return '<div class="fo-top r"><button class="fo-ic" type="button" data-fs-close aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
       + '<p class="fo-app">' + esc(curApp) + '</p><h1 class="fo-title c">사역에 동참해 주세요</h1>'
       + '<img class="fo-photo" src="' + IMG_BASE + 'photo.jpg" alt="" onerror="this.remove()">' + line
-      + '<section class="fo-sec"><h2 class="fo-hd"><i>' + HEART + '</i>어떤 사역인가요?</h2>'
-      + '<p class="fo-p">' + esc(curApp) + '는 말씀과 기도 앞에서 신앙 공동체가 서로 이어지도록 돕는 앱이에요. 광고 없이, 누구에게나 같은 기능으로 만들고 있어요.</p>'
-      + '<p class="fo-p">이 일은 함께해 주시는 분들의 마음으로 이어 가요.</p></section>'
+      + '<section class="fo-sec"><h2 class="fo-hd"><i>' + HEART + '</i>어떤 사역인가요?</h2>' + aboutHtml() + '</section>'
       + statsHtml()
       + '<section class="fo-sec"><h2 class="fo-hd"><i>' + HEART + '</i>보내 주신 마음은 어디에 쓰이나요?</h2>'
-      + '<p class="fo-p">광고를 넣으면 말씀 앞에 앉은 조용한 시간에 다른 것이 끼어들어요. 그래서 광고 없이, 함께해 주시는 분들의 마음으로 이어 가기로 했어요.</p>'
+      + '<p class="fo-p">광고를 넣으면 말씀 앞에 앉은 조용한 시간에 다른 것이 끼어듭니다. 그래서 광고 없이, 함께해 주시는 분들의 마음으로 이어 가기로 했습니다.</p>'
+      + '<p class="fo-p">서버를 돌리고, 소중한 기록을 안전하게 지키고, 앱을 고치고 새로 만드는 일이 날마다 이어집니다.</p>'
       + '<div class="fo-uses">' + uses + '</div>'
-      + '<p class="fo-p">마음을 보내 주셔도 앱의 기능은 같아요. 쓰시다가 바라는 점이 있으면 응원 글로 알려 주세요.</p></section>'
+      + '<p class="fo-p">마음을 보내 주셔도 앱의 기능은 같습니다. 쓰시다가 바라는 점이 있으면 응원 글로 알려 주세요.</p></section>'
       + '<div class="fo-bot"><div><button class="fo-btn" type="button" data-fs-go="cheer">응원 보내기</button><button class="fo-btn p" type="button" data-fs-go="amount">동참하기</button></div></div>';
   }
   function cheerView() {
@@ -225,10 +256,10 @@
     else {
       TIERS.forEach(function (t, i) {
         var id = pid(i); if (!prices[id]) return; any = true;
-        var mine = id === cur, on = ui.pick === id || mine;
-        rows += '<button type="button" class="fo-card' + (on ? ' on' : '') + '" data-fs-pick="' + id + '"' + (busy || mine ? ' disabled' : '') + ' aria-pressed="' + on + '">'
+        var mine = id === cur, on = ui.pick === id;
+        rows += '<button type="button" class="fo-card' + (on ? ' on' : '') + '" data-fs-pick="' + id + '"' + (busy ? ' disabled' : '') + ' aria-pressed="' + on + '">'
           + '<span class="fo-pic">' + PIC_SVG[i] + '<img src="' + IMG_BASE + PIC_KEYS[i] + '.png" alt="" onerror="this.remove()"></span>'
-          + '<span><b>' + (m ? '월 ' : '') + esc(prices[id]) + '</b><small>' + (mine ? '지금 함께하는 중이에요' : t[m ? 2 : 3]) + '</small></span>'
+          + '<span><b>' + (m ? '월 ' : '') + esc(prices[id]) + '</b><small>' + (mine ? '<em>지금 함께하는 중</em>' : t[m ? 2 : 3]) + '</small></span>'
           + '<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>';
       });
       if (!any) rows = '<p class="fo-note">지금은 열 수 없어요. 잠시 뒤 다시 와 주세요.</p>';
@@ -241,26 +272,36 @@
     var label, can = false;
     if (busy) label = '결제 창을 여는 중…';
     else if (!ui.pick) label = '금액을 선택해 주세요';
-    else { var i = -1; TIERS.forEach(function (t, k) { if (pid(k) === ui.pick) i = k; }); can = i >= 0; label = can ? (m ? (stats && stats.next ? stats.next + '번째 함께하는 분 되기' : '매달 ' + prices[ui.pick] + ' 동참하기') : prices[ui.pick] + ' 보내기') : '금액을 선택해 주세요'; }
+    else if (cur && ui.pick === cur) label = '지금 함께하는 중이에요';
+    else { var i = -1; TIERS.forEach(function (t, k) { if (pid(k) === ui.pick) i = k; }); can = i >= 0; label = can ? (m ? (cur ? '매달 ' + prices[ui.pick] + '으로 바꾸기' : stats && stats.next ? stats.next + '번째 함께하는 분 되기' : '매달 ' + prices[ui.pick] + ' 동참하기') : prices[ui.pick] + ' 보내기') : '금액을 선택해 주세요'; }
     return '<div class="fo-top"><button class="fo-ic" type="button" data-fs-go="intro" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>'
       + '<h1 class="fo-title">' + (m ? '매달 함께할' : '한 번 함께할') + '<br>금액을 선택해 주세요</h1>'
       + '<div class="fo-seg" role="tablist"><button type="button" role="tab" class="' + (m ? 'on' : '') + '" aria-selected="' + m + '" data-fs-tab="monthly">매달</button><button type="button" role="tab" class="' + (m ? '' : 'on') + '" aria-selected="' + !m + '" data-fs-tab="once">한 번만</button></div>'
       + '<div class="fo-cards">' + rows + '</div>'
-      + '<p class="fo-partner"><b>' + esc(curApp) + '</b>' + (m ? '함께하는 분 · 매달' : '함께하는 분 · 한 번') + '</p>'
+      + '<p class="fo-partner"><b>' + esc(curApp) + '</b>' + (m ? '매달 함께하는 분' : '한 번 함께하는 분') + '</p>'
       + '<ul class="fo-dots">' + d + '</ul>'
       + '<div class="fo-acts"><button class="fo-lb" type="button" data-fs-op="manage">동참 관리</button><button class="fo-lb" type="button" data-fs-op="restore">구매 복원</button></div>'
       + '<p class="fo-st" role="status" aria-live="polite">' + esc(ui.st) + '</p>'
       + '<div class="fo-bot"><div><button class="fo-btn p" type="button" data-fs-pay' + (can && !busy ? '' : ' disabled') + '>' + label + '</button></div></div>';
   }
-  function render(keep) {
+  var animUntil = 0;   // 전환 움직임이 끝나는 때. 그 안에는 앱의 응답으로 다시 그리지 않는다(움직임이 끊기므로)
+  var ORDER = { intro: 0, cheer: 1, amount: 1, done: 2 };
+  // anim: 'fwd'(앞으로) · 'back'(뒤로) · 'up'(처음 열 때) · 'fade'(매달/한 번만 바꿀 때). 없으면 움직임 없이 다시 그린다
+  function render(keep, anim) {
     if (!ov) return;
     var y = keep ? ov.scrollTop : 0;
-    ov.innerHTML = '<div class="fo-wrap">' + (ui.step === 'cheer' ? cheerView() : ui.step === 'done' ? doneView() : ui.step === 'amount' ? amountView() : introView()) + '</div>';
+    if (anim) animUntil = Date.now() + 380;
+    ov.innerHTML = '<div class="fo-wrap' + (anim ? ' fo-in-' + anim : '') + '">' + (ui.step === 'cheer' ? cheerView() : ui.step === 'done' ? doneView() : ui.step === 'amount' ? amountView() : introView()) + '</div>';
     ov.scrollTop = y;
   }
   // 앱이 가격·구독 상태를 알려 줄 때마다 금액 화면과 소개 화면을 지금 상태에 맞춘다(글을 쓰는 중에는 다시 그리지 않는다)
-  function refresh() { if (ov && ui.step !== 'cheer' && ui.step !== 'done') render(true); }
-  function go(step) { ui.step = step; ui.st = ''; ui.err = ''; render(false); if (step === 'amount' && prices === null) loadPrices(); }
+  function refresh() {
+    if (!ov || ui.step === 'cheer' || ui.step === 'done') return;
+    var wait = animUntil - Date.now();
+    if (wait > 0) { setTimeout(refresh, wait + 20); return; }
+    render(true);
+  }
+  function go(step) { var back = ORDER[step] < ORDER[ui.step]; ui.step = step; ui.st = ''; ui.err = ''; render(false, back ? 'back' : 'fwd'); if (step === 'amount' && prices === null) loadPrices(); }
   function open(app) {
     if (!IAP || ov) return;
     inject(); if (app) curApp = app;
@@ -268,7 +309,7 @@
     ov = document.createElement('div'); ov.className = 'fsup fsov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', '사역에 동참하기');
     document.body.appendChild(ov);
     prevOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden';
-    render(false);
+    render(false, 'up');
     if (prices === null) loadPrices();
     loadSub();
     loadStats();
@@ -302,7 +343,7 @@
     var t = ui.text.trim(); if (!t || ui.sending) return;
     ui.sending = true; ui.err = ''; render(true);
     srv('didako_support_cheer_put', { p_text: t, p_ver: '' }).then(function () {
-      ui.text = ''; ui.sending = false; ui.step = 'done'; render(false);
+      ui.text = ''; ui.sending = false; ui.step = 'done'; render(false, 'fwd');
     }, function (e) {
       ui.sending = false;
       if (e && e.message === 'no-server') {
@@ -327,7 +368,7 @@
       if (!ov || !ov.contains(e.target)) return;
       if (q('[data-fs-close]')) return close();
       if ((b = q('[data-fs-go]'))) return go(b.getAttribute('data-fs-go'));
-      if ((b = q('[data-fs-tab]'))) { ui.tab = b.getAttribute('data-fs-tab'); ui.pick = null; ui.st = ''; return render(true); }
+      if ((b = q('[data-fs-tab]'))) { ui.tab = b.getAttribute('data-fs-tab'); ui.pick = null; ui.st = ''; return render(true, 'fade'); }
       if ((b = q('[data-fs-pick]'))) { ui.pick = b.getAttribute('data-fs-pick'); return render(true); }
       if (q('[data-fs-pay]')) return pay();
       if (q('[data-fs-send]')) return send();
