@@ -76,7 +76,17 @@
     + '.fsov .fo-acts{display:flex;gap:var(--sp-4,16px);margin-top:var(--sp-3,12px)}'
     + '.fsov .fo-lb{background:none;border:0;padding:var(--sp-2,8px) 0;color:var(--accent);font:inherit;font-size:.9em;font-weight:600;cursor:pointer}'
     + '.fsov .fo-st{margin:var(--sp-3,12px) 0 0;font-size:.92em;line-height:1.5;text-align:center}'
-    + '.fsov .fo-st:empty{display:none}';
+    + '.fsov .fo-st:empty{display:none}'
+    + '.fsov .fo-photo{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;margin-top:var(--sp-4,16px);border-radius:var(--r-lg,16px);background:var(--line)}'
+    + '.fsov .fo-rows{margin:var(--sp-3,12px) 0 0}'
+    + '.fsov .fo-row{display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp-3,12px);padding:var(--sp-3,12px) 0;border-top:1px solid var(--line)}'
+    + '.fsov .fo-row:first-child{border-top:0}'
+    + '.fsov .fo-row span{color:var(--ink-2)}'
+    + '.fsov .fo-row b{font-size:1.15em;font-weight:700;font-variant-numeric:tabular-nums}'
+    + '.fsov .fo-done{display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--sp-3,12px);padding-top:18vh}'
+    + '.fsov .fo-done p{margin:0;line-height:1.7;word-break:keep-all}'
+    + '.fsov .fo-err{margin:var(--sp-3,12px) 0 0;font-size:.92em;color:var(--warn,var(--ink));text-align:center}'
+    + '.fsov .fo-err:empty{display:none}';
   var USES = ['서버 운영과 기록 보호', '앱을 고치고 새로 만드는 일', '교재와 말씀 자료를 만들고 검토하는 일', '도메인과 사이트 운영'];
   var KEEPS = [
     ['마음이 원할 때만', '후원은 언제든 시작하고 멈출 수 있어요. 앱 안에서 후원을 권하는 알림은 보내지 않아요.'],
@@ -97,7 +107,25 @@
   var sub = null, subKnown = false;   // sub: {id, since, until}(구독 중) 또는 null. subKnown: 앱에 물어서 알게 됐는지
   var THANKS_KEY = 'family-support-thanks';
   var iSeq = 0, iWait = {}, prices = null, busy = false;   // prices: 상품 ID → 현지 가격 글자(null이면 아직 불러오는 중, {}이면 상품이 없음)
-  var ov = null, ui = { step: 'intro', tab: 'monthly', pick: null, text: '', st: '' }, curApp = '디다코', prevOverflow = '';
+  var ov = null, ui = { step: 'intro', tab: 'monthly', pick: null, text: '', st: '', err: '', sending: false }, curApp = '디다코', prevOverflow = '';
+  var rpcFn = null, stats = null;   // rpcFn: 앱이 넘겨 주는 서버 함수 부르기(name, args). 없으면 DidakoSb.rpc. stats: 합계(null이면 아직, false이면 못 받음)
+  var JOINKEY = 'family-support-join';   // 내가 몇 번째로 함께하는지(이 기기에만 기록): {tx, rank}
+  function srv(name, args) {
+    var f = rpcFn || (window.DidakoSb && window.DidakoSb.rpc);
+    return f ? Promise.resolve().then(function () { return f(name, args || {}); }) : Promise.reject(new Error('no-server'));
+  }
+  function loadStats() {
+    return srv('didako_support_stats').then(function (r) { stats = r || false; }, function () { stats = false; }).then(refresh);
+  }
+  // 매달 동참 중이면 서버에 거래 번호를 한 번 알려 몇 번째인지 받는다(번호는 계정과 이어지지 않는다). 못 하면 조용히 넘어간다
+  function joinMine() {
+    if (!subNow() || !sub.orig) return Promise.resolve();
+    var c = null; try { c = JSON.parse(localStorage.getItem(JOINKEY) || 'null'); } catch (e) { c = null; }
+    if (c && c.tx === sub.orig) { sub.rank = c.rank; return Promise.resolve(); }
+    return srv('didako_support_join', { p_tx: sub.orig }).then(function (r) {
+      if (r && r.rank) { sub.rank = r.rank; try { localStorage.setItem(JOINKEY, JSON.stringify({ tx: sub.orig, rank: r.rank })); } catch (e) { /* 저장 못 해도 괜찮다 */ } }
+    }, function () { /* 서버에 못 알려도 동참은 그대로다 */ }).then(refresh);
+  }
   function icall(op, data, ms) {
     return new Promise(function (res, rej) {
       var id = ++iSeq; iWait[id] = res;
@@ -132,12 +160,12 @@
   var IMG_BASE = window.FAMILY_SUPPORT_IMG || '/note/img/support/';
   function loadSub() {
     return icall('entitlement').then(function (r) {
-      sub = r && r.active ? { id: r.productId, since: r.since, until: r.until } : null; subKnown = true;
+      sub = r && r.active ? { id: r.productId, since: r.since, until: r.until, orig: r.originalId ? String(r.originalId) : '' } : null; subKnown = true;
       try { localStorage.setItem(SUBKEY, JSON.stringify(sub)); } catch (e) { /* 저장 못 해도 괜찮다 */ }
     }, function () {
       // 앱에 물어보지 못했으면(오프라인 등) 마지막으로 알았던 상태를 쓴다. 끝나는 날이 지났으면 구독 아님으로 본다
       if (!subKnown) { try { sub = JSON.parse(localStorage.getItem(SUBKEY) || 'null'); } catch (e) { sub = null; } }
-    }).then(refresh);
+    }).then(refresh).then(joinMine);
   }
   function loadPrices() {
     return icall('products').then(function (r) {
@@ -148,16 +176,30 @@
   function monthly() { return ui.tab === 'monthly'; }
   function pid(i) { return PREFIX + (monthly() ? 'monthly.' : '') + TIERS[i][0]; }
   // ---- 화면 세 장 ----
+  // 합계 줄: 5 미만인 숫자는 서버가 null로 보내므로 줄이 빠지고, 줄이 하나도 없으면 칸 전체가 보이지 않는다
+  var STAT_ROWS = [['churches', '함께하는 교회', '곳'], ['communities', '함께 읽는 공동체', '개'], ['notes', '잠가서 맡긴 기록', '건'], ['supporters', '함께하는 분', '명']];
+  function statsHtml() {
+    if (!stats) return '';
+    var rows = STAT_ROWS.filter(function (r) { return typeof stats[r[0]] === 'number'; }).map(function (r) {
+      return '<div class="fo-row"><span>' + r[1] + '</span><b>' + stats[r[0]].toLocaleString('ko-KR') + r[2] + '</b></div>';
+    }).join('');
+    if (!rows) return '';
+    return '<section class="fo-sec"><h2 class="fo-hd"><i>' + HEART + '</i>어떤 일이 일어나고 있나요?</h2>'
+      + '<p class="fo-p">지금까지 이렇게 함께하고 있어요.</p><div class="fo-rows">' + rows + '</div>'
+      + '<p class="fo-note">합계만 보여요. 작은 숫자는 보이지 않아요.</p></section>';
+  }
   function introView() {
     var t = thanks(), line = '';
-    if (subNow()) line = '<p class="fo-thanks"><b>지금 함께하는 분이에요.</b> ' + (sub.since ? ym(sub.since) + '부터 이어 오고 있어요. ' : '') + md(sub.until) + '까지 이어져요. 이 글은 나에게만 보여요.</p>';
+    if (subNow()) line = '<p class="fo-thanks"><b>지금 함께하는 분이에요.</b> ' + (sub.since ? ym(sub.since) + '부터 이어 오고 있어요. ' : '') + md(sub.until) + '까지 이어져요. ' + (sub.rank ? sub.rank + '번째로 함께해 주셨어요. ' : '') + '이 글은 나에게만 보여요.</p>';
     else if (t) line = '<p class="fo-thanks">' + t.y + '년 ' + t.m + '월에 함께해 주셨어요. 고마워요. 이 글은 나에게만 보여요.</p>';
     var uses = USES.map(function (u, i) { return '<div class="fo-use">' + USE_SVG[i] + '<span>' + u + '</span></div>'; }).join('');
     return '<div class="fo-top r"><button class="fo-ic" type="button" data-fs-close aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
-      + '<p class="fo-app">' + esc(curApp) + '</p><h1 class="fo-title c">사역에 동참해 주세요</h1>' + line
+      + '<p class="fo-app">' + esc(curApp) + '</p><h1 class="fo-title c">사역에 동참해 주세요</h1>'
+      + '<img class="fo-photo" src="' + IMG_BASE + 'photo.jpg" alt="" onerror="this.remove()">' + line
       + '<section class="fo-sec"><h2 class="fo-hd"><i>' + HEART + '</i>어떤 사역인가요?</h2>'
       + '<p class="fo-p">' + esc(curApp) + '는 말씀과 기도 앞에서 신앙 공동체가 서로 이어지도록 돕는 앱이에요. 광고 없이, 누구에게나 같은 기능으로 만들고 있어요.</p>'
       + '<p class="fo-p">이 일은 함께해 주시는 분들의 마음으로 이어 가요.</p></section>'
+      + statsHtml()
       + '<section class="fo-sec"><h2 class="fo-hd"><i>' + HEART + '</i>보내 주신 마음은 어디에 쓰이나요?</h2>'
       + '<p class="fo-p">광고를 넣으면 말씀 앞에 앉은 조용한 시간에 다른 것이 끼어들어요. 그래서 광고 없이, 함께해 주시는 분들의 마음으로 이어 가기로 했어요.</p>'
       + '<div class="fo-uses">' + uses + '</div>'
@@ -168,8 +210,14 @@
     return '<div class="fo-top"><button class="fo-ic" type="button" data-fs-go="intro" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>'
       + '<h1 class="fo-title">응원하고 싶은 내용을<br>작성해 주세요</h1>'
       + '<textarea class="fo-ta" data-fs-text maxlength="1000" placeholder="이곳에 마음을 적어 주세요" aria-label="응원 내용">' + esc(ui.text) + '</textarea>'
-      + '<div class="fo-send"><button class="fo-btn p" type="button" data-fs-send style="width:100%"' + (ui.text.trim() ? '' : ' disabled') + '>보내기</button></div>'
-      + '<p class="fo-note">보내기를 누르면 메일 앱이 열려요. 메일 앱에서 한 번 더 보내야 전해져요.</p>';
+      + '<div class="fo-send"><button class="fo-btn p" type="button" data-fs-send style="width:100%"' + (ui.text.trim() && !ui.sending ? '' : ' disabled') + '>' + (ui.sending ? '보내는 중…' : '보내기') + '</button></div>'
+      + '<p class="fo-err" role="status">' + esc(ui.err) + '</p>'
+      + '<p class="fo-note">운영자가 읽어요. 이름은 남지 않고, 답장은 따로 가지 않아요.</p>';
+  }
+  function doneView() {
+    return '<div class="fo-top r"><button class="fo-ic" type="button" data-fs-close aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
+      + '<div class="fo-done"><i class="fo-pic" style="width:56px;height:56px;border-radius:50%">' + HEART + '</i><h1 class="fo-title">고마워요</h1><p>응원이 잘 전해졌어요.<br>보내 주신 마음이 힘이 돼요.</p></div>'
+      + '<div class="fo-bot"><div><button class="fo-btn" type="button" data-fs-go="intro">처음으로</button></div></div>';
   }
   function amountView() {
     var m = monthly(), cur = m && subNow() ? sub.id : '', rows = '', any = false;
@@ -193,7 +241,7 @@
     var label, can = false;
     if (busy) label = '결제 창을 여는 중…';
     else if (!ui.pick) label = '금액을 선택해 주세요';
-    else { var i = -1; TIERS.forEach(function (t, k) { if (pid(k) === ui.pick) i = k; }); can = i >= 0; label = can ? (m ? '매달 ' + prices[ui.pick] + ' 동참하기' : prices[ui.pick] + ' 보내기') : '금액을 선택해 주세요'; }
+    else { var i = -1; TIERS.forEach(function (t, k) { if (pid(k) === ui.pick) i = k; }); can = i >= 0; label = can ? (m ? (stats && stats.next ? stats.next + '번째 함께하는 분 되기' : '매달 ' + prices[ui.pick] + ' 동참하기') : prices[ui.pick] + ' 보내기') : '금액을 선택해 주세요'; }
     return '<div class="fo-top"><button class="fo-ic" type="button" data-fs-go="intro" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>'
       + '<h1 class="fo-title">' + (m ? '매달 함께할' : '한 번 함께할') + '<br>금액을 선택해 주세요</h1>'
       + '<div class="fo-seg" role="tablist"><button type="button" role="tab" class="' + (m ? 'on' : '') + '" aria-selected="' + m + '" data-fs-tab="monthly">매달</button><button type="button" role="tab" class="' + (m ? '' : 'on') + '" aria-selected="' + !m + '" data-fs-tab="once">한 번만</button></div>'
@@ -207,22 +255,23 @@
   function render(keep) {
     if (!ov) return;
     var y = keep ? ov.scrollTop : 0;
-    ov.innerHTML = '<div class="fo-wrap">' + (ui.step === 'cheer' ? cheerView() : ui.step === 'amount' ? amountView() : introView()) + '</div>';
+    ov.innerHTML = '<div class="fo-wrap">' + (ui.step === 'cheer' ? cheerView() : ui.step === 'done' ? doneView() : ui.step === 'amount' ? amountView() : introView()) + '</div>';
     ov.scrollTop = y;
   }
   // 앱이 가격·구독 상태를 알려 줄 때마다 금액 화면과 소개 화면을 지금 상태에 맞춘다(글을 쓰는 중에는 다시 그리지 않는다)
-  function refresh() { if (ov && ui.step !== 'cheer') render(true); }
-  function go(step) { ui.step = step; ui.st = ''; render(false); if (step === 'amount' && prices === null) loadPrices(); }
+  function refresh() { if (ov && ui.step !== 'cheer' && ui.step !== 'done') render(true); }
+  function go(step) { ui.step = step; ui.st = ''; ui.err = ''; render(false); if (step === 'amount' && prices === null) loadPrices(); }
   function open(app) {
     if (!IAP || ov) return;
     inject(); if (app) curApp = app;
-    ui = { step: 'intro', tab: 'monthly', pick: null, text: '', st: '' };
+    ui = { step: 'intro', tab: 'monthly', pick: null, text: '', st: '', err: '', sending: false };
     ov = document.createElement('div'); ov.className = 'fsup fsov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', '사역에 동참하기');
     document.body.appendChild(ov);
     prevOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden';
     render(false);
     if (prices === null) loadPrices();
     loadSub();
+    loadStats();
   }
   function close() {
     if (!ov) return;
@@ -250,9 +299,20 @@
     }, function () { ui.st = op === 'restore' ? '확인하지 못했어요. 잠시 뒤 다시 해 주세요.' : ''; }).then(function () { busy = false; render(true); });
   }
   function send() {
-    var t = ui.text.trim(); if (!t) return;
-    // 서버를 쓰지 않고, 쓰는 분의 메일 앱으로 넘긴다(받는 곳은 운영자 메일)
-    window.location.href = 'mailto:' + MAILTO + '?subject=' + encodeURIComponent('[' + curApp + '] 응원') + '&body=' + encodeURIComponent(t);
+    var t = ui.text.trim(); if (!t || ui.sending) return;
+    ui.sending = true; ui.err = ''; render(true);
+    srv('didako_support_cheer_put', { p_text: t, p_ver: '' }).then(function () {
+      ui.text = ''; ui.sending = false; ui.step = 'done'; render(false);
+    }, function (e) {
+      ui.sending = false;
+      if (e && e.message === 'no-server') {
+        // 서버에 연결되지 않은 앱(데모)에서는 쓰는 분의 메일 앱으로 넘긴다
+        window.location.href = 'mailto:' + MAILTO + '?subject=' + encodeURIComponent('[' + curApp + '] 응원') + '&body=' + encodeURIComponent(t);
+        ui.err = ''; return render(true);
+      }
+      ui.err = (e && typeof e.message === 'string' && e.message && e.code !== 'net' ? e.message : (e && e.code === 'net' && e.message ? e.message : '보내지 못했어요. 잠시 뒤 다시 해 주세요.'));
+      render(true);
+    });
   }
   if (IAP) {
     // 앱(Swift)이 결과를 돌려주는 곳. late: 앱이 꺼져 있는 동안 승인된 구입이 뒤늦게 끝났을 때
@@ -299,6 +359,8 @@
       return '<div class="fs-entry"><p>' + esc(app) + '는 함께해 주시는 분들의 마음으로 광고 없이 이어 가요</p><button type="button" data-fs-open="' + esc(app) + '">' + HEART + '동참</button></div>';
     },
     open: open,
+    /* 앱이 서버 함수 부르는 길을 알려 준다: fn(name, args) → Promise. 안 알려 주면 window.DidakoSb.rpc를 쓴다 */
+    setRpc: function (fn) { rpcFn = fn; },
     /* app: 앱 이름("디다코" 또는 "코이데"). 반환: 본문 카드들의 HTML 글자 */
     html: function (app) {
       inject();
