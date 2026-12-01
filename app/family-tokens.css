@@ -69,3 +69,8 @@
 :root[data-accent] { --accent-deep: color-mix(in srgb, var(--accent) 78%, #000); }
 @media (prefers-color-scheme: dark) { :root[data-accent]:not([data-mode="light"]) { --accent-deep: var(--accent); } }
 :root[data-accent][data-mode="dark"] { --accent-deep: var(--accent); }
+
+/* ── 더보기 맨 아래 약관 줄: 개인정보 처리방침, 이용약관, 오픈소스와 자료 출처를 작은 글씨 한 줄로 모은다(좁으면 줄이 바뀐다). 노트도 이 파일만 받으므로 여기에 둔다(2026-12-01) ── */
+.legal-line { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 var(--sp-4); margin: var(--sp-2) 0 0; }
+.legal-line a { display: inline-flex; align-items: center; min-height: var(--touch); font-size: var(--fs-hint); color: var(--ink-2); text-decoration: none; }
+.legal-line a:hover, .legal-line a:focus-visible { color: var(--ink); text-decoration: underline; }
