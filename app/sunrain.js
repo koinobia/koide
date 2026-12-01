@@ -1,6 +1,6 @@
 // 마태복음 5:43~48 이스터에그 둘: "해와 비"와 "다시 기억한 사람 위의 작은 해". 기도 노트(note.html)가 쓴다
 //  어디에도 알리지 않고 숨겨 둔 덤이라 사용법·소개·사용자 안내(guide.md)에는 없다(팔복 beatitudes.js와 같다). 모양은 sunrain.css. 소리는 없다
-//  원문은 개역개정(저작권이 있는 번역임을 알고 사용자가 2026-10-22 정했다). 안내 글은 쉬운 말로 직접 썼다
+//  번역본 문장은 싣지 않고 장절과 직접 쓴 쉬운 풀이만 보여 준다(개역개정은 사용 허락이 필요해서 2026-12-01 사용자가 뺐다)
 //  ① 해와 비: "내가 기도하는 사람들" 끈의 매듭이 이번 주 모두 지어지는 순간(안 다 지어진 상태에서 다 지어진 상태로 바뀔 때) 한 번.
 //     해가 천천히 떠올라 모든 매듭에 똑같이 빛을 내리고, 비도 모든 매듭에 고르게 내린 뒤, 작은 카드가 나온다(안내 한 줄 + 마 5:45).
 //     처음 한 번은 꼭, 그 뒤로는 한 달에 많아야 한 번. 마지막으로 보여 준 달을 기기에 적어 두고(적을 수 없으면 이 화면을 연 동안 한 번만), 보여 줄 때 적는다
@@ -13,8 +13,8 @@
 //  line(): ② 화면 아래 작은 카드 (8초)
 //  scene(at, ctx): 데모 장면 주소(at=sunrain · sunrise1)용
 window.KoideSunrain = (() => {
-  const V45 = '이같이 한즉 하늘에 계신 너희 아버지의 아들이 되리니 이는 하나님이 그 해를 악인과 선인에게 비추시며 비를 의로운 자와 불의한 자에게 내려주심이라';
-  const V44 = '나는 너희에게 이르노니 너희 원수를 사랑하며 너희를 박해하는 자를 위하여 기도하라';
+  const P45 = '하나님은 모든 사람에게 똑같이 해와 비를 주세요. 그래서 우리도 모두를 위해 기도해요.';
+  const P44 = '예수님은 나를 힘들게 하는 사람을 위해서도 기도하라고 하셨어요.';
   const R45 = '마 5:45', R44 = '마 5:44'; 
   const GOLD = '#E9A93A'; // 공동체 화면(index.html)의 반짝이에 이미 쓰는 금빛
   const W = 360, H = 200, CY = 160, SUN_Y = 48;
@@ -55,8 +55,7 @@ window.KoideSunrain = (() => {
       <g class="sr-cord">${cord}${knots}</g></svg>`;
   }
   const cardHtml = () => `<div class="sr-card" hidden aria-live="polite">
-      <p class="sr-plain">하나님이 모든 사람에게 똑같이 해와 비를 주듯이, 우리도 모두를 위해 기도해요.</p>
-      <p class="sr-text">${V45}</p><p class="sr-ref">${R45}</p></div>`;
+      <p class="sr-text">${P45}</p><p class="sr-ref">${R45}</p></div>`;
   function close() {
     if (!el) return;
     timers.forEach(clearTimeout); timers = [];
@@ -128,7 +127,7 @@ window.KoideSunrain = (() => {
     lineEl = document.createElement('section');
     lineEl.className = 'sr-line'; lineEl.setAttribute('role', 'status'); lineEl.setAttribute('aria-label', '작은 해');
     lineEl.innerHTML = `<button class="sr-lx" data-sr="lx" aria-label="닫기">${X_ICON}</button>
-      <p class="sr-plain">하나님과 이웃을 사랑하는 것은 가장 큰 계명이에요.</p><p class="sr-text">${V44}</p><p class="sr-ref">${R44}</p>`;
+      <p class="sr-text">${P44}</p><p class="sr-ref">${R44}</p>`;
     const me = lineEl, off = () => { clearTimeout(lineT); me.classList.add('out'); setTimeout(() => { me.remove(); if (lineEl === me) lineEl = null; }, 700); };
     me.addEventListener('click', off); // 어디를 눌러도 닫힌다
     // 작은 해가 뜬 매듭이 카드 자리(화면 아래)에 있으면 카드가 가리지 않게 위쪽에 둔다
@@ -145,5 +144,5 @@ window.KoideSunrain = (() => {
     else return false;
     return true;
   }
-  return { cord, rise, line, scene, close, verses: { V44, V45 } };
+  return { cord, rise, line, scene, close, verses: { P44, P45 } };
 })();

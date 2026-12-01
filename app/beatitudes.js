@@ -1,20 +1,20 @@
 // 팔복 이스터에그 "여덟 매듭의 복": 기도한 날 8일마다 팔복(마태복음 5:3~10) 하나가 끈에 매듭으로 묶인다. 8개를 다 묶으면 64일이고, 끈이 팽팽해지며 "너희는 세상의 빛이라"(마 5:14)가 나온다
 //  어디에도 알리지 않고 숨겨 둔 덤이라 사용법·소개에는 없다. 공동체 화면과 기도 노트가 함께 쓴다. 모양은 beatitudes.css. 소리는 없다
-//  원문은 개역개정(저작권이 있는 번역임을 알고 사용자가 정했다), 풀이는 쉬운 말. 묶인 개수는 기도한 날 수에서 바로 셈하므로 따로 저장하지 않는다
+//  번역본 문장은 싣지 않고 장절과 직접 쓴 쉬운 풀이만 보여 준다(개역개정은 사용 허락이 필요해서 2026-12-01 사용자가 뺐다). 묶인 개수는 기도한 날 수에서 바로 셈하므로 따로 저장하지 않는다
 //  init({ count }): 로고를 빠르게 8번 누르면 묶음 화면을 연다. count()는 기도한 날 수(또는 그 수를 주는 Promise)
 //  open({ n, last }): 묶음 화면. last면 앞 매듭은 이미 묶여 있고 새로 묶인 마지막 매듭만 묶인다
 //  gift({ n, key, force }): 기도한 날이 8의 배수가 된 날 한 번 뜨는 작은 카드. key에 '이미 보여 준 날 수'를 기기에 적어 두고(적을 수 없어도 된다), force면 늘 띄운다
 //  scene(at): 데모 장면 주소(at=beatitudes · beatitudes8 · beatitudes64)용
 window.KoideBeatitudes = (() => {
   const B = [
-    ['심령이 가난한 자는 복이 있나니 천국이 그들의 것임이요', '마 5:3', '내 힘으로 안 된다는 것을 아는 사람에게 하나님 나라가 임해요.'],
-    ['애통하는 자는 복이 있나니 그들이 위로를 받을 것임이요', '마 5:4', '슬퍼하며 우는 사람을 하나님이 직접 위로하세요.'],
-    ['온유한 자는 복이 있나니 그들이 땅을 기업으로 받을 것임이요', '마 5:5', '부드럽고 겸손한 사람이 결국 땅을 물려받아요.'],
-    ['의에 주리고 목마른 자는 복이 있나니 그들이 배부를 것임이요', '마 5:6', '옳은 일을 간절히 바라는 사람은 그 바람이 이루어져요.'],
-    ['긍휼히 여기는 자는 복이 있나니 그들이 긍휼히 여김을 받을 것임이요', '마 5:7', '남을 불쌍히 여기는 사람은 하나님께 불쌍히 여김을 받아요.'],
-    ['마음이 청결한 자는 복이 있나니 그들이 하나님을 볼 것임이요', '마 5:8', '마음이 깨끗한 사람은 하나님을 뵈어요.'],
-    ['화평하게 하는 자는 복이 있나니 그들이 하나님의 아들이라 일컬음을 받을 것임이요', '마 5:9', '사람들 사이의 평화를 이루는 사람은 하나님의 자녀라 일컬어져요.'],
-    ['의를 위하여 박해를 받은 자는 복이 있나니 천국이 그들의 것임이라', '마 5:10', '옳은 일 때문에 괴로움을 당하는 사람에게 하나님 나라가 임해요.']
+    ['마 5:3', '내 힘으로 안 된다는 것을 아는 사람에게 하나님 나라가 임해요.'],
+    ['마 5:4', '슬퍼하며 우는 사람을 하나님이 직접 위로하세요.'],
+    ['마 5:5', '부드럽고 겸손한 사람이 결국 땅을 물려받아요.'],
+    ['마 5:6', '옳은 일을 간절히 바라는 사람은 그 바람이 이루어져요.'],
+    ['마 5:7', '남을 불쌍히 여기는 사람은 하나님께 불쌍히 여김을 받아요.'],
+    ['마 5:8', '마음이 깨끗한 사람은 하나님을 뵈어요.'],
+    ['마 5:9', '사람들 사이의 평화를 이루는 사람은 하나님의 자녀라 일컬어져요.'],
+    ['마 5:10', '옳은 일 때문에 괴로움을 당하는 사람에게 하나님 나라가 임해요.']
   ];
   const FIN = ['너희는 세상의 빛이라', '마 5:14'], ORD = ['첫째', '둘째', '셋째', '넷째', '다섯째', '여섯째', '일곱째', '여덟째'], RND = ['', '', '두 번째', '세 번째', '네 번째', '다섯 번째'];
   const STEP = 1100, N = 8, W = 360, Y = 38, X = k => 26 + k * (W - 52) / (N - 1);
@@ -41,8 +41,8 @@ window.KoideBeatitudes = (() => {
   function line() {
     if (sel < 0) return `<p class="bt-hint">${S.t ? '매듭이 하나씩 묶여요' : '8일마다 하나씩 묶여요'}</p>`;
     if (sel >= S.t) return `<p class="bt-ref">${ORD[sel]} 매듭</p><p class="bt-hint">아직 묶이지 않았어요</p><p class="bt-plain">8일마다 하나씩 묶여요.</p>`;
-    const [text, ref, plain] = B[sel];
-    return `<p class="bt-ref">${ORD[sel]} 매듭 · ${ref}</p><p class="bt-text">${esc(text)}</p><p class="bt-plain">${esc(plain)}</p>`;
+    const [ref, plain] = B[sel];
+    return `<p class="bt-ref">${ORD[sel]} 매듭 · ${ref}</p><p class="bt-text">${esc(plain)}</p>`;
   }
   function sync(fresh) {
     if (!el) return;
@@ -116,11 +116,11 @@ window.KoideBeatitudes = (() => {
     if (!o.force && o.key) { try { if (localStorage.getItem(o.key) === String(s.n)) return; } catch (e) { /* 적지 못해도 괜찮아요 */ } }
     if (o.key) { try { localStorage.setItem(o.key, String(s.n)); } catch (e) { /* 이번만 */ } }
     closeGift();
-    const [text, ref, plain] = B[s.t - 1];
+    const [ref, plain] = B[s.t - 1];
     gf = document.createElement('section');
     gf.className = 'bt-gift'; gf.setAttribute('role', 'region'); gf.setAttribute('aria-label', '기도한 날 선물');
     gf.innerHTML = `<p class="bt-g-day">기도한 지 ${s.n}일째예요</p>
-      <p class="bt-ref">${ORD[s.t - 1]} 매듭이 묶였어요 · ${ref}</p><p class="bt-text">${esc(text)}</p><p class="bt-plain">${esc(plain)}</p>
+      <p class="bt-ref">${ORD[s.t - 1]} 매듭이 묶였어요 · ${ref}</p><p class="bt-text">${esc(plain)}</p>
       ${s.full ? '<p class="bt-plain bt-g-full">여덟 매듭이 다 묶여 끈이 팽팽해졌어요.</p>' : ''}
       <div class="bt-g-btns"><button class="btn" data-bt="go">묶음 보기</button><button class="btn ghost" data-bt="no">닫기</button></div>`;
     gf.addEventListener('click', e => {
