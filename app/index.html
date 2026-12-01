@@ -3791,7 +3791,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
             ${KoidePilot.moreRows()}
           </section>
           ${S.grp && !KOINONIA ? '' : `<p class="more-h">코이데</p>
-          <section class="card mrows">${row('tab', 'about', '코이데 소개', '')}${row('tab', 'help', '사용법', '')}${row('tab', 'feedback', '의견 보내기', '')}<a class="mrow" style="text-decoration:none;color:inherit;border-top:1px solid var(--line)" href="${PRIVACY_URL}" target="_blank" rel="noopener"><span><b>개인정보 처리방침</b></span>${ICON.chevR}</a><a class="mrow" style="text-decoration:none;color:inherit;border-top:1px solid var(--line)" href="https://koinobia.com/terms/" target="_blank" rel="noopener"><span><b>이용약관</b></span>${ICON.chevR}</a><a class="mrow" style="text-decoration:none;color:inherit;border-top:1px solid var(--line)" href="https://koinobia.com/credits/" target="_blank" rel="noopener"><span><b>오픈소스와 자료 출처</b></span>${ICON.chevR}</a>${row('tab', 'support', '후원 안내', '')}</section>`}
+          <section class="card mrows">${row('tab', 'about', '코이데 소개', '')}${row('tab', 'help', '사용법', '')}${row('tab', 'feedback', '의견 보내기', '')}${row('tab', 'support', '후원 안내', '')}</section><div class="legal-line"><a href="${PRIVACY_URL}" target="_blank" rel="noopener">개인정보 처리방침</a><a href="https://koinobia.com/terms/" target="_blank" rel="noopener">이용약관</a><a href="https://koinobia.com/credits/" target="_blank" rel="noopener">오픈소스와 자료 출처</a></div>`}
         </div></div>`;
   }
 
