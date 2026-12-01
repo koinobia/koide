@@ -3767,7 +3767,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
     ].join('');
     const setOpen = !!S.setOpen;
     return `<div class="page-top"><div><h1>더보기</h1></div></div>
-      <div class="fam-grid" style="margin-top:12px;column-gap:16px">
+      <div class="more-grid" style="margin-top:12px;row-gap:12px">
         <div class="col">${SV_ON && !S.grp ? `<div data-sv-row hidden><p class="more-h">교회</p><section class="card mrows"><button class="mrow" type="button" data-sv="pick"><span><b>교회 설문</b><small class="sv-row-sub"></small></span>${ICON.chevR}</button></section></div>` : ''}${KOINONIA ? `<p class="more-h">이 공동체</p>${groupMoreCard()}
           <p class="more-h">함께하는 곳</p>
           <section class="card mrows">${row('note', '', '코이데 노트', '')}</section>

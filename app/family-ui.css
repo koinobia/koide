@@ -208,3 +208,7 @@ label.f { display: block; font-size: .85em; font-weight: 600; margin: 12px 0 4px
 .switch.on > span { left: 23px; }
 .a2hs-steps { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: .25em; font-size: .92em; }
 .ps-topics { margin-top: 8px; padding: 8px 10px; border-radius: var(--r-md); background: var(--surface-2); }
+
+/* 더보기 두 칸 틀(2026-12-01): 1000px 미만은 한 줄, 1000px 이상은 같은 폭 두 칸에 칸 사이 16px. 교회·공동체(디다코)와 코이데 교회가 같이 쓴다. 노트는 family-ui.css를 안 불러서 family-subhead.js의 .fsh-more가 같은 값을 정한다 */
+.more-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 16px; align-items: start; }
+@media (min-width: 1000px) { .more-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
