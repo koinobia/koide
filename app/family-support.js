@@ -1,4 +1,4 @@
-/* 후원 안내 화면(더보기 › 후원 안내)의 본문. 디다코 노트와 코이데 노트가 이 한 파일을 같이 쓴다(2026-11-30).
+/* 후원 안내 화면(더보기 › 후원 안내)의 본문. 아이폰 앱 안에서는 더보기 맨 위 카드(card)와 전체 화면 흐름(open: 소개 → 응원 보내기 / 금액 고르기)으로 바뀐다(2026-12-01 비블레시아 흐름을 본떠 다시 짬). 디다코 노트와 코이데 노트가 이 한 파일을 같이 쓴다(2026-11-30).
  * 글과 모양을 여기 한 곳에만 둔다. 앱은 자기 위 막대·"‹ 더보기"·제목만 그리고 본문은 FamilySupport.html(앱 이름)을 붙인다.
  * 색·여백·둥글기는 공용 이름표(var(--surface), var(--line), var(--accent), var(--r-lg), var(--sp-4) 등)만 쓴다.
  * 웹(사파리·홈 화면 앱)에는 금액·요금표·결제 단추·후원을 권하는 알림을 두지 않는다. 후원 방법은 웹사이트에서만 안내한다(ux-common.md 85번).
@@ -19,51 +19,85 @@
     + '.fsup .fs-keep li:first-child{border-top:0;padding-top:0}'
     + '.fsup .fs-keep li.fs-one{display:block}'
     + '.fsup .fs-keep b{color:var(--accent)}'
-    + '.fsup .fs-tiers{display:flex;flex-direction:column}'
-    + '.fsup .fs-tr{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:var(--sp-3,12px);width:100%;box-sizing:border-box;min-height:68px;padding:var(--sp-2,8px) 0;background:none;border:0;border-top:1px solid var(--line);color:var(--ink);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}'
-    + '.fsup .fs-tr:first-child{border-top:0}'
-    + '.fsup .fs-tr:disabled{opacity:.6;cursor:default}'
-    + '.fsup .fs-tr b{font-weight:600;font-size:.98em;line-height:1.4;word-break:keep-all}'
-    + '.fsup .fs-tr small{display:block;margin-top:2px;font-size:.84em;color:var(--ink-2)}'
-    + '.fsup .fs-status:empty{display:none}'
-    + '.fsup .fs-pic{position:relative;width:48px;height:48px;border-radius:var(--r-md,12px);background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;overflow:hidden}'
-    + '.fsup .fs-pic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}'
-    + '.fsup .fs-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--accent-soft)}'
-    + '.fsup .fs-price{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:var(--r-pill,999px);background:var(--accent);color:var(--on-accent);font-weight:600;font-size:.9em;white-space:nowrap}'
-    + '.fsup .fs-foot{display:flex;flex-direction:column;gap:var(--sp-2,8px);padding:0 var(--sp-1,4px)}'
-    + '.fsup .fs-foot .fs-acts{display:flex;gap:var(--sp-4,16px)}'
-    + '.fsup .fs-lb{background:none;border:0;padding:var(--sp-2,8px) 0;color:var(--accent);font:inherit;font-size:.9em;font-weight:600;cursor:pointer}'
-    + '.fsup .fs-lb:disabled{opacity:.5}'
-    + '.fsup .fs-sub{margin:0;font-size:.92em;color:var(--ink-2);line-height:1.6;word-break:keep-all}'
-    + '.fsup .fs-btn:disabled{opacity:.5}'
-    + '.fsup .fs-ghost{background:transparent;color:var(--accent);border:1px solid var(--line);min-height:44px;font-weight:600}'
-    + '.fsup .fs-row{display:flex;gap:var(--sp-2,8px)}'
-    + '.fsup [data-fs-substate]{display:flex;flex-direction:column;gap:.7em}'
-    + '.fsup .fs-row .fs-btn{flex:1}'
-    + '.fsup .fs-links{display:flex;gap:var(--sp-4,16px);margin:0;font-size:.84em}'
-    + '.fsup .fs-links a{color:var(--accent)}'
-    + '.fsup .fs-note{margin:0;font-size:.84em;line-height:1.6;color:var(--ink-2);word-break:keep-all}'
-    + '.fsup .fs-status{margin:0;min-height:1.4em;font-size:.9em;line-height:1.5;color:var(--ink)}'
-    + '.fsup .fs-btn{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;min-height:48px;padding:0 20px;border:0;border-radius:var(--r-md,12px);background:var(--accent);color:var(--on-accent);font-weight:600;font-size:1rem;text-decoration:none;white-space:nowrap;cursor:pointer}';
+    + '.fsup .fs-btn{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;min-height:48px;padding:0 20px;border:0;border-radius:var(--r-md,12px);background:var(--accent);color:var(--on-accent);font-weight:600;font-size:1rem;text-decoration:none;white-space:nowrap;cursor:pointer}'
+    // 더보기 맨 위 카드(아이폰 앱)
+    + '.fs-entry{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3,12px);margin:0 0 var(--sp-4,16px);padding:var(--sp-4,16px);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg,16px)}'
+    + '.fs-entry p{margin:0;line-height:1.6;word-break:keep-all;font-size:.95em}'
+    + '.fs-entry button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:var(--touch,44px);padding:0 16px;border:1px solid var(--line);border-radius:var(--r-pill,999px);background:var(--page);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}'
+    + '.fs-entry svg,.fsov .fo-hd svg{width:20px;height:20px;fill:var(--accent);stroke:none}'
+    // 전체 화면 흐름
+    + '.fsov{position:fixed;inset:0;z-index:3000;background:var(--page);color:var(--ink);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}'
+    + '.fsov .fo-wrap{max-width:640px;margin:0 auto;min-height:100%;box-sizing:border-box;padding:calc(env(safe-area-inset-top,0px) + var(--sp-2,8px)) var(--sp-4,16px) calc(120px + env(safe-area-inset-bottom,0px))}'
+    + '.fsov .fo-top{display:flex;align-items:center;min-height:var(--touch,44px)}'
+    + '.fsov .fo-top.r{justify-content:flex-end}'
+    + '.fsov .fo-ic{width:var(--touch,44px);height:var(--touch,44px);margin:0 -10px;border:0;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer}'
+    + '.fsov .fo-ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}'
+    + '.fsov .fo-app{margin:var(--sp-4,16px) 0 0;text-align:center;font-size:.8em;font-weight:600;letter-spacing:.14em;color:var(--accent)}'
+    + '.fsov .fo-title{margin:var(--sp-3,12px) 0 0;font-size:var(--fs-title,1.65em);line-height:1.35;font-weight:800;word-break:keep-all}'
+    + '.fsov .fo-title.c{text-align:center}'
+    + '.fsov .fo-thanks{margin:var(--sp-4,16px) 0 0;padding:var(--sp-3,12px) var(--sp-4,16px);border-radius:var(--r-md,12px);background:var(--accent-soft);color:var(--ink);font-size:.92em;line-height:1.6;word-break:keep-all}'
+    + '.fsov .fo-sec{margin-top:var(--sp-5,24px) }'
+    + '.fsov .fo-sec+.fo-sec{margin-top:36px}'
+    + '.fsov .fo-hd{display:flex;align-items:center;gap:10px;margin:0 0 var(--sp-3,12px);font-size:1.2em;font-weight:800}'
+    + '.fsov .fo-hd i{flex:none;width:32px;height:32px;border-radius:50%;background:var(--accent-soft);display:grid;place-items:center}'
+    + '.fsov .fo-p{margin:0 0 var(--sp-3,12px);line-height:1.85;word-break:keep-all}'
+    + '.fsov .fo-uses{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3,12px);margin:var(--sp-4,16px) 0}'
+    + '.fsov .fo-use{display:flex;flex-direction:column;gap:var(--sp-3,12px);min-height:96px;box-sizing:border-box;padding:var(--sp-3,12px) var(--sp-4,16px);border-radius:var(--r-lg,16px);background:var(--surface);border:1px solid var(--line);font-weight:600;line-height:1.4;word-break:keep-all}'
+    + '.fsov .fo-use svg{width:24px;height:24px;fill:none;stroke:var(--ink-2);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}'
+    + '.fsov .fo-bot{position:fixed;left:0;right:0;bottom:0;z-index:1;padding:var(--sp-5,24px) var(--sp-4,16px) calc(var(--sp-3,12px) + env(safe-area-inset-bottom,0px));background:linear-gradient(to bottom,transparent,var(--page) 32%)}'
+    + '.fsov .fo-bot>div{max-width:608px;margin:0 auto;display:flex;gap:var(--sp-3,12px)}'
+    + '.fsov .fo-btn{flex:1;display:flex;align-items:center;justify-content:center;min-height:56px;box-sizing:border-box;padding:0 var(--sp-4,16px);border:1px solid var(--line);border-radius:var(--r-lg,16px);background:var(--surface);color:var(--ink);font:inherit;font-size:1.05em;font-weight:700;cursor:pointer;word-break:keep-all;-webkit-tap-highlight-color:transparent}'
+    + '.fsov .fo-btn.p{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}'
+    + '.fsov .fo-btn:disabled{background:var(--line);border-color:var(--line);color:var(--ink-2);opacity:.75;cursor:default}'
+    + '.fsov .fo-ta{display:block;width:100%;min-height:42vh;margin-top:var(--sp-5,24px);padding:0;border:0;outline:0;resize:none;background:transparent;color:var(--ink);font:inherit;font-size:1.1em;line-height:1.7}'
+    + '.fsov .fo-ta::placeholder{color:var(--ink-2);opacity:.6}'
+    + '.fsov .fo-send{margin-top:var(--sp-3,12px)}'
+    + '.fsov .fo-note{margin:var(--sp-3,12px) 0 0;font-size:.84em;line-height:1.6;color:var(--ink-2);word-break:keep-all}'
+    + '.fsov .fo-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:var(--sp-4,16px);padding:4px;border-radius:var(--r-lg,16px);background:var(--line)}'
+    + '.fsov .fo-seg button{min-height:var(--touch,44px);border:0;border-radius:var(--r-md,12px);background:transparent;color:var(--ink-2);font:inherit;font-weight:600;cursor:pointer}'
+    + '.fsov .fo-seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.08)}'
+    + '.fsov .fo-cards{display:flex;flex-direction:column;gap:var(--sp-3,12px);margin-top:var(--sp-4,16px)}'
+    + '.fsov .fo-card{display:grid;grid-template-columns:56px 1fr 24px;align-items:center;gap:var(--sp-4,16px);width:100%;box-sizing:border-box;min-height:88px;padding:var(--sp-3,12px) var(--sp-4,16px);border:2px solid transparent;border-radius:var(--r-lg,16px);background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}'
+    + '.fsov .fo-card.on{border-color:var(--accent)}'
+    + '.fsov .fo-card:disabled{cursor:default}'
+    + '.fsov .fo-card b{display:block;font-size:1.15em;font-weight:800}'
+    + '.fsov .fo-card small{display:block;margin-top:2px;font-size:.9em;color:var(--ink-2)}'
+    + '.fsov .fo-card .ck{width:24px;height:24px;fill:none;stroke:var(--accent);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:0}'
+    + '.fsov .fo-card.on .ck{opacity:1}'
+    + '.fsov .fo-pic{position:relative;width:56px;height:56px;border-radius:var(--r-md,12px);background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;overflow:hidden}'
+    + '.fsov .fo-pic svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}'
+    + '.fsov .fo-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--accent-soft)}'
+    + '.fsov .fo-partner{margin:var(--sp-5,24px) 0 var(--sp-3,12px);text-align:center;font-size:.8em;font-weight:600;letter-spacing:.14em;color:var(--ink-2)}'
+    + '.fsov .fo-partner b{display:block;margin-bottom:4px;font-size:1.5em;letter-spacing:.04em;color:var(--accent)}'
+    + '.fsov .fo-dots{list-style:none;margin:0;padding:0}'
+    + '.fsov .fo-dots li{position:relative;padding:4px 0 4px 16px;font-size:.92em;line-height:1.65;color:var(--ink-2);word-break:keep-all}'
+    + '.fsov .fo-dots li::before{content:"";position:absolute;left:2px;top:.95em;width:3px;height:3px;border-radius:50%;background:var(--ink-2)}'
+    + '.fsov .fo-dots a{color:var(--ink-2);text-decoration:underline}'
+    + '.fsov .fo-acts{display:flex;gap:var(--sp-4,16px);margin-top:var(--sp-3,12px)}'
+    + '.fsov .fo-lb{background:none;border:0;padding:var(--sp-2,8px) 0;color:var(--accent);font:inherit;font-size:.9em;font-weight:600;cursor:pointer}'
+    + '.fsov .fo-st{margin:var(--sp-3,12px) 0 0;font-size:.92em;line-height:1.5;text-align:center}'
+    + '.fsov .fo-st:empty{display:none}';
   var USES = ['서버 운영과 기록 보호', '앱을 고치고 새로 만드는 일', '교재와 말씀 자료를 만들고 검토하는 일', '도메인과 사이트 운영'];
   var KEEPS = [
     ['마음이 원할 때만', '후원은 언제든 시작하고 멈출 수 있어요. 앱 안에서 후원을 권하는 알림은 보내지 않아요.'],
     ['모두에게 같은 앱', '후원하든 하지 않든 같은 기능을 써요. 후원자만 쓰는 기능이나 등급은 없어요.'],
     ['가장 큰 도움은 기도예요', '이 일을 위해, 그리고 이 앱을 쓰는 공동체를 위해 기도해 주세요.']
   ];
-  // 아이폰 앱 안 후원(한 번 후원 3단계). 앱(Swift)이 만든 통로가 있을 때만 일한다. 웹에는 없다
+  // 아이폰 앱 안 후원. 앱(Swift)이 만든 통로가 있을 때만 일한다. 웹에는 없다
   var IH = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.familyIap;
   var IAP = !!IH;
   var PREFIX = window.FAMILY_IAP_PREFIX || 'didako.support.';
-  // 앱스토어 커넥트의 소비형 상품 3개(상품 ID = PREFIX + 숫자)와 같아야 한다. 두 번째 칸은 금액마다 붙는 친근한 한 줄(비블레시아처럼, 2026-12-01)
-  var TIERS = [['5000', '차 한 잔', '나누는 마음'], ['15000', '따뜻한 밥 한 끼', '나누는 마음'], ['30000', '교재 한 권', '보태는 마음']];
-  // 매달 함께하기(자동 갱신 구독): 상품 ID = PREFIX + 'monthly.' + 숫자. 앱스토어 커넥트 구독 그룹 하나에 3단계로 만든다
+  // 앱스토어 커넥트의 소비형 상품 3개(상품 ID = PREFIX + 숫자)와 매달 구독 3개(PREFIX + 'monthly.' + 숫자)와 같아야 한다.
+  // 두 번째 칸: 금액마다 붙는 그림 이름, 세 번째·네 번째 칸: 매달·한 번 줄 때 붙는 한 줄
+  var TIERS = [['5000', '차 한 잔', '매달 차 한 잔 나누기', '차 한 잔 나누기'], ['15000', '따뜻한 밥 한 끼', '매달 따뜻한 밥 한 끼 나누기', '따뜻한 밥 한 끼 나누기'], ['30000', '교재 한 권', '매달 교재 한 권 보태기', '교재 한 권 보태기']];
   var SUBKEY = 'family-support-sub';
   var TERMS = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
   var PRIVACY = 'https://koinobia.com/privacy/';
+  var MAILTO = 'koinobia.admin@gmail.com';
   var sub = null, subKnown = false;   // sub: {id, since, until}(구독 중) 또는 null. subKnown: 앱에 물어서 알게 됐는지
   var THANKS_KEY = 'family-support-thanks';
   var iSeq = 0, iWait = {}, prices = null, busy = false;   // prices: 상품 ID → 현지 가격 글자(null이면 아직 불러오는 중, {}이면 상품이 없음)
+  var ov = null, ui = { step: 'intro', tab: 'monthly', pick: null, text: '', st: '' }, curApp = '디다코', prevOverflow = '';
   function icall(op, data, ms) {
     return new Promise(function (res, rej) {
       var id = ++iSeq; iWait[id] = res;
@@ -76,29 +110,26 @@
     var d = new Date(), t = thanks() || {};
     try { localStorage.setItem(THANKS_KEY, JSON.stringify({ y: t.y || d.getFullYear(), m: t.m || d.getMonth() + 1 })); } catch (e) { /* 저장 못 해도 후원은 끝났다 */ }
   }
-  function thanksHtml() {
-    var t = thanks(); if (!t) return '';
-    return '<section class="card fs-card fs-thanks"><p class="fs-label">고마워요</p>'
-      + '<p class="fs-text">' + t.y + '년 ' + t.m + '월에 함께해 주셨어요. 보내 주신 마음은 서버와 앱을 오래 이어 가는 데 쓰여요.</p>'
-      + '<p class="fs-note">이 카드는 나에게만 보여요.</p></section>';
-  }
   function subNow() { return !!(sub && sub.until > Date.now()); }
   function ym(ms) { var d = new Date(ms); return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월'; }
   function md(ms) { var d = new Date(ms); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   // 금액마다 그림 자리(나중에 Codex 그림 img/support/tea·meal·book.png를 두면 그 위에 덮인다). 그림 파일이 없으면 아래 선 그림이 보인다
   var PIC_KEYS = ['tea', 'meal', 'book'];
+  var S = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'; };
   var PIC_SVG = [
-    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h11v4a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4v-4zM16 11h1.5a2.5 2.5 0 0 1 0 5H16M8.5 4c0 1.5 1.5 1.5 1.5 3M12.5 4c0 1.5 1.5 1.5 1.5 3"/></svg>',
-    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16a8 8 0 0 1-16 0zM9 7.5c0-1.4 1-1.4 1-2.8M14 7.5c0-1.4 1-1.4 1-2.8"/></svg>',
-    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4zM8 17h10M10 4v7l2-1.5L14 11V4"/></svg>'
+    S('M5 10h11v4a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4v-4zM16 11h1.5a2.5 2.5 0 0 1 0 5H16M8.5 4c0 1.5 1.5 1.5 1.5 3M12.5 4c0 1.5 1.5 1.5 1.5 3'),
+    S('M4 11h16a8 8 0 0 1-16 0zM9 7.5c0-1.4 1-1.4 1-2.8M14 7.5c0-1.4 1-1.4 1-2.8'),
+    S('M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4zM8 17h10M10 4v7l2-1.5L14 11V4')
   ];
+  var USE_SVG = [
+    S('M4 5h16v6H4zM4 13h16v6H4zM8 8h.01M8 16h.01'),
+    S('M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.2-.6-.6-2.2z'),
+    S('M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4zM8 17h10'),
+    S('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18')
+  ];
+  var HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5 15.5 3 12 3 9a4.5 4.5 0 0 1 9-1.3A4.5 4.5 0 0 1 21 9c0 3-2 6.5-9 11.5z"/></svg>';
   var IMG_BASE = window.FAMILY_SUPPORT_IMG || '/note/img/support/';
-  function tierRow(i, id, price, monthly) {
-    var mine = monthly && subNow() && sub.id === id;
-    return '<button type="button" class="fs-tr" data-fs-buy="' + id + '"' + (busy || mine ? ' disabled' : '') + '><span class="fs-pic">' + PIC_SVG[i]
-      + '<img src="' + IMG_BASE + PIC_KEYS[i] + '.png" alt="" onerror="this.remove()"></span><span><b>' + TIERS[i][1] + '</b><small>' + TIERS[i][2] + '</small></span>'
-      + '<span class="fs-price">' + (mine ? '함께하는 중' : (monthly ? '매달 ' : '') + price) + '</span></button>';
-  }
   function loadSub() {
     return icall('entitlement').then(function (r) {
       sub = r && r.active ? { id: r.productId, since: r.since, until: r.until } : null; subKnown = true;
@@ -108,63 +139,120 @@
       if (!subKnown) { try { sub = JSON.parse(localStorage.getItem(SUBKEY) || 'null'); } catch (e) { sub = null; } }
     }).then(refresh);
   }
-  function subHtml() {
-    if (!subNow()) return '';
-    return '<p class="fs-sub"><b>지금 함께하는 분이에요.</b> ' + (sub.since ? ym(sub.since) + '부터 이어 오고 있어요. ' : '') + md(sub.until) + '까지 이어져요. 이 글은 나에게만 보여요.</p>';
-  }
-  function setStatus(t, k) { Array.prototype.forEach.call(document.querySelectorAll('.fsup .fs-status[data-fs-st="' + (k || 'once') + '"]'), function (el) { el.textContent = t || ''; }); }
-  // 화면에 떠 있는 후원 화면(들)의 단추 칸과 감사 카드를 지금 상태에 맞춘다
-  function refresh() {
-    Array.prototype.forEach.call(document.querySelectorAll('.fsup'), function (root) {
-      var box = root.querySelector('[data-fs-tiers]');
-      if (box) {
-        if (prices === null) box.innerHTML = '<p class="fs-note">불러오는 중…</p>';
-        else {
-          var h = TIERS.map(function (t, i) { var id = PREFIX + t[0]; return prices[id] ? tierRow(i, id, prices[id], false) : ''; }).join('');
-          box.innerHTML = h || '<p class="fs-note">지금은 후원을 열 수 없어요. 잠시 뒤 다시 와 주세요.</p>';
-        }
-      }
-      var sb = root.querySelector('[data-fs-subs]');
-      if (sb) {
-        if (prices === null) sb.innerHTML = '<p class="fs-note">불러오는 중…</p>';
-        else {
-          var hs = TIERS.map(function (t, i) { var id = PREFIX + 'monthly.' + t[0]; return prices[id] ? tierRow(i, id, prices[id], true) : ''; }).join('');
-          sb.innerHTML = hs || '<p class="fs-note">지금은 동참하기를 열 수 없어요. 잠시 뒤 다시 와 주세요.</p>';
-        }
-      }
-      var ss = root.querySelector('[data-fs-substate]'); if (ss) ss.innerHTML = subHtml();
-      var has = root.querySelector('.fs-thanks');
-      if (!has && thanks()) root.insertAdjacentHTML('afterbegin', thanksHtml());
-    });
-  }
   function loadPrices() {
     return icall('products').then(function (r) {
       var m = {}; (r.items || []).forEach(function (it) { if (it && it.id && it.price) m[it.id] = String(it.price); });
       prices = m;
     }, function () { prices = {}; }).then(refresh);
   }
-  function buy(id) {
-    if (busy || !IAP) return;
-    var isSub = id.indexOf('.monthly.') > 0, k = isSub ? 'sub' : 'once';
-    busy = true; setStatus('결제 창을 여는 중이에요…', k); refresh();
+  function monthly() { return ui.tab === 'monthly'; }
+  function pid(i) { return PREFIX + (monthly() ? 'monthly.' : '') + TIERS[i][0]; }
+  // ---- 화면 세 장 ----
+  function introView() {
+    var t = thanks(), line = '';
+    if (subNow()) line = '<p class="fo-thanks"><b>지금 함께하는 분이에요.</b> ' + (sub.since ? ym(sub.since) + '부터 이어 오고 있어요. ' : '') + md(sub.until) + '까지 이어져요. 이 글은 나에게만 보여요.</p>';
+    else if (t) line = '<p class="fo-thanks">' + t.y + '년 ' + t.m + '월에 함께해 주셨어요. 고마워요. 이 글은 나에게만 보여요.</p>';
+    var uses = USES.map(function (u, i) { return '<div class="fo-use">' + USE_SVG[i] + '<span>' + u + '</span></div>'; }).join('');
+    return '<div class="fo-top r"><button class="fo-ic" type="button" data-fs-close aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
+      + '<p class="fo-app">' + esc(curApp) + '</p><h1 class="fo-title c">사역에 동참해 주세요</h1>' + line
+      + '<section class="fo-sec"><h2 class="fo-hd"><i>' + HEART + '</i>어떤 사역인가요?</h2>'
+      + '<p class="fo-p">' + esc(curApp) + '는 말씀과 기도 앞에서 신앙 공동체가 서로 이어지도록 돕는 앱이에요. 광고 없이, 누구에게나 같은 기능으로 만들고 있어요.</p>'
+      + '<p class="fo-p">이 일은 함께해 주시는 분들의 마음으로 이어 가요.</p></section>'
+      + '<section class="fo-sec"><h2 class="fo-hd"><i>' + HEART + '</i>보내 주신 마음은 어디에 쓰이나요?</h2>'
+      + '<p class="fo-p">광고를 넣으면 말씀 앞에 앉은 조용한 시간에 다른 것이 끼어들어요. 그래서 광고 없이, 함께해 주시는 분들의 마음으로 이어 가기로 했어요.</p>'
+      + '<div class="fo-uses">' + uses + '</div>'
+      + '<p class="fo-p">마음을 보내 주셔도 앱의 기능은 같아요. 쓰시다가 바라는 점이 있으면 응원 글로 알려 주세요.</p></section>'
+      + '<div class="fo-bot"><div><button class="fo-btn" type="button" data-fs-go="cheer">응원 보내기</button><button class="fo-btn p" type="button" data-fs-go="amount">동참하기</button></div></div>';
+  }
+  function cheerView() {
+    return '<div class="fo-top"><button class="fo-ic" type="button" data-fs-go="intro" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>'
+      + '<h1 class="fo-title">응원하고 싶은 내용을<br>작성해 주세요</h1>'
+      + '<textarea class="fo-ta" data-fs-text maxlength="1000" placeholder="이곳에 마음을 적어 주세요" aria-label="응원 내용">' + esc(ui.text) + '</textarea>'
+      + '<div class="fo-send"><button class="fo-btn p" type="button" data-fs-send style="width:100%"' + (ui.text.trim() ? '' : ' disabled') + '>보내기</button></div>'
+      + '<p class="fo-note">보내기를 누르면 메일 앱이 열려요. 메일 앱에서 한 번 더 보내야 전해져요.</p>';
+  }
+  function amountView() {
+    var m = monthly(), cur = m && subNow() ? sub.id : '', rows = '', any = false;
+    if (prices === null) rows = '<p class="fo-note">불러오는 중…</p>';
+    else {
+      TIERS.forEach(function (t, i) {
+        var id = pid(i); if (!prices[id]) return; any = true;
+        var mine = id === cur, on = ui.pick === id || mine;
+        rows += '<button type="button" class="fo-card' + (on ? ' on' : '') + '" data-fs-pick="' + id + '"' + (busy || mine ? ' disabled' : '') + ' aria-pressed="' + on + '">'
+          + '<span class="fo-pic">' + PIC_SVG[i] + '<img src="' + IMG_BASE + PIC_KEYS[i] + '.png" alt="" onerror="this.remove()"></span>'
+          + '<span><b>' + (m ? '월 ' : '') + esc(prices[id]) + '</b><small>' + (mine ? '지금 함께하는 중이에요' : t[m ? 2 : 3]) + '</small></span>'
+          + '<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>';
+      });
+      if (!any) rows = '<p class="fo-note">지금은 열 수 없어요. 잠시 뒤 다시 와 주세요.</p>';
+    }
+    var dots = m
+      ? ['매달 같은 날 Apple 계정으로 자동 결제돼요. 다음 결제 24시간 전까지 아이폰 설정 앱의 "구독"에서 언제든 해지할 수 있어요.', '해지해도 이미 낸 달은 끝까지 이어져요.', '마음을 보내 주셔도 앱의 기능은 같아요.', '앱 안 결제는 기부금 영수증을 드릴 수 없어요.']
+      : ['한 번만 결제되고 다시 결제되지 않아요.', '마음을 보내 주셔도 앱의 기능은 같아요.', '앱 안 결제는 기부금 영수증을 드릴 수 없어요.'];
+    var d = dots.map(function (x) { return '<li>' + x + '</li>'; }).join('')
+      + '<li>결제 시 <a href="' + TERMS + '" target="_blank" rel="noopener">이용약관</a>과 <a href="' + PRIVACY + '" target="_blank" rel="noopener">개인정보처리방침</a>에 동의합니다</li>';
+    var label, can = false;
+    if (busy) label = '결제 창을 여는 중…';
+    else if (!ui.pick) label = '금액을 선택해 주세요';
+    else { var i = -1; TIERS.forEach(function (t, k) { if (pid(k) === ui.pick) i = k; }); can = i >= 0; label = can ? (m ? '매달 ' + prices[ui.pick] + ' 동참하기' : prices[ui.pick] + ' 보내기') : '금액을 선택해 주세요'; }
+    return '<div class="fo-top"><button class="fo-ic" type="button" data-fs-go="intro" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>'
+      + '<h1 class="fo-title">' + (m ? '매달 함께할' : '한 번 함께할') + '<br>금액을 선택해 주세요</h1>'
+      + '<div class="fo-seg" role="tablist"><button type="button" role="tab" class="' + (m ? 'on' : '') + '" aria-selected="' + m + '" data-fs-tab="monthly">매달</button><button type="button" role="tab" class="' + (m ? '' : 'on') + '" aria-selected="' + !m + '" data-fs-tab="once">한 번만</button></div>'
+      + '<div class="fo-cards">' + rows + '</div>'
+      + '<p class="fo-partner"><b>' + esc(curApp) + '</b>' + (m ? '함께하는 분 · 매달' : '함께하는 분 · 한 번') + '</p>'
+      + '<ul class="fo-dots">' + d + '</ul>'
+      + '<div class="fo-acts"><button class="fo-lb" type="button" data-fs-op="manage">동참 관리</button><button class="fo-lb" type="button" data-fs-op="restore">구매 복원</button></div>'
+      + '<p class="fo-st" role="status" aria-live="polite">' + esc(ui.st) + '</p>'
+      + '<div class="fo-bot"><div><button class="fo-btn p" type="button" data-fs-pay' + (can && !busy ? '' : ' disabled') + '>' + label + '</button></div></div>';
+  }
+  function render(keep) {
+    if (!ov) return;
+    var y = keep ? ov.scrollTop : 0;
+    ov.innerHTML = '<div class="fo-wrap">' + (ui.step === 'cheer' ? cheerView() : ui.step === 'amount' ? amountView() : introView()) + '</div>';
+    ov.scrollTop = y;
+  }
+  // 앱이 가격·구독 상태를 알려 줄 때마다 금액 화면과 소개 화면을 지금 상태에 맞춘다(글을 쓰는 중에는 다시 그리지 않는다)
+  function refresh() { if (ov && ui.step !== 'cheer') render(true); }
+  function go(step) { ui.step = step; ui.st = ''; render(false); if (step === 'amount' && prices === null) loadPrices(); }
+  function open(app) {
+    if (!IAP || ov) return;
+    inject(); if (app) curApp = app;
+    ui = { step: 'intro', tab: 'monthly', pick: null, text: '', st: '' };
+    ov = document.createElement('div'); ov.className = 'fsup fsov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', '사역에 동참하기');
+    document.body.appendChild(ov);
+    prevOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden';
+    render(false);
+    if (prices === null) loadPrices();
+    loadSub();
+  }
+  function close() {
+    if (!ov) return;
+    ov.remove(); ov = null; document.body.style.overflow = prevOverflow;
+  }
+  function pay() {
+    var id = ui.pick; if (busy || !IAP || !id) return;
+    var isSub = id.indexOf('.monthly.') > 0;
+    busy = true; ui.st = ''; render(true);
     icall('purchase', { productId: id }, 300000).then(function (r) {
       var res = r && r.result;
-      if (res === 'ok' && isSub) { setStatus('고마워요. 함께해 주셔서 힘이 돼요.', k); return loadSub(); }
-      if (res === 'ok') { markThanks(); setStatus('고마워요. 마음이 잘 전해졌어요.', k); }
-      else if (res === 'pending') setStatus('승인을 기다리고 있어요. 승인이 나면 자동으로 이어져요.', k);
-      else if (res === 'cancel') setStatus('', k);
-      else setStatus('결제하지 못했어요. 잠시 뒤 다시 해 주세요.', k);
-    }, function () { setStatus('결제하지 못했어요. 잠시 뒤 다시 해 주세요.', k); }).then(function () { busy = false; refresh(); });
+      if (res === 'ok' && isSub) { ui.st = '고마워요. 함께해 주셔서 힘이 돼요.'; ui.pick = null; return loadSub(); }
+      if (res === 'ok') { markThanks(); ui.st = '고마워요. 마음이 잘 전해졌어요.'; ui.pick = null; }
+      else if (res === 'pending') ui.st = '승인을 기다리고 있어요. 승인이 나면 자동으로 이어져요.';
+      else if (res === 'cancel') ui.st = '';
+      else ui.st = '결제하지 못했어요. 잠시 뒤 다시 해 주세요.';
+    }, function () { ui.st = '결제하지 못했어요. 잠시 뒤 다시 해 주세요.'; }).then(function () { busy = false; render(true); });
   }
   // 구매 복원(다른 아이폰에서 구독했거나 앱을 다시 깔았을 때)과 구독 관리(애플의 구독 화면)
   function subOp(op) {
     if (busy || !IAP) return;
-    busy = true; setStatus(op === 'restore' ? '구매 내역을 확인하는 중이에요…' : '', 'sub'); refresh();
-    icall(op, null, 60000).then(function (r) {
-      if (op === 'restore') {
-        return loadSub().then(function () { setStatus(subNow() ? '동참 내역을 찾았어요.' : '복원할 내역이 없어요.', 'sub'); });
-      }
-    }, function () { setStatus(op === 'restore' ? '확인하지 못했어요. 잠시 뒤 다시 해 주세요.' : '', 'sub'); }).then(function () { busy = false; refresh(); });
+    busy = true; ui.st = op === 'restore' ? '구매 내역을 확인하는 중이에요…' : ''; render(true);
+    icall(op, null, 60000).then(function () {
+      if (op === 'restore') return loadSub().then(function () { ui.st = subNow() ? '동참 내역을 찾았어요.' : '복원할 내역이 없어요.'; });
+    }, function () { ui.st = op === 'restore' ? '확인하지 못했어요. 잠시 뒤 다시 해 주세요.' : ''; }).then(function () { busy = false; render(true); });
+  }
+  function send() {
+    var t = ui.text.trim(); if (!t) return;
+    // 서버를 쓰지 않고, 쓰는 분의 메일 앱으로 넘긴다(받는 곳은 운영자 메일)
+    window.location.href = 'mailto:' + MAILTO + '?subject=' + encodeURIComponent('[' + curApp + '] 응원') + '&body=' + encodeURIComponent(t);
   }
   if (IAP) {
     // 앱(Swift)이 결과를 돌려주는 곳. late: 앱이 꺼져 있는 동안 승인된 구입이 뒤늦게 끝났을 때
@@ -173,10 +261,22 @@
       late: function (r) { if (!(r && r.sub)) markThanks(); loadSub(); }
     };
     document.addEventListener('click', function (e) {
-      var b = e.target && e.target.closest && e.target.closest('[data-fs-buy]');
-      if (b) return buy(b.getAttribute('data-fs-buy'));
-      var o = e.target && e.target.closest && e.target.closest('[data-fs-op]');
-      if (o) subOp(o.getAttribute('data-fs-op'));
+      var t = e.target && e.target.closest; if (!t) return;
+      var q = function (s) { return e.target.closest(s); }, b;
+      if ((b = q('[data-fs-open]'))) return open(b.getAttribute('data-fs-open'));
+      if (!ov || !ov.contains(e.target)) return;
+      if (q('[data-fs-close]')) return close();
+      if ((b = q('[data-fs-go]'))) return go(b.getAttribute('data-fs-go'));
+      if ((b = q('[data-fs-tab]'))) { ui.tab = b.getAttribute('data-fs-tab'); ui.pick = null; ui.st = ''; return render(true); }
+      if ((b = q('[data-fs-pick]'))) { ui.pick = b.getAttribute('data-fs-pick'); return render(true); }
+      if (q('[data-fs-pay]')) return pay();
+      if (q('[data-fs-send]')) return send();
+      if ((b = q('[data-fs-op]'))) subOp(b.getAttribute('data-fs-op'));
+    });
+    document.addEventListener('input', function (e) {
+      var ta = e.target && e.target.matches && e.target.matches('[data-fs-text]') ? e.target : null; if (!ta) return;
+      ui.text = ta.value;
+      var sb = ov && ov.querySelector('[data-fs-send]'); if (sb) sb.disabled = !ui.text.trim();
     });
   }
   function inject() {
@@ -186,29 +286,26 @@
   window.FamilySupport = {
     url: URL,
     /* 아이폰 앱(native/) 안에서 웹사이트로 후원을 안내하는 줄은 보이지 않는다(2026-11-30). 애플은 앱에서 결제·후원을 앱 밖으로 안내하는 것을 막는다(심사 3.1.1).
-       앱 안 후원 통로(familyIap)가 있는 앱은 같은 줄을 "함께하기"로 보여 주고 앱 안 구입으로 받는다(2026-12-01). 웹(사파리·홈 화면 앱)에서는 그대로 "후원 안내"다. */
-    hidden: function () { var m = window.webkit && window.webkit.messageHandlers; return !!(m && (m.familyAuth || m.familyNotify) && !m.familyIap); },
+       앱 안 후원 통로(familyIap)가 있는 앱은 더보기의 줄 대신 맨 위 카드(card)를 두고, 누르면 앱 안 구입 흐름(open)이 전체 화면으로 열린다(2026-12-01).
+       웹(사파리·홈 화면 앱)에서는 그대로 줄 "후원 안내"다. hidden()이 참이면 더보기에 줄을 그리지 않는다. */
+    hidden: function () { var m = window.webkit && window.webkit.messageHandlers; return IAP || !!(m && (m.familyAuth || m.familyNotify)); },
+    iap: function () { return IAP; },
     /* 더보기 줄과 화면 제목에 쓰는 이름 */
     rowName: function () { return IAP ? '함께하기' : '후원 안내'; },
+    /* 더보기 맨 위 카드(아이폰 앱 안에서만. 그 밖에는 빈 글자) */
+    card: function (app) {
+      if (!IAP) return '';
+      inject();
+      return '<div class="fs-entry"><p>' + esc(app) + '는 함께해 주시는 분들의 마음으로 광고 없이 이어 가요</p><button type="button" data-fs-open="' + esc(app) + '">' + HEART + '동참</button></div>';
+    },
+    open: open,
     /* app: 앱 이름("디다코" 또는 "코이데"). 반환: 본문 카드들의 HTML 글자 */
     html: function (app) {
       inject();
       if (IAP) {
-        if (prices === null) setTimeout(loadPrices, 0); else setTimeout(refresh, 0);
-        setTimeout(loadSub, 0);
-        return '<div class="fsup">' + thanksHtml()
-          + '<section class="card fs-card"><p class="fs-text">' + app + '는 광고 없이, 모두에게 같은 기능으로 만들고 있어요. 보내 주신 마음은 서버와 애플 수수료, 앱과 교재를 만드는 데 써요. 후원해도 기능은 같아요.</p></section>'
-          + '<section class="card fs-card"><p class="fs-label">사역에 동참하기</p>'
-          + '<p class="fs-sub">매달 이어서 함께해요.</p>'
-          + '<div data-fs-substate></div><div class="fs-tiers" data-fs-subs></div>'
-          + '<p class="fs-status" data-fs-st="sub" role="status" aria-live="polite"></p>'
-          + '<p class="fs-note">매달 자동으로 결제돼요. 설정 앱에서 언제든 해지할 수 있어요.</p></section>'
-          + '<section class="card fs-card"><p class="fs-label">한 번 함께하기</p><div class="fs-tiers" data-fs-tiers></div>'
-          + '<p class="fs-status" data-fs-st="once" role="status" aria-live="polite"></p></section>'
-          + '<div class="fs-foot"><div class="fs-acts"><button type="button" class="fs-lb" data-fs-op="manage">동참 관리</button><button type="button" class="fs-lb" data-fs-op="restore">구매 복원</button></div>'
-          + '<p class="fs-note">매달 같은 날 Apple 계정으로 결제되고, 다음 결제 24시간 전까지 아이폰 설정 앱의 "구독"에서 해지할 수 있어요. 해지해도 이미 낸 달은 끝까지 써요. 앱 안 결제는 기부금 영수증을 드릴 수 없어요.</p>'
-          + '<p class="fs-links"><a href="' + PRIVACY + '" target="_blank" rel="noopener">개인정보 처리방침</a><a href="' + TERMS + '" target="_blank" rel="noopener">이용 약관</a></p></div>'
-          + '</div>';
+        // 옛 주소(#support)로 들어왔을 때: 같은 흐름을 여는 단추만 둔다
+        return '<div class="fsup"><section class="card fs-card"><p class="fs-text">' + esc(app) + '는 함께해 주시는 분들의 마음으로 광고 없이 이어 가요.</p>'
+          + '<button type="button" class="btn fs-btn" data-fs-open="' + esc(app) + '">사역에 동참하기</button></section></div>';
       }
       var uses = USES.map(function (t) { return '<li class="fs-one"><b>' + t + '</b></li>'; }).join('');
       var keeps = KEEPS.map(function (k) { return '<li><b>' + k[0] + '</b><span>' + k[1] + '</span></li>'; }).join('');
