@@ -13,6 +13,8 @@
     + '@media (min-width:1000px){.fsh-tab{font-size:1.625rem}}'
     + '.fsh-title{font:700 1.875rem/1.3 var(--f-display);margin:14px 0 0;color:var(--ink)}'
     + '.fsh-title + .card,.fsh-title + .fsup{margin-top:18px}'
+    /* 더보기 두 칸(넓은 화면): 교회·공동체 더보기(.more-grid)와 같은 값이다. 왼쪽·오른쪽 폭이 같은 두 칸, 칸 사이 16px, 전체 폭은 위 막대 안쪽(1160px, 안쪽 여백 포함)이다. 노트의 더보기 두 칸 틀에 fsh-more를 붙여 쓴다(2026-12-01) */
+    + '@media (min-width:1000px){html .fsh-more{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;align-items:start}html .fsh-more > .n-side{position:static;max-height:none;overflow:visible}}'
     /* 위쪽 메뉴(넓은 화면): 교회·공동체 화면이 쓰는 family-ui.css의 .topnav 규칙과 같은 값이다(.92em · 높이 40px · 선택은 600). 노트는 family-ui.css를 안 불러서 여기에 같이 둔다 */
     + '.topnav :is(button,a){display:inline-flex;align-items:center;text-decoration:none;font-family:var(--f-body);font-size:.92em;font-weight:400;background:none;border:0;color:var(--ink-2);padding:.5em .9em;border-radius:var(--r-sm,10px);cursor:pointer;min-height:40px;white-space:nowrap}'
     + '.topnav :is(button,a).on{background:var(--accent-soft);color:var(--accent);font-weight:600}'
