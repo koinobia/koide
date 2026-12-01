@@ -44,7 +44,7 @@ const sundayAfter = (n, h = 14) => { const t = NOW(); t.setDate(t.getDate() + ((
 // ── 답 유형 ──
 const TYPES = { one: '하나만', multi: '여러 개', rank: '순위', range: '구간', text: '직접 쓰기', quiz: '정답 있음' };
 const EDIT_TYPES = ['one', 'multi', 'rank', 'range', 'text'];
-const MASK = 5;   // 5명 미만 칸은 가린다(서버가 가려서 보낸다)
+const MASK = 3;   // 3명 미만 칸은 가린다(서버가 가려서 보낸다. 서버의 sv_min_n()과 같은 값. 2026-12-01에 5명에서 낮춤)
 
 // ── 디다코: 교육 기초 조사 틀(초안) 8문항 + 성경 이해도 스스로 점검(선택 묶음) ──
 const DID_Q = [
@@ -483,7 +483,7 @@ function viewList() {
       ${L.length ? `<div class="new-row"><button class="btn" type="button" data-sv="new">새 설문 만들기</button></div>` : ''}
       <div>${body}</div>
     </div><div class="col side">${side}</div></div>
-    <p class="lockline">${ic('lock')} 답한 사람의 이름은 어디에도 남지 않아요. 5명 미만인 칸은 가려요.</p>`;
+    <p class="lockline">${ic('lock')} 답한 사람의 이름은 어디에도 남지 않아요. 3명 미만인 칸은 가려요.</p>`;
 }
 
 // ── 새 설문 창: 고르면 바로 문항 고치기로 ──
@@ -727,7 +727,7 @@ async function printCodes(s) {
 }
 
 // ══ 닫힌 설문: 결과(보고서) ═════════════════════════════════════════════════
-// 서버가 5명 미만 칸을 가려서(null) 보낸다. 화면은 합계와 비율을 그리고, 쉬운 문장은 규칙으로 만든다(해석은 쓰지 않는다).
+// 서버가 3명 미만 칸을 가려서(null) 보낸다. 화면은 합계와 비율을 그리고, 쉬운 문장은 규칙으로 만든다(해석은 쓰지 않는다).
 function wilson(k, n, z = 1.96) { const p = k / n, d = 1 + z * z / n, c = p + z * z / (2 * n), a = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)); return [(c - a) / d, (c + a) / d]; }
 const pc = (k, n) => Math.round(k / n * 100);
 const pTxt = p => p < .001 ? '< .001' : '= ' + p.toFixed(3).replace(/^0/, '');
@@ -738,7 +738,7 @@ const visRows = q => (q.rows || []).filter(r => r[1] != null);
 function bars(rows, n) {
   const vis = rows.filter(r => r[1] != null), mx = vis.length ? Math.max(...vis.map(r => r[1])) : 0;
   return `<div class="sv-rows">${rows.map(([lab, k]) => { const hide = k == null, p = hide ? 0 : pc(k, n);
-    return `<div class="sv-row${hide ? ' hide' : k === mx ? ' top' : ''}"><div class="row"><span>${esc(lab)}</span><b>${hide ? '5명 미만이라 가렸어요' : `${p}% <small>${k}명</small>`}</b></div><span class="sv-track" role="img" aria-label="${esc(lab)} ${hide ? '5명 미만, 가림' : k + '명, ' + p + '%'}"><span class="sv-fill" style="width:${hide ? 6 : Math.max(2, k / n * 100)}%"></span></span></div>`; }).join('')}</div>`;
+    return `<div class="sv-row${hide ? ' hide' : k === mx ? ' top' : ''}"><div class="row"><span>${esc(lab)}</span><b>${hide ? '3명 미만이라 가렸어요' : `${p}% <small>${k}명</small>`}</b></div><span class="sv-track" role="img" aria-label="${esc(lab)} ${hide ? '3명 미만, 가림' : k + '명, ' + p + '%'}"><span class="sv-fill" style="width:${hide ? 6 : Math.max(2, k / n * 100)}%"></span></span></div>`; }).join('')}</div>`;
 }
 function easySentence(g) {   // 가장 많이 고른 것 + 대략 범위
   const v = visRows(g); if (!v.length) return '';
@@ -750,7 +750,7 @@ const verdict = kind => kind === 'sig' ? `<span class="verdict sig">${ic('check'
 const fold = d => `<details class="fold-d"><summary>${ic('chev')}자세히</summary><div class="fd-body">${d}</div></details>`;
 function crossTable(c) {
   return `<div class="sv-table-wrap"><table class="sv-table"><thead><tr><th></th>${c.cols.map(x => `<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${c.rows.map(([lab, v, tot]) =>
-    `<tr><td>${esc(lab)}<small>${tot == null ? '5명 미만' : tot + '명'}</small></td>${v.map(x => x == null || tot == null ? `<td class="hid">5명 미만</td>` : `<td>${pc(x, tot)}%<small>${x}명</small></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    `<tr><td>${esc(lab)}<small>${tot == null ? '3명 미만' : tot + '명'}</small></td>${v.map(x => x == null || tot == null ? `<td class="hid">3명 미만</td>` : `<td>${pc(x, tot)}%<small>${x}명</small></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 // 짝 설명은 서버가 준 칸 숫자에서 규칙으로 만든다
 function pairPlain(c) {
@@ -765,7 +765,7 @@ function pairApa(c) { const t = c.stat; if (!t) return ''; return t.name === 'ch
 function pairDetail(c) {
   const t = c.stat; if (!t) return '';
   return (t.name === 'chi' ? `카이제곱 검정: 카이제곱 ${t.chi2}, 자유도 ${t.df}, p ${pTxt(t.p)}, 크래메르 V = ${t.v}(${strength(t.v)}).` : `스피어만 순위상관 ρ = ${t.rho}(${strength(t.rho)}), n = ${t.n}, p ${pTxt(t.p)}.`)
-    + ' 표에서 5명 미만 칸은 가렸지만 계산에는 실제 값을 썼어요.' + (c.small ? ' 기대 인원이 5명보다 적은 칸이 있어 참고로만 보세요.' : '');
+    + ' 표에서 3명 미만 칸은 가렸지만 계산에는 실제 값을 썼어요.' + (c.small ? ' 기대 인원이 5명보다 적은 칸이 있어 참고로만 보세요.' : '');
 }
 function pairCards(R, s) {   // 틀이 미리 정해 둔 짝만(교회가 짝을 고르지 않는다)
   if (!R.pairs.length) return C.app === 'didako' && R.quiz && !R.quiz.hidden ? `<p class="gl">두 문항 함께 보기</p><p class="hint" style="margin:0 0 4px">짝이 되는 기본 틀 문항을 고쳤거나 직접 만든 설문이라 보여 드리지 않아요. 비율과 대략 범위는 그대로 나와요.</p>` : '';
@@ -782,7 +782,7 @@ function yoyCard(R) {   // 작년 같은 설문과 나란히
       <p class="sent">작년 ${y.prev[1]}명 중 ${y.prev[0]}명(${yp}%), 올해 ${y.cur[1]}명 중 ${y.cur[0]}명(${yc}%)이에요.<small>${y.kind === 'sig' ? '' : '이만큼은 우연으로도 생길 수 있어서 늘었다고 말하기는 일러요. '}이름 없이 받아서 같은 사람의 변화가 아니에요.</small></p>${fold(yoyDetail(y))}</section>`;
 }
 function qItem(g) {
-  if (g.hidden) return `<section class="card rq"><h3>${esc(g.t)}</h3><p class="rq-sub">답한 사람이 5명 미만이라 보여 드리지 않아요.</p></section>`;
+  if (g.hidden) return `<section class="card rq"><h3>${esc(g.t)}</h3><p class="rq-sub">답한 사람이 3명 미만이라 보여 드리지 않아요.</p></section>`;
   const sub = g.multi ? '여러 개 고를 수 있어서 모두 더하면 100%를 넘어요' : g.rank ? '1순위로 고른 것만 셌어요' : `${g.n}명이 답했어요`;
   const othBtn = g.others && g.others.length ? `<button class="link-btn go" type="button" data-sv="rep-tab" data-v="text">'기타'에 적은 의견 ${g.others.length}개 보기 ${ic('chev', 'chev-r')}</button>` : '';
   return `<section class="card rq"><h3>${esc(g.t)}</h3><p class="rq-sub">${sub}</p>${bars(g.rows, g.n)}<p class="sent">${easySentence(g)}</p>${othBtn}</section>`;
@@ -798,7 +798,7 @@ function quizLvTable(Q, s) {
 }
 function quizCard(R, s) {
   const Q = R.quiz; if (!Q) return '';
-  if (Q.hidden) return `<p class="gl">스스로 점검</p><section class="card rq"><p class="rq-sub" style="margin:0">끝까지 한 사람이 5명 미만이라 보여 드리지 않아요.</p></section>`;
+  if (Q.hidden) return `<p class="gl">스스로 점검</p><section class="card rq"><p class="rq-sub" style="margin:0">끝까지 한 사람이 3명 미만이라 보여 드리지 않아요.</p></section>`;
   const sent = Q.lvls.filter(x => x[1] != null).map(x => `${x[0] === '쉬움' ? '쉬운 문항' : x[0] === '중간' ? '중간 문항' : '어려운 문항'}은 ${pc(x[1], x[2])}%`).join(', ');
   return `<p class="gl">스스로 점검(${Q.n}명이 끝까지 했어요)</p><section class="card rq"><h3>문항별로 맞힌 비율</h3><p class="rq-sub">사람별 점수와 순위는 어디에도 없어요.</p>
     ${Q.rows.map(r => { const q = bankQ(r.id); return `<div class="qz-row"><span class="qt"><span class="chip sched">${esc(r.lv)}</span>${esc(q ? q.t : r.id)}</span><span class="pct">${r.ok == null ? '가림' : pc(r.ok, Q.n) + '%'}</span><span class="sv-track"><span class="sv-fill" style="width:${r.ok == null ? 6 : pc(r.ok, Q.n)}%"></span></span></div>`; }).join('')}
@@ -912,19 +912,19 @@ function groupSentence(g, sig) {
 function meanBars(g) {
   const mx = Math.max(...g.rows.map(r => r[3] || 0), 1);
   return `<div class="sv-rows">${g.rows.map(([lab, , tot, mean]) => { const hide = mean == null;
-    return `<div class="sv-row${hide ? ' hide' : ''}"><div class="row"><span>${esc(lab)}</span><b>${hide ? '5명 미만이라 가렸어요' : `평균 ${mean.toFixed(1)}점 <small>${tot}명</small>`}</b></div><span class="sv-track" role="img" aria-label="${esc(lab)} ${hide ? '가림' : '평균 ' + mean + '점'}"><span class="sv-fill" style="width:${hide ? 6 : (mean / 5 * 100).toFixed(1)}%"></span></span></div>`; }).join('')}</div>`;
+    return `<div class="sv-row${hide ? ' hide' : ''}"><div class="row"><span>${esc(lab)}</span><b>${hide ? '3명 미만이라 가렸어요' : `평균 ${mean.toFixed(1)}점 <small>${tot}명</small>`}</b></div><span class="sv-track" role="img" aria-label="${esc(lab)} ${hide ? '가림' : '평균 ' + mean + '점'}"><span class="sv-fill" style="width:${hide ? 6 : (mean / 5 * 100).toFixed(1)}%"></span></span></div>`; }).join('')}</div>`;
 }
 function diffDetail(g, an) {
   const t = g.stat; if (!t) return '';
   const base = t.name === 'kw' ? '순서가 있는 응답이라 평균 대신 순위로 견주는 크루스칼–왈리스 검정을 썼다. 효과 크기 <i>ε</i>²는 ' + effWord(t.e2) + ' 수준이다.' : `카이제곱 독립성 검정을 썼다. Cramér의 <i>V</i>는 ${strength(t.v)} 수준이다.`;
-  return base + ` 보이는 집단의 응답 ${t.n}명으로 계산했다.` + (g.hid ? ' 5명 미만 집단은 합계로 역산되지 않도록 함께 가린 집단까지 표에서 가리고 계산에서도 제외했다.' : ' 표에서 5명 미만 칸은 가렸으나 계산에는 실제 값을 썼다.')
+  return base + ` 보이는 집단의 응답 ${t.n}명으로 계산했다.` + (g.hid ? ' 3명 미만 집단은 합계로 역산되지 않도록 함께 가린 집단까지 표에서 가리고 계산에서도 제외했다.' : ' 표에서 3명 미만 칸은 가렸으나 계산에는 실제 값을 썼다.')
     + (g.small ? ' 기대 빈도가 5 미만인 칸이 있어 참고로만 본다.' : '') + alphaNote(an.groups, an.alpha_g) + ' 집단 간 차이는 인과를 뜻하지 않는다.';
 }
 function groupCards(an) {
   const L = an.groups || []; if (!L.length) return '';
-  return `<p class="gl">집단에 따른 차이</p><p class="hint" style="margin:0 0 4px">틀이 미리 정해 둔 짝만 계산한다. 응답자가 아니라 모임에 맞는 운영을 가늠하는 용도이며, 5명 미만 집단은 가린다.</p>
+  return `<p class="gl">집단에 따른 차이</p><p class="hint" style="margin:0 0 4px">틀이 미리 정해 둔 짝만 계산한다. 응답자가 아니라 모임에 맞는 운영을 가늠하는 용도이며, 3명 미만 집단은 가린다.</p>
     ${L.map(g => { const sig = g.kind === 'sig';
-      return `<section class="card rq">${verdict2(g.kind)}<h3>${esc(g.title)}</h3>${g.mean ? meanBars(g) + tblGroup(g) : crossTable(g)}${g.hid ? `<p class="hint" style="margin:.4em 0 0">5명 미만 집단은 가리고 계산에서도 제외했다.</p>` : ''}
+      return `<section class="card rq">${verdict2(g.kind)}<h3>${esc(g.title)}</h3>${g.mean ? meanBars(g) + tblGroup(g) : crossTable(g)}${g.hid ? `<p class="hint" style="margin:.4em 0 0">3명 미만 집단은 가리고 계산에서도 제외했다.</p>` : ''}
         <p class="sent" style="margin-top:.5em">${groupSentence(g, sig)}</p>${statLine(g.stat, an.alpha_g, nTests(an.groups) > 1)}${fold(diffDetail(g, an))}</section>`; }).join('')}`;
 }
 
@@ -945,11 +945,11 @@ function changeSentence(c) {
 function changeDetail(c, an) {
   const t = c.stat; if (!t) return '';
   const base = t.name === 'kw' ? `순서가 있는 응답이라 크루스칼–왈리스 검정(두 집단)을 썼다. 효과 크기 <i>ε</i>²는 ${effWord(t.e2)} 수준이다.` : `카이제곱 독립성 검정을 썼다. Cramér의 <i>V</i>는 ${strength(t.v)} 수준이다.`;
-  return base + ' 이름 없이 받은 두 번의 응답을 견준 독립 표본이라 같은 사람의 변화가 아니다. 표에서 5명 미만 칸은 가렸으나 계산에는 실제 값을 썼다.' + (c.small ? ' 기대 빈도가 5 미만인 칸이 있어 참고로만 본다.' : '') + alphaNote(an.change, an.alpha_c);
+  return base + ' 이름 없이 받은 두 번의 응답을 견준 독립 표본이라 같은 사람의 변화가 아니다. 표에서 3명 미만 칸은 가렸으나 계산에는 실제 값을 썼다.' + (c.small ? ' 기대 빈도가 5 미만인 칸이 있어 참고로만 본다.' : '') + alphaNote(an.change, an.alpha_c);
 }
 function changeCards(an, s, R) {
   const L = an.change || [];
-  if (!L.length) return `<p class="gl">교재 전과 후 비교</p><section class="card rq"><p class="rq-sub" style="margin:0">견줄 문항이 없다. 지난 설문과 고치지 않은 같은 문항이 있고 양쪽에 5명 이상 답해야 견줄 수 있다.</p></section>`;
+  if (!L.length) return `<p class="gl">교재 전과 후 비교</p><section class="card rq"><p class="rq-sub" style="margin:0">견줄 문항이 없다. 지난 설문과 고치지 않은 같은 문항이 있고 양쪽에 3명 이상 답해야 견줄 수 있다.</p></section>`;
   return `<p class="gl">교재 전과 후 비교</p><p class="hint" style="margin:0 0 4px">교재 전 <i>n</i> = ${an.prev_n}, 후 <i>n</i> = ${R.n}. 익명 응답이라 같은 사람의 변화가 아니라 두 시점의 분포를 견준다.</p>
     ${L.map(c => `<section class="card rq">${verdict2(c.kind)}<h3>${esc(c.t)}</h3><p class="rq-sub">전 <i>n</i> = ${c.np}, 후 <i>n</i> = ${c.nc}</p>${baRows(c, c.np, c.nc)}${tblChange(c)}<p class="sent" style="margin-top:.5em">${changeSentence(c)}</p>${statLine(c.stat, an.alpha_c, nTests(an.change) > 1)}${fold(changeDetail(c, an))}</section>`).join('')}`;
 }
@@ -1079,7 +1079,7 @@ function repGlance(s, R) {
   const finds = F.length ? F.map((f, i) => `<div class="find"><span class="n">${i + 1}</span><div class="b"><p>${f.p}</p>${f.s ? `<small>${f.s}</small>` : ''}
       ${f.bar ? `<div class="mini-bar" role="img" aria-label="${f.bar.join('%, ')}%">${f.bar.map(v => `<span style="width:${v}%"></span>`).join('')}</div>` : ''}
       <button class="link-btn go" type="button" data-sv="rep-tab" data-v="${f.go || 'items'}">${f.go === 'analysis' ? '분석에서 자세히' : '문항별로 자세히'} ${ic('chev', 'chev-r')}</button></div></div>`).join('') : '<p class="hint" style="margin:0">눈에 띄는 것을 뽑을 만큼 답이 모이지 않았어요. 문항별로 봐 주세요.</p>';
-  return `<section class="card"><div class="trust">${ic('info')}<p>이름 없이 받은 <b>${R.n}명</b>의 답이에요. ${gateTxt} 5명 미만인 칸은 가렸어요.</p></div></section>
+  return `<section class="card"><div class="trust">${ic('info')}<p>이름 없이 받은 <b>${R.n}명</b>의 답이에요. ${gateTxt} 3명 미만인 칸은 가렸어요.</p></div></section>
     <p class="gl">눈에 띄는 것</p><section class="card">${finds}</section>${endCard(R, s)}
     <p class="gl">메모</p><section class="card"><textarea class="field" data-svin="memo" rows="3" maxlength="1500" placeholder="읽고 느낀 점, 다음에 할 일을 적어 두세요. 보고서와 함께 저장돼요.">${esc(R.memo || '')}</textarea></section>`;
 }
@@ -1092,7 +1092,7 @@ function repPaper(R, s) {
   const gate = s.gate === 'code' ? '현장 코드' : s.gate === 'once' ? '일회용 코드' : '링크(기기 표시·속도 제한)';
   const dist = `<figure class="pp-fig"><figcaption><b>${T()}</b><br><i>문항별 응답 분포 (N = ${R.n})</i></figcaption><table class="pp-t"><thead><tr><th>문항과 보기</th><th>n</th><th>%</th><th>SE</th><th>95% CI</th></tr></thead><tbody>
     ${all.map(g => `<tr class="pp-q"><td colspan="5">${esc(g.t)}${g.multi ? ' (복수 응답)' : g.rank && !/1순위/.test(g.t) ? ' (1순위)' : ''}</td></tr>${g.rows.map(([lab, k]) => k == null ? `<tr><td class="pp-o">${esc(lab)}</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>` : `<tr><td class="pp-o">${esc(lab)}</td><td>${k}</td><td>${pc(k, g.n)}</td><td>${se(k, g.n)}</td><td>${ci(k, g.n)}</td></tr>`).join('')}`).join('')}
-    </tbody></table><p class="pp-note"><i>주.</i> SE = 비율의 표준오차 √(<i>p</i>(1−<i>p</i>)/<i>n</i>), %p 단위. CI = 윌슨 점수 95% 신뢰구간(비율과 응답 수로 계산하며, 응답이 적거나 비율이 0·100%에 가까워도 0~100% 밖으로 나가지 않는다). 5명 미만 칸은 —로 가렸다. 복수 응답 문항은 비율의 합이 100%를 넘는다.</p></figure>`;
+    </tbody></table><p class="pp-note"><i>주.</i> SE = 비율의 표준오차 √(<i>p</i>(1−<i>p</i>)/<i>n</i>), %p 단위. CI = 윌슨 점수 95% 신뢰구간(비율과 응답 수로 계산하며, 응답이 적거나 비율이 0·100%에 가까워도 0~100% 밖으로 나가지 않는다). 3명 미만 칸은 —로 가렸다. 복수 응답 문항은 비율의 합이 100%를 넘는다.</p></figure>`;
   const W = cmpWords(s), an = ST.an[s.id], pre = s.cmp === 'prepost';
   const Q = R.quiz && !R.quiz.hidden ? R.quiz : null;
   const quiz = Q ? `<figure class="pp-fig"><figcaption><b>${T()}</b><br><i>성경 이해도 스스로 점검 문항별 정답률 (n = ${Q.n})</i></figcaption><table class="pp-t"><thead><tr><th>문항(난이도)</th><th>정답 %</th><th>95% CI</th></tr></thead><tbody>
@@ -1101,9 +1101,9 @@ function repPaper(R, s) {
   const pairs = R.pairs.map(c => { const tl = T(), fl = F();
     return `<figure class="pp-fig"><figcaption><b>${tl}</b><br><i>${esc(c.title)} 교차표 (n = ${c.n})</i></figcaption><table class="pp-t"><thead><tr><th></th>${c.cols.map(x => `<th>${esc(x)}</th>`).join('')}<th>계</th></tr></thead><tbody>
       ${c.rows.map(([lab, v, tot]) => `<tr><td class="pp-o" style="padding-left:0">${esc(lab)}</td>${v.map(x => x == null || tot == null ? '<td>—</td>' : `<td>${x} (${pc(x, tot)}%)</td>`).join('')}<td>${tot == null ? '—' : tot}</td></tr>`).join('')}</tbody></table>
-      <p class="pp-note"><i>주.</i> ${pairApa(c)}. 5명 미만 칸은 가렸으나 검정에는 실제 값을 썼다.</p></figure>
+      <p class="pp-note"><i>주.</i> ${pairApa(c)}. 3명 미만 칸은 가렸으나 검정에는 실제 값을 썼다.</p></figure>
       <figure class="pp-fig"><figcaption><b>${fl}</b><br><i>${esc(c.title)}: 행별 비율</i></figcaption><div class="pp-stack">${c.rows.map(([lab, v, tot]) => `<div class="pp-sr"><span class="lab">${esc(lab)}</span><span class="bar">${v.map((x, i) => `<span class="${x == null || tot == null ? 'm' : 's' + i}" style="width:${tot ? (x == null ? 100 / 3 : x / tot * 100) : 100 / 3}%"></span>`).join('')}</span></div>`).join('')}</div>
-      <p class="pp-leg">${c.cols.map((x, i) => `<span><i class="s${i}"></i>${esc(x)}</span>`).join('')}${c.rows.some(([, v]) => v.some(x => x == null)) ? '<span><i class="m"></i>5명 미만(가림)</span>' : ''}</p></figure>`; }).join('');
+      <p class="pp-leg">${c.cols.map((x, i) => `<span><i class="s${i}"></i>${esc(x)}</span>`).join('')}${c.rows.some(([, v]) => v.some(x => x == null)) ? '<span><i class="m"></i>3명 미만(가림)</span>' : ''}</p></figure>`; }).join('');
   const y = pre ? null : R.yoy, yoy = y ? `<figure class="pp-fig"><figcaption><b>${T()}</b><br><i>작년 같은 설문과 비교: ${esc(y.q)}</i></figcaption><table class="pp-t"><thead><tr><th></th><th>작년</th><th>올해</th></tr></thead><tbody>
       <tr><td class="pp-o" style="padding-left:0">${esc(y.label)}</td><td>${y.prev[0]}/${y.prev[1]} (${pc(...y.prev)}%)</td><td>${y.cur[0]}/${y.cur[1]} (${pc(...y.cur)}%)</td></tr></tbody></table>
       <p class="pp-note"><i>주.</i> 두 비율 차이 <i>z</i> = ${y.z}, <i>p</i> ${pTxt(y.p)}, 차이의 95% CI [${sgn(y.ci[0])}, ${sgn(y.ci[1])}]%p. 익명 응답이라 같은 사람의 변화가 아닌 독립 표본으로 비교했다.</p></figure>` : '';
@@ -1114,7 +1114,7 @@ function repPaper(R, s) {
     const S = an.sat, tl = T(), P = satPick(S), fg = P.withRho.length >= 3 && P.yc != null ? F() : null;
     anHtml += `<figure class="pp-fig"><figcaption><b>${tl}</b><br><i>항목별 만족과 전체 만족의 관계 (전체 만족 평균 ${S.overall.mean.toFixed(2)}, n = ${S.n})</i></figcaption><table class="pp-t"><thead><tr><th>항목</th><th>n</th><th>평균</th><th>만족 %</th><th>ρ</th><th><i>p</i></th></tr></thead><tbody>
       ${S.items.map(x => `<tr><td class="pp-o" style="padding-left:0">${esc(satLab(x.id, s))}</td><td>${x.n}</td><td>${x.mean.toFixed(2)}</td><td>${x.fav ? pc(x.fav[0], x.fav[1]) : '—'}</td><td>${x.rho == null ? '—' : rhoTxt(x.rho)}</td><td>${x.p == null ? '—' : pTxt(x.p).replace('= ', '')}</td></tr>`).join('')}</tbody></table>
-      <p class="pp-note"><i>주.</i> 평균은 보기를 1~${satOpts(s).length}점으로 매긴 값이다. 만족 %는 위 두 보기('만족' 이상)를 고른 비율이고 5명 미만 칸은 —로 가렸다. ρ는 전체 만족 문항과의 스피어만 순위상관이고 <i>p</i>는 항목마다 따로 구했다(다중비교 보정 없음).</p></figure>
+      <p class="pp-note"><i>주.</i> 평균은 보기를 1~${satOpts(s).length}점으로 매긴 값이다. 만족 %는 위 두 보기('만족' 이상)를 고른 비율이고 3명 미만 칸은 —로 가렸다. ρ는 전체 만족 문항과의 스피어만 순위상관이고 <i>p</i>는 항목마다 따로 구했다(다중비교 보정 없음).</p></figure>
       ${fg ? `<figure class="pp-fig"><figcaption><b>${fg}</b><br><i>중요도와 만족도(가로: 평균 점수, 세로: 전체 만족과의 순위상관)</i></figcaption><div class="ipa-wrap">${ipaSvg(P.withRho, P.xc, P.yc, s)}</div><p class="pp-note"><i>주.</i> 점선은 항목들의 평균 점수와 상관의 평균이다. 다른 항목과 견준 위치이며 원인을 뜻하지 않는다.</p></figure>` : ''}`;
     anMethods += ' 항목별 만족은 평균(1~5점)과 전체 만족 문항과의 스피어만 순위상관으로 살폈고, 평균 점수와 상관의 평균을 기준선으로 한 중요도·만족도 그림을 그렸다.';
     anEasy += `<li><b>만족도</b>: 평균은 ${esc(satLab(P.best.id, s))} ${P.best.mean.toFixed(1)}점이 가장 높고 ${esc(satLab(P.worst.id, s))} ${P.worst.mean.toFixed(1)}점이 가장 낮다.${P.fix.length ? ` 전체 만족과의 상관이 평균 이상이면서 점수는 평균 미만인 항목: ${P.fix.map(x => esc(satLab(x.id, s))).join(', ')}.` : ''}</li>`;
@@ -1124,8 +1124,8 @@ function repPaper(R, s) {
       const stat = !t ? '' : t.name === 'kw' ? `Kruskal–Wallis <i>H</i>(${t.df}) = ${t.h}, ${fmtP(t.p)}, ε² = ${rhoTxt(t.e2)}` : `χ²(${t.df}, <i>N</i> = ${t.n}) = ${t.chi2}, ${fmtP(t.p)}, Cramér의 <i>V</i> = ${rhoTxt(t.v)}`;
       return `<figure class="pp-fig"><figcaption><b>${tl}</b><br><i>${esc(g.title)} (n = ${g.n})</i></figcaption><table class="pp-t"><thead><tr><th></th>${g.mean ? '<th>평균</th>' : ''}${g.cols.map(x => `<th>${esc(x)}</th>`).join('')}<th>계</th></tr></thead><tbody>
         ${g.rows.map(([lab, v, tot, mean]) => `<tr><td class="pp-o" style="padding-left:0">${esc(lab)}</td>${g.mean ? `<td>${mean == null ? '—' : mean.toFixed(2)}</td>` : ''}${v.map(x => x == null || tot == null ? '<td>—</td>' : `<td>${x} (${pc(x, tot)}%)</td>`).join('')}<td>${tot == null ? '—' : tot}</td></tr>`).join('')}</tbody></table>
-        <p class="pp-note"><i>주.</i> ${stat}. 5명 미만 칸은 —로 가렸다${g.hid ? '(5명 미만 집단은 계산에서도 뺐다)' : ''}.${nTests(an.groups) > 1 ? ` ${nTests(an.groups)}가지를 견주어 뚜렷하다고 보는 기준을 <i>p</i> < ${alphaTxt(an.alpha_g)}(.05를 검정 수로 나눔)로 잡았다.` : ''}</p></figure>`; }).join('');
-    anMethods += ' 집단 차이는 틀이 미리 정한 짝만 보았다(순서가 있는 답은 크루스칼–왈리스 검정, 그 밖은 카이제곱 검정). 여러 번 검정하므로 .05를 검정 수로 나눈 값을 기준으로 삼았고, 5명 미만 집단은 가리고 계산에서도 뺐다.';
+        <p class="pp-note"><i>주.</i> ${stat}. 3명 미만 칸은 —로 가렸다${g.hid ? '(3명 미만 집단은 계산에서도 뺐다)' : ''}.${nTests(an.groups) > 1 ? ` ${nTests(an.groups)}가지를 견주어 뚜렷하다고 보는 기준을 <i>p</i> < ${alphaTxt(an.alpha_g)}(.05를 검정 수로 나눔)로 잡았다.` : ''}</p></figure>`; }).join('');
+    anMethods += ' 집단 차이는 틀이 미리 정한 짝만 보았다(순서가 있는 답은 크루스칼–왈리스 검정, 그 밖은 카이제곱 검정). 여러 번 검정하므로 .05를 검정 수로 나눈 값을 기준으로 삼았고, 3명 미만 집단은 가리고 계산에서도 뺐다.';
     anEasy += an.groups.map(g => `<li><b>${esc(g.title)}</b>: ${groupSentence(g, g.kind === 'sig')} ${g.kind === 'sig' ? '통계적으로 유의하다.' : '통계적으로 유의하지 않다.'}</li>`).join('');
   }
   if (pre && an && an.change && an.change.length) {
@@ -1133,7 +1133,7 @@ function repPaper(R, s) {
       const stat = !t ? '' : t.name === 'kw' ? `Kruskal–Wallis <i>H</i>(1) = ${t.h}, ${fmtP(t.p)}, ε² = ${rhoTxt(t.e2)}` : `χ²(${t.df}, <i>N</i> = ${t.n}) = ${t.chi2}, ${fmtP(t.p)}, Cramér의 <i>V</i> = ${rhoTxt(t.v)}`;
       return `<figure class="pp-fig"><figcaption><b>${tl}</b><br><i>교재 전(n = ${c.np})과 후(n = ${c.nc}): ${esc(c.t)}</i></figcaption><table class="pp-t"><thead><tr><th></th><th>전</th><th>후</th></tr></thead><tbody>
         ${c.cols.map((lab, i) => `<tr><td class="pp-o" style="padding-left:0">${esc(lab)}</td><td>${c.prev[i] == null ? '—' : `${c.prev[i]} (${pc(c.prev[i], c.np)}%)`}</td><td>${c.cur[i] == null ? '—' : `${c.cur[i]} (${pc(c.cur[i], c.nc)}%)`}</td></tr>`).join('')}</tbody></table>
-        <p class="pp-note"><i>주.</i> ${stat}. 익명 응답이라 같은 사람의 변화가 아닌 독립 표본으로 비교했다. 5명 미만 칸은 —로 가렸다.${nTests(an.change) > 1 ? ` ${nTests(an.change)}가지를 견주어 기준을 <i>p</i> < ${alphaTxt(an.alpha_c)}로 잡았다.` : ''}</p></figure>`; }).join('');
+        <p class="pp-note"><i>주.</i> ${stat}. 익명 응답이라 같은 사람의 변화가 아닌 독립 표본으로 비교했다. 3명 미만 칸은 —로 가렸다.${nTests(an.change) > 1 ? ` ${nTests(an.change)}가지를 견주어 기준을 <i>p</i> < ${alphaTxt(an.alpha_c)}로 잡았다.` : ''}</p></figure>`; }).join('');
     anMethods += ' 교재 전후는 지난 설문(전)과 이 설문(후)에서 고치지 않은 같은 문항의 응답 분포를 견주었다(하나만·구간 문항, 순서가 있는 답은 크루스칼–왈리스 검정, 그 밖은 카이제곱 검정).';
     anEasy += an.change.map(c => `<li><b>${esc(cut(c.t, 30))}</b>: ${changeSentence(c)} ${c.kind === 'sig' ? '통계적으로 유의하다.' : '통계적으로 유의하지 않다.'}</li>`).join('');
   }
@@ -1146,7 +1146,7 @@ function repPaper(R, s) {
     R.pairs.length ? `<li><b>V, ρ</b>: 두 문항이 얼마나 함께 움직이는지예요. .1은 약하고 .3은 중간, .5 넘으면 강한 편이에요.</li>` : ''].filter(Boolean).join('') + anEasy;
   return `<article class="pp">
     <header class="pp-head"><h2>${esc(s.title)} 결과 보고서</h2><p>${esc(churchName())} ${esc(s.dept)}, ${fmtDay(s.start)} ~ ${fmtDay(s.end)}, <i>N</i> = ${R.n}</p></header>
-    <h3>1. 방법</h3><p>${esc(s.dept)}에 ${gate}로 익명 설문을 받았다(문항 틀: ${esc(tplOf(s).nm)}). 이름과 연락처는 받지 않았고, 응답 수는 기기 단위로 셌다. 문항별 빈도와 비율, 윌슨 95% 신뢰구간을 구했다.${tplPairs ? ' 두 문항의 관련은 문항 틀이 미리 정해 둔 짝만 보았다(카이제곱 검정 또는 스피어만 순위상관).' : ''}${y ? ' 작년 비교는 두 비율 차이 검정을 썼다.' : ''} 5명 미만 칸은 가렸다.${tplPairs && Q && !R.pairs.length ? ' 짝이 되는 문항을 고쳤거나 직접 만든 설문이라 두 문항의 관련은 보지 않았다.' : ''}${s.prev && !R.yoy && !pre ? ' 작년과 같은 문항을 고쳤거나 비교할 응답이 모자라 작년 비교는 하지 않았다.' : ''}${anMethods}</p>
+    <h3>1. 방법</h3><p>${esc(s.dept)}에 ${gate}로 익명 설문을 받았다(문항 틀: ${esc(tplOf(s).nm)}). 이름과 연락처는 받지 않았고, 응답 수는 기기 단위로 셌다. 문항별 빈도와 비율, 윌슨 95% 신뢰구간을 구했다.${tplPairs ? ' 두 문항의 관련은 문항 틀이 미리 정해 둔 짝만 보았다(카이제곱 검정 또는 스피어만 순위상관).' : ''}${y ? ' 작년 비교는 두 비율 차이 검정을 썼다.' : ''} 3명 미만 칸은 가렸다.${tplPairs && Q && !R.pairs.length ? ' 짝이 되는 문항을 고쳤거나 직접 만든 설문이라 두 문항의 관련은 보지 않았다.' : ''}${s.prev && !R.yoy && !pre ? ' 작년과 같은 문항을 고쳤거나 비교할 응답이 모자라 작년 비교는 하지 않았다.' : ''}${anMethods}</p>
     <h3>2. 결과</h3>${dist}${quiz}${pairs}${yoy}${anHtml}
     <h3>3. 해설</h3><ul class="pp-easy">${easy}</ul>
     <p class="pp-caution"><b>읽을 때 조심할 것.</b> ${R.pairs.length ? '함께 움직인다고 해서 한쪽이 다른 쪽의 원인이라는 뜻은 아니에요. ' : ''}답한 사람이 스스로 고른 사람들이라 부서 전체와 다를 수 있어요. 한 사람이 다른 기기로 두 번 답했을 수도 있어요. 해석과 결론은 읽는 분이 써 주세요.</p>
@@ -1154,7 +1154,7 @@ function repPaper(R, s) {
 }
 function repText(R) {
   const tq = textQs(R), all = nonText(R);
-  const lists = tq.map((q, i) => `<section class="card rq"><h3>${esc(q.t)}</h3>${q.items ? `<p class="rq-sub">의견 ${q.items.length}개를 이름 없이 섞어서 보여요.</p><ul class="texts" data-kwlist="${i}"></ul>` : `<p class="rq-sub">쓴 사람이 5명 미만이라 보여 드리지 않아요.</p>`}</section>`).join('');
+  const lists = tq.map((q, i) => `<section class="card rq"><h3>${esc(q.t)}</h3>${q.items ? `<p class="rq-sub">의견 ${q.items.length}개를 이름 없이 섞어서 보여요.</p><ul class="texts" data-kwlist="${i}"></ul>` : `<p class="rq-sub">쓴 사람이 3명 미만이라 보여 드리지 않아요.</p>`}</section>`).join('');
   const oth = all.filter(g => g.others && g.others.length).map(g => `<section class="card rq"><h3>'기타'에 직접 적은 것</h3><p class="rq-sub">${esc(g.t)} (${g.others.length}개)</p><ul class="texts">${g.others.map(t => `<li>${esc(t)}</li>`).join('')}</ul></section>`).join('');
   if (!tq.length && !oth) return `<section class="card rq"><h3>받은 의견</h3><p class="rq-sub">이 설문에는 글로 답하는 문항이 없어요.</p></section>`;
   return `<section class="card rq"><h3>의견 읽기</h3><p class="rq-sub">의견에 이름이 적혀 있을 수 있으니 조심해서 다뤄 주세요.</p>
@@ -1172,7 +1172,7 @@ function viewReport(s) {
   if (!R) return `${back2list(s)}<p class="hint">${ST.repErr ? esc(ST.repErr) : '결과를 불러오는 중이에요…'}</p>${ST.repErr ? `<button class="btn ghost" type="button" data-sv="retry">${ic('refresh')}다시 해 보기</button>` : ''}`;
   const meta = `${fmtDay(s.start)}부터 ${fmtDay(s.end)}까지 ${R.n}명이 답했어요. 지금은 닫혔어요.`;
   const tools = `<div class="rep-tools"><button class="btn small ghost" type="button" data-sv="print-paper">${ic('print')}인쇄·PDF</button><button class="btn small ghost" type="button" data-sv="dup" data-id="${esc(s.id)}">${ic('copy')}복사해서 새 설문</button><button class="btn small ghost" type="button" data-sv="reopen" data-id="${esc(s.id)}">${ic('refresh')}다시 열기</button><button class="btn small ghost" type="button" data-sv="del-closed" data-id="${esc(s.id)}">${ic('trash')}지우기</button></div>`;
-  if (R.few) return `${back2list(s)}<p class="rep-meta">${meta}</p>${tools}<section class="card empty"><h2>아직 결과를 보여 드릴 수 없어요</h2><p>답이 5명보다 적으면 누가 어떻게 답했는지 짐작할 수 있어서 결과를 보여 드리지 않아요. 더 받으려면 다시 열어 보세요.</p></section>
+  if (R.few) return `${back2list(s)}<p class="rep-meta">${meta}</p>${tools}<section class="card empty"><h2>아직 결과를 보여 드릴 수 없어요</h2><p>답이 3명보다 적으면 누가 어떻게 답했는지 짐작할 수 있어서 결과를 보여 드리지 않아요. 더 받으려면 다시 열어 보세요.</p></section>
     <p class="lockline">${ic('lock')} 사람별 답과 점수, 사람·부서 사이 순위는 어디에도 없어요.</p>`;
   const hasAn = anHas(ST.an[s.id]), tabs = [['glance', '한눈에'], ['items', '문항별'], ...(hasAn ? [['analysis', '분석']] : []), ['text', '의견'], ['paper', '보고서']];
   const body = ST.repTab === 'analysis' && hasAn ? repAnalysis(R, s) : ST.repTab === 'items' ? repItems(R, s) : ST.repTab === 'paper' ? repPaper(R, s) : ST.repTab === 'text' ? repText(R) : repGlance(s, R);
