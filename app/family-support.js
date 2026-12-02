@@ -58,6 +58,13 @@
     + '.fsov .fo-p{margin:0 0 var(--sp-3,12px);line-height:1.85;word-break:keep-all}'
     + '.fsov .fo-uses{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3,12px);margin:var(--sp-4,16px) 0}'
     + '.fsov .fo-use{display:flex;flex-direction:column;gap:var(--sp-3,12px);min-height:96px;box-sizing:border-box;padding:var(--sp-3,12px) var(--sp-4,16px);border-radius:var(--r-lg,16px);background:var(--surface);border:1px solid var(--line);font-weight:600;line-height:1.4;word-break:keep-all}'
+    + '.fsov .fo-use span{display:flex;flex-direction:column;gap:4px}'
+    + '.fsov .fo-use small{font-size:.86em;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums}'
+    + '.fsov .fo-sub{margin:var(--sp-4,16px) 0 var(--sp-2,8px);font-weight:700}'
+    + '.fsov .fo-ul,.fsup .fo-ul{margin:0 0 var(--sp-3,12px);padding-left:1.2em;line-height:1.85;word-break:keep-all}'
+    + '.fsup .fs-sub{margin:var(--sp-2,8px) 0 0;font-weight:700}'
+    + '.fsup .fs-keep li.fs-cost{display:flex;justify-content:space-between;gap:.7em}'
+    + '.fsup .fs-keep li.fs-cost span{font-variant-numeric:tabular-nums;color:var(--ink-2)}'
     + '.fsov .fo-use svg{width:24px;height:24px;fill:none;stroke:var(--ink-2);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}'
     + '.fsov .fo-bot{position:fixed;left:0;right:0;bottom:0;z-index:1;padding:var(--sp-5,24px) var(--sp-4,16px) calc(var(--sp-3,12px) + env(safe-area-inset-bottom,0px));background:linear-gradient(to bottom,transparent,var(--page) 32%)}'
     + '.fsov .fo-bot>div{max-width:608px;margin:0 auto;display:flex;gap:var(--sp-3,12px)}'
@@ -102,11 +109,14 @@
     + '.fsov .fo-done p{margin:0;line-height:1.7;word-break:keep-all}'
     + '.fsov .fo-err{margin:var(--sp-3,12px) 0 0;font-size:.92em;color:var(--warn,var(--ink));text-align:center}'
     + '.fsov .fo-err:empty{display:none}';
-  var USES = ['서버 운영과 기록 보호', '앱을 고치고 새로 만드는 일', '교재와 말씀 자료를 만들고 검토하는 일', '도메인과 사이트 운영'];
+  // 보내 주신 마음이 쓰이는 곳 네 가지. 두 번째 칸은 코이노비아가 두 앱을 이어 가는 데 드는 한 달 비용(2026-12-02, 사용자가 직접 정해 준 금액). 그림은 USE_SVG와 같은 차례
+  var USES = [['서버와 기록 보관', 25000], ['도메인과 사이트', 2000], ['개발 도구와 앱스토어 등록', 11000], ['교재와 그림 만들기', 55000]];
+  function won(n) { return n.toLocaleString('ko-KR') + '원'; }
+  function useTotal() { return USES.reduce(function (a, u) { return a + u[1]; }, 0); }
   var KEEPS = [
-    ['마음이 원할 때만', '후원은 언제든 시작하고 멈출 수 있어요. 앱 안에서 후원을 권하는 알림은 보내지 않아요.'],
-    ['모두에게 같은 앱', '후원하든 하지 않든 같은 기능을 써요. 후원자만 쓰는 기능이나 등급은 없어요.'],
-    ['가장 큰 도움은 기도예요', '이 일을 위해, 그리고 이 앱을 쓰는 공동체를 위해 기도해 주세요.']
+    ['마음이 원할 때만', '한 번만 보내셔도 되고, 매달 보내셔도 돼요. 언제든 멈출 수 있어요. 앱 안에서 후원을 권하는 알림은 보내지 않아요.'],
+    ['모두에게 같은 앱', '마음을 보내셔도, 보내지 않으셔도 앱의 기능은 같아요. 후원자만 쓰는 기능이나 등급은 없어요.'],
+    ['가장 큰 도움은 기도예요', '금액이 아니어도 괜찮아요. 응원 한 줄과 기도가 가장 큰 힘이에요.']
   ];
   // 아이폰 앱 안 후원. 앱(Swift)이 만든 통로가 있을 때만 일한다. 웹에는 없다
   var IH = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.familyIap;
@@ -167,9 +177,9 @@
   ];
   var USE_SVG = [
     S('M4 5h16v6H4zM4 13h16v6H4zM8 8h.01M8 16h.01'),
+    S('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18'),
     S('M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.2-.6-.6-2.2z'),
-    S('M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4zM8 17h10'),
-    S('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18')
+    S('M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4zM8 17h10')
   ];
   var HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5 15.5 3 12 3 9a4.5 4.5 0 0 1 9-1.3A4.5 4.5 0 0 1 21 9c0 3-2 6.5-9 11.5z"/></svg>';
   var IMG_BASE = window.FAMILY_SUPPORT_IMG || '/note/img/support/';
@@ -203,17 +213,27 @@
       + '<p class="fo-p">지금까지 이렇게 함께하고 있습니다.</p><div class="fo-rows">' + rows + '</div>'
       + '<p class="fo-note">합계만 보입니다. 작은 숫자는 보이지 않습니다.</p></section>';
   }
-  // 소개 글: 코이노비아 웹사이트의 문체(합쇼체, 담담하게, 쉼표로 이어 가는 반복 리듬)로 쓴다. 앱마다 기획 의도가 달라 글이 둘이다
-  function aboutHtml() {
-    var P = function (t) { return '<p class="fo-p">' + t + '</p>'; };
-    if (/코이데/.test(curApp)) {
-      return P('코이데는 기도제목을 적고 함께 기도하는 앱입니다. 기도는 응답으로 이어지고, 응답은 다시 기도로 돌아옵니다.')
-        + P('혼자서는 이어 가기 어려운 기도를 사랑방이 곁에서 붙들어 줍니다. 기도한 날은 그림이 자라고, 같은 날 함께 기도하면 서로의 자리가 환해집니다. 서로를 비교하지도, 순위를 매기지도 않습니다.')
-        + P('기도제목은 내 폰에서 잠가서 맡기기 때문에 나만 볼 수 있습니다. 광고 없이, 모두에게 같은 기능으로 오래 가꾸어 가려 합니다.');
-    }
-    return P('디다코는 말씀 앞에서 생긴 궁금증을 붙잡았다가, 답을 만나는 순간까지 함께 걷는 앱입니다. 예수님도 질문으로 가르치셨습니다. 질문을 품는 일에는 값이 있다고 믿습니다.')
-      + P('답이 바로 오지 않아도 괜찮습니다. 품고 있는 질문은 실패가 아니라 걸어가는 중입니다. 몇 해가 걸려도 그 시간은 그대로 쌓입니다.')
-      + P('기록은 내 폰에서 잠가서 맡기기 때문에 나만 볼 수 있습니다. 교재와 모임은 교회와 공동체가 함께합니다. 광고 없이, 모두에게 같은 기능으로 오래 가꾸어 가려 합니다.');
+  // '어떤 사역인가요?' 글: 만든 사람의 이야기(디다코는 사용자가 직접 쓴 글, 2026-12-02), 지금까지 만든 것, 앞으로 할 일. cls는 화면 종류에 따라 글 모양 이름(전체 화면 흐름 fo-p, 웹 안내 fs-text)
+  var MADE = {
+    '코이데': ['기도제목과 응답 기록', '기도할수록 자라는 그림', '10개의 길 245구간 순례길', '대림절, 사순절, 부활절 곁길'],
+    '디다코': ['성경 66권을 질문으로 따라 걷는 묵상 길잡이', '본문 풀이 700여 편', '성경 읽기, 절기, 교회 역사 이야기까지 교재 여러 권', '모임을 위한 나눔, 설문, 이번 주 말씀 따라가기']
+  };
+  var NEXT = {
+    '코이데': ['순례길 그림을 더해 갑니다.', '기도 음악을 늘려 갑니다.', '아이폰 앱을 다듬고, 서버를 유지하고, 기록을 안전하게 보관합니다.'],
+    '디다코': ['새 교재를 계속 만듭니다.', '아이폰 앱을 다듬고, 서버를 유지하고, 기록을 안전하게 보관합니다.', '교회와 모임이 쓰는 도구를 더해 갑니다.']
+  };
+  function aboutHtml(cls) {
+    var P = function (t) { return '<p class="' + cls + '">' + t + '</p>'; };
+    var L = function (title, items) {
+      return '<p class="' + cls + ' fo-sub">' + title + '</p><ul class="fo-ul">' + items.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>';
+    };
+    var koide = /코이데/.test(curApp), k = koide ? '코이데' : '디다코';
+    var story = koide
+      ? P('기도는 곧바로 응답이 오지 않을 때가 많습니다. 저는 7년 만에 하나님께 질문한 답을 찾은 적도 있어요. 처음에는 곧바로 답을 찾을 수 없는 것이 답답하기도 했지만, 7년이라는 세월은 그 답을 믿고 확신하는 데에 큰 도움이 되었답니다.')
+        + P('이처럼 코이데는 혼자서는 이어 가기 어려운 기도를 사랑방이 곁에서 붙들어 주는 앱이랍니다. 오랫동안 곁에 있으려면 광고도, 순위 경쟁도, 다른 사람과의 비교도 없어야 한다고 생각했어요. 기도 앞에 조용히 앉을 수 있는 도구를 만들고 싶었고, 그 결과 코이데가 탄생했답니다.')
+      : P('성경을 읽다 보면 "이게 무슨 뜻일까?" 하는 질문이 생깁니다. 그런데 모임이 끝나면 그 질문은 어디론가 사라지곤 하죠. 하지만 어떤 질문은 몇 초, 혹은 몇 분만에 나오지 않습니다. 저는 7년 만에 하나님께 질문한 답을 찾은 적도 있어요. 처음에는 곧바로 답을 찾을 수 없는 것이 답답하기도 했지만, 7년이라는 세월은 그 답을 믿고 확신하는 데에 큰 도움이 되었답니다.')
+        + P('이처럼 디다코는 그 질문을 붙잡아 두었다가, 답을 만날 때까지 곁에서 함께하는 앱이랍니다. 오랫동안 곁에 있으려면 광고도, 순위 경쟁도, 다른 사람과의 비교도 없어야 한다고 생각했어요. 말씀 앞에 조용히 앉을 수 있는 도구를 만들고 싶었고, 그 결과 디다코가 탄생했답니다.');
+    return story + L('지금까지 만든 것', MADE[k]) + L('앞으로 하려는 일', NEXT[k]);
   }
   function introView() {
     var t = thanks(), line = '';
@@ -225,16 +245,18 @@
     } else if (t) {
       line = '<div class="fo-thanks"><b>함께해 주셔서 고맙습니다.</b><p>' + t.y + '년 ' + t.m + '월에 마음을 보내 주셨습니다. 보내 주신 마음은 서버와 앱, 교재를 오래 이어 가는 데 쓰겠습니다.</p></div>';
     }
-    var uses = USES.map(function (u, i) { return '<div class="fo-use">' + USE_SVG[i] + '<span>' + u + '</span></div>'; }).join('');
+    var uses = USES.map(function (u, i) { return '<div class="fo-use">' + USE_SVG[i] + '<span>' + u[0] + '<small>한 달 ' + won(u[1]) + '</small></span></div>'; }).join('');
     return '<div class="fo-top r"><button class="fo-ic" type="button" data-fs-close aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
       + '<p class="fo-app">' + esc(curApp) + '</p><h1 class="fo-title c">사역에 동참해 주세요</h1>'
       + '<img class="fo-photo" src="' + IMG_BASE + 'photo.jpg" alt="" onerror="this.remove()">' + line
-      + '<section class="fo-sec"><h2 class="fo-hd"><i>' + HEART + '</i>어떤 사역인가요?</h2>' + aboutHtml() + '</section>'
+      + '<section class="fo-sec"><h2 class="fo-hd"><i>' + HEART + '</i>어떤 사역인가요?</h2>' + aboutHtml('fo-p') + '</section>'
       + statsHtml()
       + '<section class="fo-sec"><h2 class="fo-hd"><i>' + HEART + '</i>보내 주신 마음은 어디에 쓰이나요?</h2>'
-      + '<p class="fo-p">이 앱에는 광고가 없습니다. 말씀 앞에 앉은 조용한 시간에 다른 것이 끼어들지 않도록, 함께해 주시는 분들의 마음으로 이어 갑니다. 서버를 돌리고, 기록을 지키고, 앱을 고치고, 교재를 만드는 일은 날마다 이어집니다.</p>'
+      + '<p class="fo-p">이 앱에는 광고가 없습니다. 말씀 앞에 앉은 조용한 시간에 다른 것이 끼어들지 않도록, 함께해 주시는 분들의 마음으로 이어 갑니다. 코이노비아가 두 앱을 이어 가는 데 드는 한 달 비용은 이렇습니다.</p>'
       + '<div class="fo-uses">' + uses + '</div>'
-      + '<p class="fo-p">마음을 보내 주셔도 앱의 기능은 같습니다. 금액이 아니어도 괜찮습니다. 응원 한 줄과 기도가 가장 큰 힘이 됩니다.</p></section>'
+      + '<p class="fo-p">모두 합해 한 달에 ' + won(useTotal()) + '이 듭니다. 남는 마음은 다음 교재를 만드는 데 쓰겠습니다.</p></section>'
+      + '<section class="fo-sec"><h2 class="fo-hd"><i>' + HEART + '</i>당부드리는 말씀</h2>'
+      + '<p class="fo-p">마음을 보내셔도, 보내지 않으셔도 앱의 기능은 같습니다. 한 번만 보내셔도 되고, 매달 보내셔도 됩니다. 언제든 멈출 수 있습니다. 금액이 아니어도 괜찮아요. 응원 한 줄과 기도가 가장 큰 힘이에요.</p></section>'
       + '<div class="fo-bot"><div><button class="fo-btn" type="button" data-fs-go="cheer">응원 보내기</button><button class="fo-btn p" type="button" data-fs-go="amount">동참하기</button></div></div>';
   }
   function cheerView() {
@@ -405,18 +427,17 @@
     /* app: 앱 이름("디다코" 또는 "코이데"). 반환: 본문 카드들의 HTML 글자 */
     html: function (app) {
       inject();
+      curApp = app || curApp;
       if (IAP) {
         // 옛 주소(#support)로 들어왔을 때: 같은 흐름을 여는 단추만 둔다
         return '<div class="fsup"><section class="card fs-card"><p class="fs-text">' + esc(app) + '는 함께해 주시는 분들의 마음으로 광고 없이 이어 가요.</p>'
           + '<button type="button" class="btn fs-btn" data-fs-open="' + esc(app) + '">사역에 동참하기</button></section></div>';
       }
-      var uses = USES.map(function (t) { return '<li class="fs-one"><b>' + t + '</b></li>'; }).join('');
+      var uses = USES.map(function (u) { return '<li class="fs-one fs-cost"><b>' + u[0] + '</b><span>한 달 ' + won(u[1]) + '</span></li>'; }).join('');
       var keeps = KEEPS.map(function (k) { return '<li><b>' + k[0] + '</b><span>' + k[1] + '</span></li>'; }).join('');
       return '<div class="fsup">'
-        + '<section class="card fs-card"><p class="fs-label">함께 이어 가는 작은 일</p>'
-        + '<p class="fs-text">' + app + '는 코이노비아가 만드는 앱이에요. 누구나 부담 없이 쓰도록 광고 없이, 모두에게 같은 기능으로 만들고 있어요.</p>'
-        + '<p class="fs-text">그래도 서버를 돌리고, 소중한 기록을 안전하게 지키고, 앱을 고치고 새로 만드는 일에는 손과 비용이 들어요. 후원은 이 일을 오래 이어 가는 힘이에요.</p></section>'
-        + '<section class="card fs-card"><p class="fs-label">후원금은 이렇게 쓰여요</p><ul class="fs-keep">' + uses + '</ul></section>'
+        + '<section class="card fs-card"><p class="fs-label">함께 이어 가는 작은 일</p>' + aboutHtml('fs-text').replace(/fo-sub/g, 'fs-sub') + '</section>'
+        + '<section class="card fs-card"><p class="fs-label">후원금은 이렇게 쓰여요</p><p class="fs-text">코이노비아가 두 앱을 이어 가는 데 드는 한 달 비용이에요.</p><ul class="fs-keep">' + uses + '</ul><p class="fs-text">모두 합해 한 달에 ' + won(useTotal()) + '이 들어요. 남는 마음은 다음 교재를 만드는 데 써요.</p></section>'
         + '<section class="card fs-card"><p class="fs-label">우리가 지키는 것</p><ul class="fs-keep">' + keeps + '</ul></section>'
         + '<section class="card fs-card"><p class="fs-label">자세한 안내</p><p class="fs-text">후원 방법과 후원금 사용 내역은 코이노비아 웹사이트에서 볼 수 있어요.</p>'
         + '<a class="btn fs-btn" href="' + URL + '" target="_blank" rel="noopener">웹사이트에서 보기</a></section>'
