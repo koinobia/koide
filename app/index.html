@@ -3901,7 +3901,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
           <span class="st-names">${esc(s.name)}</span></span>
           <span class="st-go">${on ? `접기 <span class="ops-chev up" aria-hidden="true">${ICON.chev}</span>` : `고치기 ${ICON.chevR}`}</span></button>${on ? form(s) : ''}</li>`;
     };
-    return `<section class="card"><div class="row"><h2>교역자${KoideTip.btn('교역자는 첫 접속에서 "목사님·장로님으로 들어가기"로 이름을 골라요. 연결 신청은 위 관리 카드에서 승인해요.', '교역자')}</h2>${E ? '' : '<button class="btn small ghost" data-act="stadd">더하기</button>'}</div>
+    return `<section class="card"><div class="row"><h2>교역자</h2>${E ? '' : '<button class="btn small ghost" data-act="stadd">더하기</button>'}</div>
       ${P.staff.length ? `<ul class="staff-rows">${P.staff.map(row).join('')}</ul>`
         : '<p class="hint">아직 교역자가 없어요. 목사님 부부, 담당 장로님을 더해 주세요.</p>'}
       ${E && !E.familyId ? form(null) : ''}</section>`;
@@ -4143,7 +4143,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
   function groupCard() {
     const cur = grp(), pick = S.grpPick || cur, rooms = S.month.rooms || [], ex = (rooms[0] && rooms[0].name) || ('2-20 ' + cur);
     const after = ex.endsWith(cur) ? ex.slice(0, -cur.length).trim() + ' ' + pick : ex;
-    return `<section class="card"><h2>소그룹 이름${KoideTip.btn(`우리 ${S.month.dept.name}에서 소그룹을 부르는 말을 골라요. 앱 곳곳의 ${gj('이/가')} 이 이름으로 바뀌고, 모두에게 똑같이 보여요.`, '소그룹 이름')}</h2>
+    return `<section class="card"><h2>소그룹 이름</h2>
       <div class="mchips" role="radiogroup" aria-label="소그룹 이름">${[...new Set([...GROUP_PRESETS, cur, pick])].map(g => `<button class="mchip${pick === g ? ' on' : ''}" role="radio" aria-checked="${pick === g}" data-act="grppick" data-v="${esc(g)}">${esc(g)}</button>`).join('')}</div>
       <form class="kid-form" data-form="grpcustom" style="margin-top:8px"><input class="field" name="g" placeholder="직접 쓰기 (예: 가정교회, 다락방)" aria-label="소그룹 이름 직접 쓰기" maxlength="6" autocomplete="off"><button class="btn small ghost" type="submit">쓰기</button></form>
       ${pick !== cur ? `<label class="check grp-ren"><input type="checkbox" id="grp-rename"${S.grpRename === false ? '' : ' checked'}><span><span>이름 끝의 "${esc(cur)}"도 함께 바꾸기</span><small class="hint">예: ${esc(ex)} → ${esc(after)}</small></span></label>
@@ -4592,7 +4592,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
   async function loadChanges(all) { try { S.chg = await api('changes', all ? { all: true } : {}); } catch (e) { S.chg = { err: CHURCHSB ? (/받지 못했어요/.test(e.message) ? '서버 SQL을 020번까지 넣으면 볼 수 있어요.' : e.message) : e.code === 'bad' ? '서버를 새 버전으로 배포하면 볼 수 있어요.' : e.message }; } render(); }
   function changesCard(all) {
     const L = S.chg;
-    const h = `<h2>변경 기록${KoideTip.btn('누가 언제 무엇을 바꿨는지 남아요. 기도제목 내용은 남기지 않고, 1년 1개월 뒤에 지워요.', '변경 기록')}</h2>`;   // 불러오는 중에도 ⓘ가 보이게 같은 제목을 쓴다
+    const h = `<h2>변경 기록</h2>`;
     if (!L) return `<section class="card">${h}<p class="hint">불러오는 중…</p></section>`;
     if (L.err) return `<section class="card">${h}<p class="hint">${esc(L.err)}</p></section>`;
     const n = S.chgN || 20, list = L.slice(0, n);
@@ -4667,7 +4667,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
   function opsAdminCard() {
     const L = S.church && S.church.opsList;
     if (!L) return '';
-    return `<section class="card"><h2>교회 관리자${KoideTip.btn('모든 부서를 꾸리고 부서를 만들고 닫아요. 기도제목 내용은 보지 않아요. 한 사람이 빠져도 멈추지 않게 둘 이상 두세요.', '교회 관리자')}</h2>
+    return `<section class="card"><h2>교회 관리자</h2>
       ${L.live.length ? `<ul class="staff-list">${L.live.filter(o => o.all).map(o => `<li><div><b>${esc(o.name || '이름 없음')}</b><span class="role-tag admin">교회 관리자</span>${o.me ? '<small>나</small>' : ''}</div>
         ${o.me ? '' : S.admAsk === o.id
           ? `<span class="foot-acts"><button class="btn small" data-act="opsrm" data-v="${esc(o.id)}" data-n="${esc(o.name)}">네, 뺄게요</button><button class="btn small ghost" data-act="opsrmask" data-v="">아니요</button></span>`
@@ -4691,7 +4691,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
     if (!S.op || !S.month.me.all) return '';
     const scope = S.church && S.church.depts ? S.church.depts : (S.month.scope || []);
     const E = S.deptNew || { group: '순', unit: '개인' };
-    return `<section class="card"><h2>부서${KoideTip.btn('닫으면 첫 접속 목록에서 빠지고 그 부서 사람은 들어오지 못해요. 닫은 부서는 기록이 남아서 다시 열 수 있어요. 닫은 부서 사람들은 1년이 지나면 개인정보 요청에 올라와요. 부서를 만들면 그 부서의 관리 화면으로 바로 가요.', '부서')}</h2>
+    return `<section class="card"><h2>부서</h2>
       <ul class="staff-list">${scope.map(d => `<li><div><b>${esc(d.name)}</b><small>${d.closed ? '닫혀 있어요' + (d.closedAt ? ' · ' + esc(d.closedAt.slice(5).replace('-', '/')) + ' 닫음' : '') : '쓰는 중'}</small>${CHURCHSB && d.closed && S.dpErase === d.id ? deptEraseAsk(d) : ''}</div>
         ${CHURCHSB && S.dpErase === d.id ? '' : `<span class="foot-acts">${d.closed
           ? `<button class="link" data-act="dpreopen" data-v="${esc(d.id)}" data-n="${esc(d.name)}">다시 열기</button><button class="link danger" data-act="${CHURCHSB ? 'dperaseask' : 'dperase'}" data-v="${esc(d.id)}" data-n="${esc(d.name)}">기록 모두 지우기</button>`
@@ -4859,7 +4859,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
           : `<span class="foot-acts rs-foot"><button class="link" data-act="rsedit" data-v="person|${esc(r.id)}">+ ${solo() ? '사람' : '가정'} 더하기</button><button class="link" data-act="rsedit" data-v="bulk|${esc(r.id)}">+ 여러 명 더하기</button><button class="link quiet" data-act="rsedit" data-v="rename|${esc(r.id)}">이름 바꾸기</button>${r.people.length ? '' : `<button class="link quiet" data-act="rsdrop" data-v="${esc(r.id)}" data-n="${esc(r.name)}" ${S.busy ? 'disabled' : ''}${rsIs('dropRoom') ? ' aria-busy="true"' : ''}>${rsBz('dropRoom', '지우기')}</button>`}</span>`}`}</li>`;
     };
     const addRoom = S.rostEdit && S.rostEdit.kind === 'room';
-    return `<section class="card${S.busy && S.rbusy ? ' rs-busy' : ''}"${S.busy && S.rbusy ? ' aria-busy="true"' : ''}><h2>${title}${KoideTip.btn(`새로 온 ${words().one}은 첫 접속에서 "새로 왔어요"로 신청해도 되고, 여기서 미리 더해 두면 그 이름을 골라 연결을 요청해요. 떠남으로 빼도 지난 기록은 남아요. 해마다 새로 짤 때는 연도 개편을 써요.`, `${gj('과/와')} ${solo() ? '사람' : '가정'}`)}</h2>
+    return `<section class="card${S.busy && S.rbusy ? ' rs-busy' : ''}"${S.busy && S.rbusy ? ' aria-busy="true"' : ''}><h2>${title}</h2>
       <ul class="rs-rooms">${R.rooms.map(room).join('') || `<li class="hint">아직 ${esc(grp())}이 없어요.</li>`}</ul>
       ${CHURCHSB ? (() => { // 이번 달에 되돌릴 수 있는 일: 편성에서 뺌·다른 부서로 옮김·가정 합침을 한 목록에 종류 알약으로
         const U = (R.left || []).map(x => ({ act: 'rsunleave', v: x.id, name: x.name, kind: '편성에서 뺌', t: x.room }))
@@ -5085,7 +5085,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
       <div class="actions"><button class="btn small ghost" data-act="qrpng" data-v="${esc(key)}" data-n="${esc(label)}">그림으로 내려받기</button></div></div>`;
     const row = (key, label, roomId, main) => `<li class="inv${main ? ' main' : ''}"><div><b>${esc(label)}</b></div>
       <span class="foot-acts"><button class="link" data-act="invcopy" data-v="${esc(key)}" data-n="${esc(label)}">복사</button><button class="link quiet" data-act="qropen" data-v="${esc(key)}" aria-expanded="${Q === key}">QR</button><button class="link quiet" data-act="invrenew" data-v="${esc(roomId)}" data-n="${esc(label)}">새로</button></span>${qr(key, label)}${copyNote('inv' + key, inviteUrl(key))}</li>`;
-    return `<section class="card"><h2>초대 링크 · QR${KoideTip.btn(`${dname} 전체 링크는 새가족 환영, 주보, 교회 화면에 써요. ${grp()} 링크로 들어오면 ${gj('을/를')} 고르지 않고 바로 ${words().one} 고르기부터 해요. 링크로 들어와도 연결 승인은 지금처럼 리더가 해요.`, '초대 링크 · QR')}</h2>
+    return `<section class="card"><h2>초대 링크 · QR</h2>
       <ul class="staff-list inv-list">${row(I.dept, dname + ' 전체', '', true)}${I.rooms.map(r => row(r.token, r.name, r.id)).join('')}</ul>
       <p class="hint">링크가 엉뚱한 곳에 퍼졌으면 "새로"를 눌러요(예전 링크는 막혀요).</p></section>`;
   }
@@ -5118,8 +5118,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
           return `<div class="fold${on ? ' open' : ''}"><button class="mrow" data-act="helpq" data-v="${k}" aria-expanded="${on}"><span><b>${q}</b></span><span class="ops-chev" aria-hidden="true">${ICON.chev}</span></button>
             ${on ? `<div class="fold-body"><p class="plain">${text}</p><button class="link ab-go" data-act="helpgo" data-v="${to}">${go}${ICON.chevR}</button></div>` : ''}</div>`; }).join('')}
         </section>
-        <section class="card"><p class="label">사용 안내서</p><p class="plain">그림과 함께 차근차근 설명한 안내서예요.</p>
-          <a class="link ab-go" style="text-decoration:none" href="manual.pdf" target="_blank" rel="noopener">사용 안내서(PDF)${ICON.chevR}</a></section></div>`;
+        </div>`;
   }
   // ── 계정과 동기화(더보기 › 앱 설정 › 계정과 동기화, 2026-11-20 이름 변경): 로그인한 방법, 동기화 상태, 이 기기에서 로그아웃, 계정 탈퇴. 동기화는 코이데 노트에서 켜고 끈다(여기서는 상태만 보여 준다) ──
   const SB_NAME = { kakao: '카카오', google: '구글', apple: '애플' };
@@ -5257,7 +5256,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
     if (!L) return '';
     const k = S.fbFilter || '', list = L.filter(x => !k || x.kind === k), n = fbNew(), more = S.fbMore ? list : list.slice(0, 5);
     const day = iso => { const d = new Date(iso); return isNaN(d) ? '' : `${d.getMonth() + 1}/${d.getDate()}`; };
-    return `<section class="card"><h2>의견함${n ? ` <span class="ops-n">${n}</span>` : ''}${KoideTip.btn('이름을 밝힌 의견에만 보낸 사람이 나와요. 1년 1개월 뒤에 지워요.', '의견함')}</h2>
+    return `<section class="card"><h2>의견함${n ? ` <span class="ops-n">${n}</span>` : ''}</h2>
       ${L.length ? `<div class="mchips" role="radiogroup" aria-label="의견 종류">${[['', '전체'], ...FB_KINDS.map(x => [x, x])].map(([v, l]) => `<button class="mchip${k === v ? ' on' : ''}" role="radio" aria-checked="${k === v}" data-act="fbfilter" data-v="${v}">${l}</button>`).join('')}</div>
         <ul class="fb-list">${more.map(x => `<li class="${x.read ? '' : 'new'}"><div class="row"><span class="fb-kind">${esc(x.kind)}</span><small>${day(x.at)}${x.who ? ' · ' + esc(x.who) : ''}</small></div>
           <p class="plain">${esc(x.text)}</p>${x.read ? '' : `<button class="link" data-act="fbread" data-v="${esc(x.id)}">읽음</button>`}</li>`).join('') || '<li class="hint">이 종류의 의견은 아직 없어요.</li>'}</ul>
