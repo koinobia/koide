@@ -1196,7 +1196,10 @@ function rsReset(s, o = {}) {
 function rsCenter(icCls, icon, h, p, foot = '') {
   return `<div class="rs-body center"><span class="rs-ic ${icCls}">${ic(icon)}</span><h1 class="rs-h" style="margin:0">${h}</h1><p>${p}</p></div>${foot ? `<div class="rs-foot">${foot}</div>` : ''}`;
 }
-const rsBackBtn = () => RS.back ? `<a class="btn ghost wide" href="./">앱으로 돌아가기</a>` : '';
+// 따로 연 답하는 쪽은 앱으로, 앱 안 미리보기·데모는 관리 화면으로 돌아가는 단추를 마지막 장면에도 둔다(위쪽 작은 단추만 있으면 끝 화면에서 못 찾는다)
+const rsBackBtn = () => RS.mode === 'preview' ? `<button class="btn ghost wide" type="button" data-sv="rs-close">관리 화면으로 돌아가기</button>`
+  : RS.mode === 'demo' ? `<button class="btn ghost wide" type="button" data-sv="rs-close">닫기</button>`
+  : RS.back ? `<a class="btn ghost wide" href="./">앱으로 돌아가기</a>` : '';
 const qIdx = () => RS.items.filter((it, i) => !it.intro && i <= RS.step).length;
 const qTotal = () => RS.items.filter(it => !it.intro).length;
 function rsCanNext(it) {
@@ -1232,7 +1235,7 @@ function rsInner() {
   if (st === 'done') {
     const qz = quizOf(s), showAns = s.showAns && qz.length && qz.some(q => RS.ans[q.id] !== undefined);
     return `<div class="rs-body center"><span class="rs-ic done">${ic('check')}</span><h1 class="rs-h" style="margin:0">보냈어요. 고마워요!</h1><p>답은 이름 없이 합계로만 쓰여요.<br>이 기기에서는 다시 답할 수 없어요.</p>
-      ${showAns ? `<div class="rs-ans"><p class="soft" style="margin:.4em 0 0;font-size:.86em">스스로 점검 정답 (이 기기에서만 보여요)</p>${qz.map(q => { const a = RS.ans[q.id]; return `<div class="a"><b>${esc(q.t)}</b>정답: <em>${esc(q.o[q.a])}</em>${a === q.a ? ' (맞혔어요)' : ''}<br><small class="soft">${esc(q.why)}</small></div>`; }).join('')}</div>` : ''}</div>${RS.back ? `<div class="rs-foot">${rsBackBtn()}</div>` : ''}`;
+      ${showAns ? `<div class="rs-ans"><p class="soft" style="margin:.4em 0 0;font-size:.86em">스스로 점검 정답 (이 기기에서만 보여요)</p>${qz.map(q => { const a = RS.ans[q.id]; return `<div class="a"><b>${esc(q.t)}</b>정답: <em>${esc(q.o[q.a])}</em>${a === q.a ? ' (맞혔어요)' : ''}<br><small class="soft">${esc(q.why)}</small></div>`; }).join('')}</div>` : ''}</div>${rsBackBtn() ? `<div class="rs-foot">${rsBackBtn()}</div>` : ''}`;
   }
   if (st === 'busy') return rsCenter('warn', 'hourglass', '잠시 뒤에 다시 보내 주세요', '지금 한꺼번에 많은 답이 들어오고 있어요. 쓴 답은 그대로 있어요.', `<button class="btn wide" type="button" data-sv="rs-resend">다시 보내기</button>`);
   const it = RS.items[st], last = st === RS.items.length - 1;
