@@ -398,7 +398,7 @@
 .sv-toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); background: var(--ink); color: var(--page); padding: .6em 1em; border-radius: var(--r-sm); font-size: .88em; z-index: 90; text-align: center; max-width: calc(100vw - 32px); }
 .sv-toast button { pointer-events: auto; font: inherit; font-weight: 700; color: inherit; background: none; border: 0; text-decoration: underline; cursor: pointer; margin-left: .4em; }
 .sv-rsov { position: fixed; inset: 0; z-index: 75; background: var(--page); display: flex; flex-direction: column; overflow: hidden; }
-.sv-rsov .rs-proto { flex: none; display: flex; align-items: center; gap: .6em; flex-wrap: wrap; padding: 6px max(var(--gutter), env(safe-area-inset-left, 0px)); background: var(--warn-soft); border-bottom: 1px solid var(--line); font-size: .8em; }
+.sv-rsov .rs-proto { flex: none; display: flex; align-items: center; gap: .6em; flex-wrap: wrap; padding: max(6px, env(safe-area-inset-top, 0px)) max(var(--gutter), env(safe-area-inset-right, 0px)) 6px max(var(--gutter), env(safe-area-inset-left, 0px)); background: var(--warn-soft); border-bottom: 1px solid var(--line); font-size: .8em; }
 .sv-rsov .rs-proto b { color: var(--warn); }
 .sv-rsov .rs-proto select { font: inherit; min-height: 34px; border-radius: var(--r-sm); border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); padding: 0 .5em; margin-left: auto; }
 .sv-rsov .rs-proto .link-btn { min-height: 34px; font-size: 1em; }
