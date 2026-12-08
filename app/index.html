@@ -5018,7 +5018,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
   if (!QUIET) KoidePilot.init({ where: 'community', demo: DEMO, home: () => STANDALONE, solo: () => !!(S.month && S.month.dept && S.month.dept.unit === '개인'), rerender: () => render(),
     feedback: () => { S.tab = 'feedback'; render(); window.scrollTo(0, 0); } });
   const pilotBand = () => KoidePilot.mount($('#main'), '.page-top', !QUIET && S.view === 'app' && !S.op && !S.ps && S.meet == null && !S.bigView && !S.album && !S.wbig && !tipFor());
-  const DOC = 'https://github.com/kwjgl/pray-for/blob/main/docs/';
+  const DOC = 'https://github.com/koinobia/pray-for/blob/main/docs/';
   async function loadOps() { try { S.ops = await api('ops'); S.opsErr = null; } catch (e) { S.ops = null; S.opsErr = e.code === 'bad' && !CHURCHSB ? 'old' : e.code === 'forbidden' ? null : e.message; S.opsWhy = e.message || ''; } render(); }
   const opsWhen = iso => { const d = new Date(iso); return isNaN(d) ? '' : `${d.getMonth() + 1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
   function opsProblems() {
