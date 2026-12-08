@@ -2,7 +2,7 @@
    가족 앱 공용 부품 (family-ui.css)  ─ 디다코 · 코이데 · 텔리오가 함께 쓴다
    위 막대 · 아래 메뉴 · 톱니·이름표 메뉴 · 카드 · 단추 · 입력칸 · 고르는 줄(seg) · 알림(toast) · 창(pop) ·
    스위치 · 계정 줄 · 시작 화면 · 로그인 단추 · 화면 넘기기(vt) 같은 "세 앱이 같아야 하는 것".
-   숫자는 family-tokens.css의 이름표(var(--touch) 등)를 쓴다. 이 파일은 복사본이다: 원본은 kwjgl/gbs의 shared/family-ui/
+   숫자는 family-tokens.css의 이름표(var(--touch) 등)를 쓴다. 이 파일은 복사본이다: 원본은 koinobia/gbs의 shared/family-ui/
    ═══════════════════════════════════════════════════════════════════════ */
 
 * { box-sizing: border-box; }
