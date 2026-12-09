@@ -51,8 +51,8 @@ button, a, label, summary, select, input, [role="button"], [data-act], .brand { 
 .set-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .mdiv { flex: none; height: 1px; background: var(--line); margin: .35em .3em; }
 /* 스크롤을 내리면 상단 바와 하단 바가 함께 숨고, 조금이라도 올리면 다시 보인다(코이데·디다코 노트와 같게. 공용 규칙 68번) */
-body.hide-bars .topbar { transform: translateY(-100%); }
-body.hide-bars .tabs { transform: translateY(100%); }
+body.hide-bars .topbar { transform: translateY(calc(-100% - 32px)); }   /* 그림자(뉴모피즘·스큐어모피즘)까지 화면 밖으로 */
+body.hide-bars .tabs { transform: translateY(calc(100% + 32px)); }
 @media (prefers-reduced-motion: reduce) { .topbar, .tabs { transition: none; } }
 h1 { font-family: var(--f-display); font-size: var(--fs-title); line-height: 1.3; margin: .3em 0 .2em; }
 /* 탭 제목 옆 그림(코이데와 같게): 글자색과 크기를 따라가며, 그림만 따로 줄바꿈하지 않게 한다. */

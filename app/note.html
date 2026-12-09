@@ -404,8 +404,8 @@ button.knot { cursor: pointer; }
 .tabs button.pray-tab.on .ic { background: var(--accent); color: var(--on-accent); }
 .tabs button.pray-tab.on::after { content: none; }
 /* 스크롤을 내리면 상단 바와 하단 바가 함께 숨고, 조금이라도 올리면 다시 보인다(공동체 화면과 같게) */
-body.hide-bars .topbar { transform: translateY(-100%); }
-body.hide-bars .tabs { transform: translateY(100%); }
+body.hide-bars .topbar { transform: translateY(calc(-100% - 32px)); }   /* 그림자(뉴모피즘·스큐어모피즘)까지 화면 밖으로 */
+body.hide-bars .tabs { transform: translateY(calc(100% + 32px)); }
 /* 따라 하기(guide.js) 중에는 위·아래 막대를 늘 보이게: 안내가 가리키는 탭이 스크롤로 숨지 않게 */
 html.kg-on body.hide-bars .topbar, html.kg-on body.hide-bars .tabs { transform: none; }
 @media (prefers-reduced-motion: reduce) { .topbar, .tabs { transition: none; } }
@@ -727,6 +727,7 @@ button.pg-tag::before { content: ''; position: absolute; inset: -10px; }
 <script src="family-push.js"></script>
 <script src="family-vault.js"></script>
 <script src="family-subhead.js"></script>
+<script src="family-back.js"></script>
 <script src="family-support.js"></script>
 <script src="ask.js"></script>
 <script src="account-delete.js"></script>
@@ -4549,6 +4550,20 @@ button.pg-tag::before { content: ''; position: absolute; inset: -10px; }
   document.addEventListener('focusout', e => {
     if (!e.target.matches || !e.target.matches('input, textarea, select')) return;
     setTimeout(() => { document.body.classList.remove('hide-bars'); window.scrollTo(window.scrollX, window.scrollY); }, 150);
+  });
+  // 아이폰 뒤로 쓸기: 앱 안의 앞 화면으로 보낸다(맨 위 화면에서만 진짜로 앞 페이지로 나간다, family-back.js)
+  FamilyBack.init(() => {
+    if (S.tab === 'acctdone' || welcomeOn()) return false;
+    // 떠 있는 판·시트·기도하기 같은 것은 Esc와 같게 닫는다
+    if (S.pgStone || S.pgEnd || S.pgDlg || S.pg || S.wopen != null || S.ps || S.bdg || S.yr || S.done || S.kc || S.cut || S.sbSheet || S.acctSheet || S.vsheet || S.share || S.mv) { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); return true; }
+    if (S.menu) { S.menu = null; render(); return true; }
+    // 하위 화면은 머리의 "‹ 앞 화면"을 누른 것과 같게, 탭 첫 화면은 첫 탭(오늘)으로
+    const sub = document.querySelector('#root .fsh-back');
+    if (sub) { sub.click(); return true; }
+    if (S.tab === 'today') return false;
+    const home = document.querySelector('#root nav.tabs button[data-v="today"], #root .topnav button[data-v="today"]');
+    if (home) { home.click(); return true; }
+    go('today'); return true;
   });
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
