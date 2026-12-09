@@ -140,7 +140,7 @@
   }
   function open(id){
     if(!id)return;
-    location.href='index.html'+(demo?'?demo&c=':'?c=')+encodeURIComponent(id);
+    FamilyBack.go('index.html'+(demo?'?demo&c=':'?c=')+encodeURIComponent(id));
   }
   async function loadInvite(){
     if(!S.invite)return noteMore();
@@ -209,7 +209,7 @@
     if(a==='none')return;
     if(a==='close'){S.sheet='';S.sheetError='';return noteMore();}
     if(a==='back'){clearInvite();S.sheet='';return noteMore();}
-    if(a==='new')return location.assign('koinonia.html'+(explicitDemo?'?demo&new':'?new'));
+    if(a==='new')return FamilyBack.go('koinonia.html'+(explicitDemo?'?demo&new':'?new'));
     if(a==='retry')return loadCreate();
     if(a==='limit'){S.limited=!S.limited;return render();}
     if(a==='months'){S.months=Number(v);return render();}

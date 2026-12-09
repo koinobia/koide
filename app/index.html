@@ -4550,7 +4550,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
       sessionStorage.setItem('koide-move-pick', JSON.stringify({ id: M.id, name: M.name, items }));
     } catch (e) { return toast('옮길 제목을 임시로 보관하지 못했어요. 다시 해 주세요.'); }
     if (window.koideSpace) window.koideSpace.going('note');
-    location.href = 'note.html?' + (DEMO_LINK ? 'demo&' : '') + 'move=' + encodeURIComponent(M.id) + '&pick';
+    FamilyBack.go('note.html?' + (DEMO_LINK ? 'demo&' : '') + 'move=' + encodeURIComponent(M.id) + '&pick');
   }
   // 더보기(모임 화면): 모임 사람, 모임장에게는 신청 승인·초대 링크·이름 바꾸기
   function groupMoreCard() {
@@ -5940,8 +5940,8 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
         catch (err) { oops(err.code === 'bad' && /모르는 요청/.test(err.message) ? { message: '서버를 새 버전으로 배포하면 저장할 수 있어요.' } : err); }
         S.busy = false; return render();
       }
-      case 'tonote': try { localStorage.removeItem(CONNECT); localStorage.removeItem(DOOR); } catch (err) { /* 무시 */ } location.href = 'note.html' + (DEMO_LINK ? '?demo' : ''); return;
-      case 'note': location.href = 'note.html' + (DEMO_LINK ? '?demo' : ''); return;
+      case 'tonote': try { localStorage.removeItem(CONNECT); localStorage.removeItem(DOOR); } catch (err) { /* 무시 */ } FamilyBack.go('note.html' + (DEMO_LINK ? '?demo' : '')); return;
+      case 'note': FamilyBack.go('note.html' + (DEMO_LINK ? '?demo' : '')); return;
       case 'ivid': {
         const w = words(), k = sceneKey(S.month.month), sc = SCENES[k], all = sc.props.length;
         const art = staffMe() ? [] : [[2, 1, 0], [8, 3, 1], [15, 5, 3], [24, all, 5]].map(([hero, props, hearts]) => sceneSvg(k, { hero, props: Math.min(props, all), hearts }));
@@ -6066,13 +6066,13 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
       case 'gmvtog': if (S.gmv && S.gmv.list) S.gmv.sel[v] = !S.gmv.sel[v]; return render();
       case 'gmvall': if (S.gmv && S.gmv.list) S.gmv.list.forEach((_, i) => { S.gmv.sel[i] = v === '1'; }); return render();
       case 'gmvgo': return mvGroupGo();
-      case 'gweave': { const id = S.grp, d = weaveOf(); if (!id || !d) return toast('서버를 새 버전으로 배포하면 그물을 담을 수 있어요.'); try { sessionStorage.setItem('koide-weave-pack', JSON.stringify(weavePack(d))); } catch (err) { return toast('이 기기에서는 그물을 담지 못했어요.'); } if (window.koideSpace) window.koideSpace.going('note'); location.href = 'note.html?' + (DEMO_LINK ? 'demo&' : '') + 'weave=' + encodeURIComponent(id); return; }
+      case 'gweave': { const id = S.grp, d = weaveOf(); if (!id || !d) return toast('서버를 새 버전으로 배포하면 그물을 담을 수 있어요.'); try { sessionStorage.setItem('koide-weave-pack', JSON.stringify(weavePack(d))); } catch (err) { return toast('이 기기에서는 그물을 담지 못했어요.'); } if (window.koideSpace) window.koideSpace.going('note'); FamilyBack.go('note.html?' + (DEMO_LINK ? 'demo&' : '') + 'weave=' + encodeURIComponent(id)); return; }
       case 'wbig': S.wbig = true; return render();
       case 'wbigclose': S.wbig = false; return render();
       case 'wsave': S.wSaving = true; render(); try { await saveWeave(); } catch (err) { toast('그림을 저장하지 못했어요. 다시 해 주세요.'); } S.wSaving = false; return render();
       case 'gopen': S.menu = null; return enterGroup(v, true);
       case 'gback': S.menu = null; return leaveGroupView();
-      case 'gnew': S.menu = null; location.href = 'koinonia.html' + (DEMO_LINK ? '?demo&new' : '?new'); return;
+      case 'gnew': S.menu = null; FamilyBack.go('koinonia.html' + (DEMO_LINK ? '?demo&new' : '?new')); return;
       case 'gedit': S.gEdit = v; return render();
       case 'gcopy': { const t = S.month.group.token; let ok = false; try { await navigator.clipboard.writeText(groupUrl(t)); ok = true; } catch (err) { /* 막힌 기기 */ } S.copied = { key: 'g' + t, ok }; render(); if (ok) toast('초대 링크를 복사했어요. 카톡으로 보내 주세요.'); return; }
       case 'gdecide': case 'gremove': case 'grenew': {
@@ -6637,23 +6637,28 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
   // 홈 화면 앱: 화면 파일을 기기에 남겨 두는 도우미(sw.js). https나 내 컴퓨터(localhost)에서만 된다
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => { /* 없어도 앱은 그대로 */ });
 
-  // 아이폰 뒤로 쓸기: 앱 안의 앞 화면으로 보낸다(맨 위 화면에서는 앞 페이지로 나가지 않고 머문다, family-back.js)
-  FamilyBack.init(() => {
-    if (S.view !== 'app') return false;
-    if (S.menu) { S.menu = null; $('#topbar').innerHTML = topHtml(); return true; }
-    if (S.wbig || (S.meet != null && !S.ps) || !$('#pop').hidden) { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); return true; }
-    // 떠 있는 안내 창은 닫기·취소 단추를 누른 것과 같게(단추를 못 찾으면 그대로 두고 쓸기만 받는다)
-    const dlg = document.querySelector('.kc-back');
-    if (dlg) { const x = [...dlg.querySelectorAll('button')].find(b => /^(취소|닫기|아니요|나중에|돌아가기)/.test(b.textContent.trim())); if (x) x.click(); return true; }
-    const end = document.querySelector('#main .pss-x'); if (end) { end.click(); return true; }
-    // 하위 화면은 "‹ 앞 화면" 단추를 누른 것과 같게
-    const back = document.querySelector('#main .link.back'); if (back) { back.click(); return true; }
-    if (S.tab === 'home' && !S.op) return false;
-    // 탭 첫 화면·관리 화면은 이번 달(홈)으로
-    const home = document.querySelector('#tabs:not([hidden]) [data-act="tab"][data-v="home"], #topbar .topnav [data-v="home"], #topbar .brand[data-act="tab"]');
-    if (home) { home.click(); return true; }
-    return false;
-  });
+  // 뒤로 가기(아이폰 뒤로 쓸기 포함): 화면(탭·하위 화면·떠 있는 창)을 바꿀 때만 기록을 쌓고, 뒤로 가면 앞 화면으로 돌아온다. 첫 화면에서는 앞 공간(노트)으로 가지 않는다(family-back.js, ux-common 93번)
+  {
+    const ovKey = () => document.querySelector('.kc-back') ? 'dlg' : document.querySelector('#main .pss-x') ? 'ps' : S.wbig ? 'wbig' : (S.meet != null && !S.ps && S.view === 'app') ? 'meet' : '';
+    const baseRender = render;
+    render = function () { const r = baseRender.apply(this, arguments); FamilyBack.track(); return r; };
+    FamilyBack.init({
+      key: () => S.view !== 'app' ? null : (S.op ? 'op:' : '') + S.tab + (S.grp ? '@' + S.grp : '') + (ovKey() ? '+' + ovKey() : ''),
+      restore: k => {
+        const [base, ov] = k.split('+'), tab = base.replace(/^op:/, '').split('@')[0];
+        for (let n = 0; n < 3 && !ov && ovKey(); n++) {
+          const dlg = document.querySelector('.kc-back'), end = document.querySelector('#main .pss-x');
+          if (dlg) { const x = [...dlg.querySelectorAll('button')].find(b => /^(취소|닫기|아니요|나중에|돌아가기)/.test(b.textContent.trim())); if (x) x.click(); else break; }
+          else if (end) end.click();
+          else document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        }
+        if (S.menu) { S.menu = null; $('#topbar').innerHTML = topHtml(); }
+        if (base.startsWith('op:') || (S.tab === tab && !S.op)) return;   // 관리 화면으로 되돌아가는 것은 다시 만들 수 없어 그대로 둔다
+        const btn = document.querySelector(`#tabs:not([hidden]) [data-act="tab"][data-v="${tab}"], #topbar .topnav [data-v="${tab}"], #topbar .brand[data-act="tab"][data-v="${tab}"]`);
+        if (btn) btn.click(); else { S.tab = tab; render(); }
+      }
+    });
+  }
 
   // 시작하다 막히면 "불러오는 중"에 멈춰 있지 않고 다시 불러오기 버튼을 보여 준다
   boot().catch(e => { S.view = 'error'; S.err = e; render(); });
