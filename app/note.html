@@ -4551,7 +4551,7 @@ button.pg-tag::before { content: ''; position: absolute; inset: -10px; }
     if (!e.target.matches || !e.target.matches('input, textarea, select')) return;
     setTimeout(() => { document.body.classList.remove('hide-bars'); window.scrollTo(window.scrollX, window.scrollY); }, 150);
   });
-  // 아이폰 뒤로 쓸기: 앱 안의 앞 화면으로 보낸다(맨 위 화면에서만 진짜로 앞 페이지로 나간다, family-back.js)
+  // 아이폰 뒤로 쓸기: 앱 안의 앞 화면으로 보낸다(맨 위 화면에서는 앞 페이지로 나가지 않고 머문다, family-back.js)
   FamilyBack.init(() => {
     if (S.tab === 'acctdone' || welcomeOn()) return false;
     // 떠 있는 판·시트·기도하기 같은 것은 Esc와 같게 닫는다
