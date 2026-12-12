@@ -29,6 +29,7 @@
     }
   };
   var PROV = { kakao: '카카오', google: '구글', apple: 'Apple' };
+  var TIP = '교회 관리자 계정처럼 다른 계정도 더해 두면, 누를 때 로그인 없이 바로 전환돼요. 계정마다 기록과 비밀번호는 따로예요. 목록에서 삭제해도 그 계정의 기록은 지워지지 않고, 다시 쓰려면 로그인하면 돼요. 이 기기에는 ' + MAX + '개까지 둘 수 있어요.';
   var C = null, A = null, editing = false, busy = '';
   var ls = {
     get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -83,16 +84,15 @@
     if (!cur) return '';
     var rows = l.map(function (a) {
       if (a.uid === cur.user.id) return row(a, '<span class="fa-now">지금 쓰는 중</span>');
-      if (editing) return row(a, '<span class="fa-del">빼기</span>', 'del');
-      return row(a, '<span class="fa-go">' + (busy === a.uid ? '바꾸는 중…' : '바꾸기 ›') + '</span>', 'go');
+      if (editing) return row(a, '<span class="fa-del">삭제</span>', 'del');
+      return row(a, '<span class="fa-go">' + (busy === a.uid ? '전환하는 중…' : '전환 ›') + '</span>', 'go');
     }).join('');
     var others = l.length > 1;
-    var add = editing ? '' : l.length >= MAX ? '<p class="fa-hint">이 기기에는 계정을 ' + MAX + '개까지 둘 수 있어요.</p>'
-      : '<button type="button" class="fa-row fa-add" data-fa="add"' + (busy ? ' disabled' : '') + '><span class="fa-plus" aria-hidden="true">+</span><span class="fa-txt"><b>다른 계정 더하기</b></span></button>';
-    var head = '<div class="fa-head"><p class="' + C.label + '">이 기기의 계정</p>' + (others ? '<button type="button" class="fa-edit" data-fa="edit">' + (editing ? '다 했어요' : '고치기') + '</button>' : '') + '</div>';
-    var hint = editing ? '목록에서 빼도 그 계정의 기록은 지워지지 않아요. 다시 쓰려면 로그인해요.'
-      : others ? '누르면 로그인 없이 바로 바뀌어요. 계정마다 기록과 비밀번호는 따로예요.' : '교회 관리자 계정처럼 다른 계정도 더해 두면 로그인 없이 바로 바꿀 수 있어요.';
-    return head + '<div class="fa-list">' + rows + add + '</div><p class="fa-hint">' + hint + '</p>';
+    var add = editing ? '' : '<button type="button" class="fa-row fa-add" data-fa="add"' + (busy ? ' disabled' : '') + '><span class="fa-plus" aria-hidden="true">+</span><span class="fa-txt"><b>다른 계정 더하기</b></span></button>';
+    // 설명은 화면에 늘어놓지 않고 제목 옆 ⓘ(툴팁)에 둔다(두 앱 info-tip.js)
+    var T = window.DidakoTip || window.KoideTip, tip = T && T.btn ? T.btn(TIP, '이 기기의 계정') : '';
+    var head = '<div class="fa-head"><p class="' + C.label + '">이 기기의 계정' + tip + '</p>' + (others ? '<button type="button" class="fa-edit" data-fa="edit">' + (editing ? '완료' : '수정') + '</button>' : '') + '</div>';
+    return head + '<div class="fa-list">' + rows + add + '</div>';
   }
   function loginInner() {
     var st = state(), l = st.list.filter(function (a) { return !st.cur || a.uid !== st.cur.user.id; });
@@ -146,7 +146,7 @@
 
   async function go(uid) {
     if (busy) return;
-    if (C.demo) return say('데모에서는 계정을 바꾸지 않아요.');
+    if (C.demo) return say('데모에서는 계정을 전환하지 않아요.');
     var l = read(), a = l.filter(function (x) { return x.uid === uid; })[0];
     if (!a || !a.s || !a.s.refresh_token) { tidy(); repaint(); return say('그 계정은 다시 로그인해 주세요.'); }
     busy = uid; repaint();
@@ -157,9 +157,9 @@
       if (e && e.code === 'gone') { write(read().filter(function (x) { return x.uid !== uid; })); repaint(); return say('그 계정은 로그인이 끝났어요. 다시 로그인해 주세요.'); }
       repaint(); return say('인터넷 연결을 확인해 주세요.');
     }
-    if (!ns.user || ns.user.id !== uid) { busy = ''; repaint(); return say('계정을 바꾸지 못했어요. 다시 해 주세요.'); }
+    if (!ns.user || ns.user.id !== uid) { busy = ''; repaint(); return say('계정을 전환하지 못했어요. 다시 해 주세요.'); }
     var h = '';
-    try { h = await hashOf(uid); } catch (e) { busy = ''; repaint(); return say('이 브라우저에서는 계정을 바꿀 수 없어요.'); }
+    try { h = await hashOf(uid); } catch (e) { busy = ''; repaint(); return say('이 브라우저에서는 계정을 전환할 수 없어요.'); }
     try {
       l = read(); a = l.filter(function (x) { return x.uid === uid; })[0];
       var keep = (a && a.k) || {};
@@ -169,7 +169,7 @@
       Object.keys(keep).forEach(function (k) { if (A.keep.indexOf(k) >= 0) ls.set(k, keep[k]); });
       ls.set(A.sbh, h);
       ls.set(PEND(), JSON.stringify({ uid: uid, name: title(a) }));
-    } catch (e) { busy = ''; repaint(); return say('이 기기의 저장 공간이 모자라 계정을 바꾸지 못했어요.'); }
+    } catch (e) { busy = ''; repaint(); return say('이 기기의 저장 공간이 모자라 계정을 전환하지 못했어요.'); }
     ping(); reopen();
   }
   function add() {
@@ -181,9 +181,9 @@
     ls.del(PEND()); ping();
     location.replace(C.login || location.pathname);
   }
-  // 목록에서 빼기: 그 계정의 세션을 서버에서도 끝낸다(있으면). 기록은 지우지 않는다
+  // 목록에서 삭제: 그 계정의 세션을 서버에서도 끝낸다(있으면). 기록은 지우지 않는다
   async function del(uid) {
-    if (C.demo) return say('데모에서는 빼지 않아요.');
+    if (C.demo) return say('데모에서는 삭제하지 않아요.');
     var l = read(), a = l.filter(function (x) { return x.uid === uid; })[0];
     write(l.filter(function (x) { return x.uid !== uid; }));
     if (read().length < 2) editing = false;
@@ -220,8 +220,7 @@
     + '.fa-go,.fa-del{flex:none;font-size:.9em;font-weight:600;color:var(--accent);white-space:nowrap}'
     + '.fa-del{color:var(--warn,#9A5A14)}'
     + '.fa-add .fa-txt b{color:var(--accent)}'
-    + '.fa-plus{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:50%;border:1.5px dashed var(--accent-mid,var(--accent));color:var(--accent);font-size:18px;line-height:1}'
-    + '.fa-hint{font-size:var(--fs-hint,.82em);color:var(--ink-2);margin:var(--sp-2,8px) 0 0;line-height:1.5}';
+    + '.fa-plus{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:50%;border:1.5px dashed var(--accent-mid,var(--accent));color:var(--accent);font-size:18px;line-height:1}';
   function inject() {
     if (document.getElementById('fa-css')) return;
     var s = document.createElement('style'); s.id = 'fa-css'; s.textContent = CSS; (document.head || document.documentElement).appendChild(s);
@@ -236,7 +235,7 @@
     if (p && p.uid) {
       ls.del(PEND());
       var cur = current();
-      setTimeout(function () { say(cur && cur.user.id === p.uid ? (p.name || '그') + ' 계정으로 바꿨어요.' : '계정을 바꾸지 못했어요. 다시 해 주세요.'); }, 700);
+      setTimeout(function () { say(cur && cur.user.id === p.uid ? (p.name || '그') + ' 계정으로 전환했어요.' : '계정을 전환하지 못했어요. 다시 해 주세요.'); }, 700);
     }
     tidy();
     // 다른 탭(노트와 공동체를 따로 연 경우)에서 계정을 바꾸면 이 탭도 다시 연다. 앞 계정의 세션을 이 탭이 다시 써 넣지 않게
