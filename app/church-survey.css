@@ -184,7 +184,8 @@
 .sv .qz-list .qz-t small { font-size: .82em; }
 .sv .qz-list .link-btn { flex: none; min-height: 0; padding: 0 .2em; }
 .sv .qz-acts { margin-top: .4em; flex-wrap: wrap; }
-.sv .stickbar { position: fixed; left: 0; right: 0; bottom: calc(var(--tabs-gap, 0px) + 72px); z-index: 9; display: flex; gap: 8px; padding: 10px max(var(--gutter), env(safe-area-inset-right, 0px)) 10px max(var(--gutter), env(safe-area-inset-left, 0px)); background: linear-gradient(transparent, var(--page) 30%); pointer-events: none; }
+.sv .stickbar { position: fixed; left: 0; right: 0; bottom: calc(var(--tabs-gap, 0px) + 72px); z-index: 9; display: flex; gap: 8px; padding: 10px max(var(--gutter), env(safe-area-inset-right, 0px)) 10px max(var(--gutter), env(safe-area-inset-left, 0px)); background: linear-gradient(transparent, var(--page) 30%); pointer-events: none; transition: bottom .25s ease; }
+@media (prefers-reduced-motion: reduce) { .sv .stickbar { transition: none; } }
 .sv .stickbar .btn { pointer-events: auto; flex: 1; box-shadow: 0 6px 18px -8px var(--shadow); }
 .sv .stickbar .btn.ghost { flex: 0 0 auto; background: var(--surface); }
 @media (min-width: 1000px) { .sv .stickbar { display: none; } }
