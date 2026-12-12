@@ -226,6 +226,27 @@
     var s = document.createElement('style'); s.id = 'fa-css'; s.textContent = CSS; (document.head || document.documentElement).appendChild(s);
   }
 
+  // "누가 로그인했나" 표시가 실제 로그인(세션)과 어긋났으면 세션을 따른다(2026-12-12).
+  //  교회·공동체 화면에서 다른 계정으로 로그인하면 세션만 바뀌고 노트 해시(*-note-sbh)나 코이데 교회 표시(koide-uid)는 앞 계정 그대로 남을 수 있었다.
+  //  그러면 노트가 앞 계정의 기록을 열고 동기화가 "다른 계정으로 로그인돼 있어요"로 멈췄다. 표시가 있을 때만 고치고(없으면 아직 노트에 들어오지 않은 것), 고쳤으면 화면을 한 번 다시 연다.
+  //  로그인에서 돌아오는 중(?code·error)에는 그 화면이 직접 정하니 건드리지 않는다.
+  async function fixWho() {
+    if (/[?&#](code|error|error_code)=/.test(location.search + location.hash)) return;
+    var cur = current(); if (!cur) return;
+    var id = String(cur.user.id), changed = false;
+    if (C.app === 'koide' && ls.get('koide-token') === 'sb' && ls.get('koide-uid') && ls.get('koide-uid') !== id) { ls.set('koide-uid', id); changed = true; }
+    var old = ls.get(A.sbh);
+    if (old) {
+      var h = ''; try { h = await hashOf(id); } catch (e) { h = ''; }
+      if (h && h !== old) { ls.set(A.sbh, h); changed = true; }
+    }
+    if (!changed) return;
+    (C.app === 'koide' ? ['koide-note-me', 'koide-cache', 'koide-circle-list'] : ['didako-note-circles']).forEach(ls.del);   // 앞 계정의 목록 사본만 지운다(초대·이어 갈 일은 둔다)
+    var g = C.app + '-acct-fixed';
+    try { if (sessionStorage.getItem(g) === id) return; sessionStorage.setItem(g, id); } catch (e) { return; }   // 같은 계정으로 두 번 다시 열지 않는다
+    location.reload();
+  }
+
   function init(cfg) {
     C = cfg || {}; A = APPS[C.app]; if (!A) { C = null; return; }
     C.card = C.card || 'card'; C.label = C.label || 'label';
@@ -238,8 +259,9 @@
       setTimeout(function () { say(cur && cur.user.id === p.uid ? (p.name || '그') + ' 계정으로 전환했어요.' : '계정을 전환하지 못했어요. 다시 해 주세요.'); }, 700);
     }
     tidy();
+    fixWho();
     // 다른 탭(노트와 공동체를 따로 연 경우)에서 계정을 바꾸면 이 탭도 다시 연다. 앞 계정의 세션을 이 탭이 다시 써 넣지 않게
-    window.addEventListener('storage', function (e) { if (e.key === PING() && e.newValue) location.reload(); });
+    window.addEventListener('storage', function (e) { if (e.key === PING() && e.newValue) location.reload(); else if (e.key === A.store && e.newValue) fixWho(); });   // 다른 탭에서 다른 계정으로 로그인한 때도 표시를 맞춘다
   }
   // 누름은 여기서 받는다(화면의 data-a·data-act 처리보다 먼저)
   document.addEventListener('click', function (e) {

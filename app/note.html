@@ -1301,7 +1301,6 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
       <section class="wl-act card">
         ${W.list ? W.list.map(k => `<button class="btn wide sso-btn sso-${k}" data-a="wlgo" data-v="${k}"${W.busy ? ' disabled' : ''}>${SB_LOGO[k]}<span>${SB_LABEL[k]}</span>${last === k ? '<small class="wl-last">지난번에 쓴 방법</small>' : ''}</button>`).join('') : '<p class="hint">불러오는 중…</p>'}
         ${W.err ? `<p class="hint" style="color:var(--warm)" role="alert">${esc(W.err)}</p>` : ''}
-        <p class="hint">${FV.startHint}</p>
       </section>
       <section class="wl-church card mrows"><a class="mrow" style="text-decoration:none;color:inherit" href="index.html?door=church&connect"><span><b>코이데 교회를 쓰는 분이에요</b></span><span aria-hidden="true">›</span></a></section>
       <p class="hint" style="text-align:center"><a class="link quiet" href="${PRIVACY_URL}" target="_blank" rel="noopener">개인정보 처리방침</a></p>
