@@ -4486,9 +4486,14 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
       <button class="btn ghost" data-act="kcends" data-v="none">끝나는 날 없애기</button>
       <button class="link" data-act="kcclose">닫기</button></section>`;
     if (c==='members') inner=`<section class="kc-panel"><h2>지체 ${G.people.length}명</h2>
-      <ul class="staff-list">${G.people.map(x=>`<li><div><b>${esc(x.person)}</b>${x.role==='모임장'?'<span class="own-tag">모임장</span>':''}${x.me?'<small>나</small>':''}</div>
-        ${G.lead && kcWritable() && !x.me ? `<span class="foot-acts"><button class="link quiet" data-act="gremove" data-v="${esc(x.id)}" data-n="${esc(x.person)}">내보내기</button></span>` : ''}</li>`).join('')}</ul>
+      <ul class="staff-list">${G.people.map(x=>`<li><div><b>${esc(x.person)}</b>${x.role==='모임장'?'<span class="own-tag">모임장</span>':''}${x.me?'<small>나</small>':''}${x.blocked?'<small>차단했어요. 이 지체의 기도제목은 보이지 않아요.</small>':''}</div>
+        ${x.me ? '' : `<span class="foot-acts">${x.blocked ? `<button class="link quiet" data-act="kcunblock" data-v="${esc(x.id)}" data-n="${esc(x.person)}">차단 풀기</button>`
+          : `<button class="link quiet" data-act="kcreportm" data-v="${esc(x.id)}" data-n="${esc(x.person)}">신고</button><button class="link quiet" data-act="kcblock" data-v="${esc(x.id)}" data-n="${esc(x.person)}">차단</button>`}${G.lead && kcWritable() ? `<button class="link quiet" data-act="gremove" data-v="${esc(x.id)}" data-n="${esc(x.person)}">내보내기</button>` : ''}</span>`}</li>`).join('')}</ul>
       <button class="link" data-act="kcclose">닫기</button></section>`;
+    if (c==='reportm' && S.cw) inner=`<form data-form="kcreportm" class="kc-panel"><h2>${esc(S.cw.name)} 님 신고하기</h2>
+      <label>신고 이유<select class="field" name="reason" required>${['기도제목이 맞지 않아요','괴롭히거나 불편해요','광고·홍보','그 밖'].map(x=>`<option value="${x}">${x}</option>`).join('')}</select></label>
+      <label>짧은 글 (선택)<textarea class="field" name="note" maxlength="200" rows="4"></textarea></label>
+      <p>신고한 사람은 알려지지 않아요. 운영자가 살펴봐요.</p><div class="actions"><button class="btn" type="submit">보내기</button><button class="btn ghost" type="button" data-act="kcopen" data-v="members">취소</button></div></form>`;
     if (c==='manage') inner=`<section class="kc-panel"><h2>공동체 관리</h2>
       <form class="kid-form" data-form="grename"><input class="field" name="n" maxlength="16" value="${esc(G.name)}" aria-label="공동체 이름" autocomplete="off"><button class="btn small" type="submit">이름 바꾸기</button></form>
       ${p.length ? '<button class="btn ghost" data-act="kcopen" data-v="handoff">모임장 넘기기</button>' : ''}
@@ -5804,6 +5809,14 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
     switch (b.dataset.act) {
       case 'kcclose': S.care=null;return render();
       case 'kcopen': S.care=v;return render();
+      case 'kcreportm': S.care='reportm';S.cw={id:v,name:b.dataset.n};return render();
+      case 'kcblock':
+        if(!await KoideAsk.ok(b.dataset.n + ' 님을 차단할까요? 이 지체의 기도제목이 내 화면에서 사라져요. 차단한 것은 그 지체에게 알려지지 않고, 지체 목록에서 언제든 풀 수 있어요.'))return;
+        try{S.month=await api('groupBlock',{id:v});toast(b.dataset.n + ' 님을 차단했어요.');}catch(err){oops(err);}
+        return render();
+      case 'kcunblock':
+        try{S.month=await api('groupUnblock',{id:v});toast('차단을 풀었어요.');}catch(err){oops(err);}
+        return render();
       case 'kcleave': {
         const G=S.month.group, p=G.people.filter(x=>!x.me).sort((a,b)=>G.people.indexOf(a)-G.people.indexOf(b));
         const msg=G.people.length===1 ? '공동체에서 나가면 공동체가 지워져요. 나갈까요?'
@@ -6513,6 +6526,13 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
       if(!KOINONIA)return;
       const reason=f.elements.reason.value,note=f.elements.note.value;
       try{const r=await api('groupReport',{reason,note});S.care=null;toast(KOINONIA_DEMO?'데모에서는 보내지지 않아요.':'신고를 받았어요. 운영자가 살펴볼게요.');}
+      catch(err){oops(err);}
+      return render();
+    }
+    if (f.dataset.form === 'kcreportm') {
+      if(!KOINONIA||!S.cw)return;
+      const reason=f.elements.reason.value,note=f.elements.note.value;
+      try{await api('groupReportMember',{id:S.cw.id,reason,note});S.care='members';S.cw=null;toast(KOINONIA_DEMO?'데모에서는 보내지지 않아요.':'신고를 받았어요. 운영자가 살펴볼게요.');}
       catch(err){oops(err);}
       return render();
     }

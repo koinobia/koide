@@ -22,7 +22,7 @@
   let styled = false, open = null;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   // 글의 끝맺음으로 확인 단추 이름을 정한다
-  const LABELS = [[/지울까요|지워요|지워져요/, '지우기', true], [/되돌릴까요/, '되돌리기', true], [/끝맺을까요/, '끝맺기', true], [/나갈까요/, '나가기', true], [/내보낼까요/, '내보내기', true], [/해제할까요/, '해제하기', true], [/뺄까요/, '빼기', true], [/마칠까요/, '마치기', false], [/닫을까요/, '닫기', true], [/로그아웃/, '로그아웃', false], [/취소할까요/, '취소하기', true], [/거절할까요/, '거절하기', true]];
+  const LABELS = [[/지울까요|지워요|지워져요/, '지우기', true], [/되돌릴까요/, '되돌리기', true], [/끝맺을까요/, '끝맺기', true], [/나갈까요/, '나가기', true], [/내보낼까요/, '내보내기', true], [/해제할까요/, '해제하기', true], [/뺄까요/, '빼기', true], [/마칠까요/, '마치기', false], [/닫을까요/, '닫기', true], [/로그아웃/, '로그아웃', false], [/취소할까요/, '취소하기', true], [/거절할까요/, '거절하기', true], [/차단할까요/, '차단하기', true]];
   const labelOf = msg => { for (const [re, l, d] of LABELS) if (re.test(msg)) return { ok: l, danger: d }; return { ok: '확인', danger: false }; };
   function ask(msg, o, withInput) {
     return new Promise(resolve => {

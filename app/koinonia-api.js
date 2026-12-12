@@ -46,9 +46,16 @@ window.koideCommunityApi = (() => {
     return {...raw,n,pairs:mapped(raw.pairs),fresh:mapped(raw.fresh)};
   }
   const dept = name => ({id:'',name,group:'공동체',unit:'개인'});
-  function month(raw) {
+  // 내가 차단한 지체의 번호들. 서버가 새 SQL(048) 전이라 못 읽으면 차단이 없는 것으로 본다(공동체는 그대로 열린다)
+  const blocksOf = async id => {
+    try { const r = await rpc('community_blocks',{p_id:id}); return Array.isArray(r) ? r.map(String) : []; }
+    catch(e) { return []; }
+  };
+  // 차단한 지체의 카드와 기도제목은 내 화면에서 뺀다. 지체 목록(group.people)에는 blocked 표시만 남겨 풀 수 있게 한다
+  function month(raw, blocked) {
     if (!raw || !raw.month) throw { code:'bad', message:'이 공동체는 열 수 없어요.' };
-    const families=(raw.families||raw.members||[]).map(f=>({
+    const hid = new Set((blocked||[]).map(String));
+    const families=(raw.families||raw.members||[]).filter(f=>f.own||!hid.has(String(f.id))).map(f=>({
       ...f, kids:[], status:f.status==='changed'?'edited':(f.status||'same'),
       items:(f.items||[]).map(i=>({...i,scope:'room',editedAt:f.own?dateLabel(i.editedAt):'',editedBy:f.own?(i.editedBy||f.name):''})),
       ended:f.own?(f.ended||[]):[]
@@ -59,7 +66,7 @@ window.koideCommunityApi = (() => {
     const info=raw.group||{};
     return {
       ...raw,dept:dept(raw.name||raw.room?.name||''),room:raw.room||{id:raw.id,name:raw.name},
-      group:{...info,at:dateLabel(info.at),asks:(info.asks||[]).map(x=>({...x,at:dateLabel(x.at)}))},
+      group:{...info,at:dateLabel(info.at),asks:(info.asks||[]).map(x=>({...x,at:dateLabel(x.at)})),people:(info.people||[]).map(x=>({...x,blocked:!x.me&&hid.has(String(x.id))}))},
       me:{...(raw.me||{}),admin:false,grp:raw.id},
       families,received,serve:[],art:raw.art||{month:raw.month,hero:0,fams:0,hearts:0},weave:weave(raw.weave)
     };
@@ -76,14 +83,14 @@ window.koideCommunityApi = (() => {
     return list.sort((a,b)=>Number(b.to===now&&!b.ended)-Number(a.to===now&&!a.ended)||a.from.localeCompare(b.from));
   }
   const monthFor = async id => {
-    const [raw, status] = await Promise.all([
-      rpc('community_view',{p_id:id}),rpc('community_status',{p_id:id})
+    const [raw, status, blocked] = await Promise.all([
+      rpc('community_view',{p_id:id}),rpc('community_status',{p_id:id}),blocksOf(id)
     ]);
     if (status.state === '닫음' || raw.state === '닫음') return {
       id,closed:true,state:'닫음',group:{state:'닫음'},room:{id,name:'공동체'},
       me:{role:'회원',admin:false,grp:id},families:[],month:new Date().toISOString().slice(0,7)
     };
-    const result = month(raw);
+    const result = month(raw, blocked);
     result.group = {...result.group,...status};
     result.state = status.state;
     return result;
@@ -127,8 +134,9 @@ window.koideCommunityApi = (() => {
       case 'confirmSame':
         await rpc('community_confirm_same',{p_id:id});return monthFor(id);
       case 'history': {
-        const h=await rpc('community_history',{p_id:id,p_month:body.month||null});
-        return {...h,threads:threads(h.mine,h.now)};
+        const [h, blocked]=await Promise.all([rpc('community_history',{p_id:id,p_month:body.month||null}),blocksOf(id)]);
+        const hid=new Set(blocked);
+        return {...h,families:(h.families||[]).filter(f=>f.own||!hid.has(String(f.id))),threads:threads(h.mine,h.now)};
       }
       case 'groupDecide':
         await rpc('community_decide',{p_id:id,p_member:body.id,p_ok:!!body.ok});return monthFor(id);
@@ -148,6 +156,12 @@ window.koideCommunityApi = (() => {
         await rpc('community_ends_change',{p_id:id,p_months:body.months??null});return monthFor(id);
       case 'groupReport':
         return rpc('community_report',{p_id:id,p_reason:body.reason,p_note:body.note||''});
+      case 'groupReportMember':
+        return rpc('community_report_member',{p_id:id,p_member:body.id,p_reason:body.reason,p_note:body.note||''});
+      case 'groupBlock':
+        await rpc('community_block',{p_id:id,p_member:body.id});return monthFor(id);
+      case 'groupUnblock':
+        await rpc('community_unblock',{p_id:id,p_member:body.id});return monthFor(id);
       case 'sendFeedback':
         return rpc('feedback_put',{p_kind:body.kind,p_text:body.text,p_named:!!body.named,p_ver:body.ver||'',p_width:body.width||''});
       case 'usage': return usageSend(body.events);
