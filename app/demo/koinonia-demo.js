@@ -91,6 +91,7 @@ window.koideKoinoniaDemo = (() => {
     if(!Array.isArray(d.prayers))d.prayers=[];
     if(!d.monthly)d.monthly={};
     if(!Array.isArray(d.reports))d.reports=[];
+    if(!Array.isArray(d.blocks))d.blocks=[];   // 차단한 지체 번호들(SQL 048 community_block과 같다)
   }
   const owned=(c)=>own(c)&&own(c).status==='함께';
   function accessible(c){if(!owned(c))err('이 공동체를 볼 수 없어요.')}
@@ -250,10 +251,36 @@ window.koideKoinoniaDemo = (() => {
         d.reports.push({communityId:c.id,at:new Date().toISOString(),reason:a.p_reason,note,status:'새로'});
         save(d);return {ok:true};
       }
+      case 'community_blocks':{
+        c=room(d,a.p_id);accessible(c);
+        return d.blocks.filter(x=>c.members.some(m=>m.id===x&&m.status==='함께'));
+      }
+      case 'community_block':{
+        c=room(d,a.p_id);accessible(c);
+        const t=c.members.find(x=>x.id===a.p_member&&x.status==='함께');
+        if(!t||t.own)err('차단할 지체를 확인해 주세요.');
+        if(!d.blocks.includes(t.id))d.blocks.push(t.id);
+        save(d);return {ok:true};
+      }
+      case 'community_unblock':{
+        c=room(d,a.p_id);accessible(c);
+        d.blocks=d.blocks.filter(x=>x!==a.p_member);
+        save(d);return {ok:true};
+      }
+      case 'community_report_member':{
+        c=room(d,a.p_id);accessible(c);
+        const t=c.members.find(x=>x.id===a.p_member&&x.status==='함께');
+        if(!t||t.own)err('신고할 지체를 확인해 주세요.');
+        if(!['기도제목이 맞지 않아요','괴롭히거나 불편해요','광고·홍보','그 밖'].includes(a.p_reason))err('신고 이유를 골라 주세요.');
+        const note=String(a.p_note||'').trim();
+        if(note.length>200)err('글은 200자까지 적을 수 있어요.');
+        d.reports.push({communityId:c.id,at:new Date().toISOString(),reason:a.p_reason,note,status:'새로',targetName:t.name});
+        save(d);return {ok:true};
+      }
       case 'community_export':{
         c=room(d,a.p_id);accessible(c);if(c.state==='닫음')err('이 공동체는 닫혔어요.');
         const seen=new Set();
-        const items=d.items.filter(x=>x.communityId===c.id).slice().sort((a,b)=>b.month.localeCompare(a.month)).filter(x=>{
+        const items=d.items.filter(x=>x.communityId===c.id&&!d.blocks.includes(x.memberId)).slice().sort((a,b)=>b.month.localeCompare(a.month)).filter(x=>{
           const key=x.memberId+'|'+x.target+'|'+x.text;if(seen.has(key))return false;seen.add(key);return true;
         }).map(x=>({own:x.memberId===own(c).id,who:c.members.find(m=>m.id===x.memberId)?.name||'',target:x.target,text:x.text,month:x.month,ended:x.state==='마침'}));
         return {name:c.name,endsOn:c.endsOn,me:own(c).name,items};
