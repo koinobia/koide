@@ -125,8 +125,6 @@
   // 앱스토어 커넥트의 소비형 상품 3개(상품 ID = PREFIX + 숫자)와 매달 구독 3개(PREFIX + 'monthly.' + 숫자)와 같아야 한다.
   // 두 번째 칸: 금액마다 붙는 그림 이름, 세 번째·네 번째 칸: 매달·한 번 줄 때 붙는 한 줄
   var TIERS = [['5000', '차 한 잔', '매달 차 한 잔 나누기', '차 한 잔 나누기'], ['15000', '따뜻한 밥 한 끼', '매달 따뜻한 밥 한 끼 나누기', '따뜻한 밥 한 끼 나누기'], ['30000', '교재 한 권', '매달 교재 한 권 보태기', '교재 한 권 보태기']];
-  // 코이데는 둘째·셋째 카드가 다르다(2026-12-12, 사용자 확인): 기도 음악, 순례길 그림. 그림 파일이 없으니 선 그림만 쓴다
-  var K_TIERS = [null, ['매달 기도 음악 한 곡 보태기', '기도 음악 한 곡 보태기'], ['매달 순례길 그림 하나 보태기', '순례길 그림 하나 보태기']];
   var SUBKEY = 'family-support-sub';
   var TERMS = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
   var PRIVACY = 'https://koinobia.com/privacy/';
@@ -176,10 +174,6 @@
     S('M5 10h11v4a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4v-4zM16 11h1.5a2.5 2.5 0 0 1 0 5H16M8.5 4c0 1.5 1.5 1.5 1.5 3M12.5 4c0 1.5 1.5 1.5 1.5 3'),
     S('M4 11h16a8 8 0 0 1-16 0zM9 7.5c0-1.4 1-1.4 1-2.8M14 7.5c0-1.4 1-1.4 1-2.8'),
     S('M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4zM8 17h10M10 4v7l2-1.5L14 11V4')
-  ];
-  var K_SVG = [null,
-    S('M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM19 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z'),
-    S('M6 21V4M6 5h11l-2 3.5 2 3.5H6')
   ];
   var USE_SVG = [
     S('M4 5h16v6H4zM4 13h16v6H4zM8 8h.01M8 16h.01'),
@@ -285,10 +279,10 @@
     else {
       TIERS.forEach(function (t, i) {
         var id = pid(i); if (!prices[id]) return; any = true;
-        var mine = id === cur, on = ui.pick === id, kt = /코이데/.test(curApp) && K_TIERS[i];
+        var mine = id === cur, on = ui.pick === id;
         rows += '<button type="button" class="fo-card' + (on ? ' on' : '') + '" data-fs-pick="' + id + '"' + (busy ? ' disabled' : '') + ' aria-pressed="' + on + '">'
-          + '<span class="fo-pic">' + (kt ? K_SVG[i] : PIC_SVG[i] + '<img src="' + IMG_BASE + PIC_KEYS[i] + '.png" alt="" onerror="this.remove()">') + '</span>'
-          + '<span><b>' + (m ? '월 ' : '') + esc(prices[id]) + '</b><small>' + (mine ? '<em>지금 함께하는 중</em>' : kt ? kt[m ? 0 : 1] : t[m ? 2 : 3]) + '</small></span>'
+          + '<span class="fo-pic">' + PIC_SVG[i] + '<img src="' + IMG_BASE + PIC_KEYS[i] + '.png" alt="" onerror="this.remove()">' + '</span>'
+          + '<span><b>' + (m ? '월 ' : '') + esc(prices[id]) + '</b><small>' + (mine ? '<em>지금 함께하는 중</em>' : t[m ? 2 : 3]) + '</small></span>'
           + '<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>';
       });
       if (!any) rows = '<p class="fo-note">지금은 열 수 없어요. 잠시 뒤 다시 와 주세요.</p>';
