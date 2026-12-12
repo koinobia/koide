@@ -738,6 +738,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
 </script>
 <script src="family-support.js"></script>
 <script src="family-native-auth.js"></script>
+<script src="widget-bridge.js"></script>
 <script src="ask.js"></script>
 <script src="account-delete.js"></script>
 <script>
@@ -960,7 +961,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
   let D;
   try { D = migrate(Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || 'null') || {})); } catch (e) { D = blank(); }
   let canSave = true;
-  function saveLocal() { if (WIPED) return; try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { canSave = false; } syncFlag(); }
+  function saveLocal() { if (WIPED) return; try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { canSave = false; } syncFlag(); if (window.KoideWidget) window.KoideWidget.sync(); }   // 아이폰 앱 안에서는 위젯 숫자도 바꾼다(widget-bridge.js, 웹에서는 없음)
   // 공동체 더보기의 '나의 기도 노트' 설명이 읽는 켜짐/꺼짐 표시. 'on' 동기화 중 / 'off' 연결은 있고 잠시 끔 / '' 연결 없음. 기록 내용은 담지 않는다
   function syncFlag() {
     try {
@@ -1560,6 +1561,15 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
     }
     return D.today.ids.map(id => D.items.find(i => i.id === id)).filter(Boolean);
   }
+  // 아이폰 앱 위젯에 알리는 값: 오늘 기도할 개수와 이미 기도한 개수(숫자만, widget-bridge.js). 글·이름은 보내지 않는다. todaySet()은 저장까지 하므로 여기서는 쓰지 않고 그대로 센다
+  window.KoideWidgetState = () => {
+    if (DEMO || QUIET) return null;
+    try {
+      const t = TODAY(), live = open().map(i => i.id), ids = D.today && D.today.d === t ? D.today.ids.filter(id => live.indexOf(id) >= 0) : [];
+      return { day: t, total: Math.min(3, live.length), done: ids.filter(id => prayedToday(id)).length };
+    } catch (e) { return null; }
+  };
+  if (window.KoideWidget) window.KoideWidget.sync();   // 앱을 연 직후 한 번
   // 팔복 이스터에그(beatitudes.js): 기도한 날 수는 기도한 날짜의 가짓수. 오늘이 새로 기도한 날이고 8의 배수가 되면 작은 카드가 한 번 뜬다
   const prayedDays = () => new Set(prays().map(p => p.d)).size;
   window.KoideBeatitudes.init({ count: prayedDays });
@@ -1661,6 +1671,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
   function setPref(k, v) {
     PREF[k] = v;
     try { localStorage.setItem('koide-pref', JSON.stringify(PREF)); } catch (e) { /* 무시 */ }
+    if (window.KoideWidget) window.KoideWidget.sync();   // 위젯 색도 바꾼다(아이폰 앱 안에서만)
     const d = document.documentElement;
     if (PREF.mode === 'light' || PREF.mode === 'dark') d.dataset.mode = PREF.mode; else delete d.dataset.mode;
     if (PREF.accent && PREF.accent !== 'green') d.dataset.accent = PREF.accent; else delete d.dataset.accent;
