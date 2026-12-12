@@ -1566,10 +1566,12 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
     if (DEMO || QUIET) return null;
     try {
       const t = TODAY(), live = open().map(i => i.id), ids = D.today && D.today.d === t ? D.today.ids.filter(id => live.indexOf(id) >= 0) : [];
-      return { day: t, total: Math.min(3, live.length), done: ids.filter(id => prayedToday(id)).length };
+      const st = { day: t, total: Math.min(3, live.length), done: ids.filter(id => prayedToday(id)).length };
+      // 지금 걷는 순례길(길 이름표, 걸은 구간 수, 전체 구간 수): 위젯 순례길 줄용. 이야기 글은 보내지 않는다. 못 셈하면 빼고 보낸다
+      try { const id = pgCur(), c = pgCalc(id); st.pgId = id; st.pgK = Math.min(c.K, c.R.n); st.pgN = c.R.n; } catch (e) { /* 순례길 없이 */ }
+      return st;
     } catch (e) { return null; }
   };
-  if (window.KoideWidget) window.KoideWidget.sync();   // 앱을 연 직후 한 번
   // 팔복 이스터에그(beatitudes.js): 기도한 날 수는 기도한 날짜의 가짓수. 오늘이 새로 기도한 날이고 8의 배수가 되면 작은 카드가 한 번 뜬다
   const prayedDays = () => new Set(prays().map(p => p.d)).size;
   window.KoideBeatitudes.init({ count: prayedDays });
@@ -4549,6 +4551,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
   // 알림을 눌러 들어온 길(?from=push&go=pray): 기도하기 탭으로 열고 주소의 표시는 지운다
   { const q = new URLSearchParams(location.search); if (q.has('from')) { if (q.get('go') === 'pray' && !SC && !TUT) S.tab = 'pray'; q.delete('from'); q.delete('go'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q.toString().replace(/=(&|$)/g, '$1') : '') + location.hash); } }
   render();
+  if (window.KoideWidget) window.KoideWidget.sync();   // 앱을 연 직후 위젯에 한 번 알린다(아이폰 앱 안에서만)
   // 연습 페이지는 데모 띠가 없어 진짜 노트처럼 보인다. 6초 안에 안내가 시작되지 않으면 갇히지 않게 진짜 노트로 돌려보낸다
   if (TUT) setTimeout(() => { if (!NoteGuide.begun()) tutFail(); }, 6000);
   // 시작 화면(splash.js)을 닫고, 다시 켤 때 기도 노트로 시작하게 적어 둔다
