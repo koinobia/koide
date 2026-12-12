@@ -79,7 +79,7 @@
       '<div style="width:100%;display:grid;gap:8px">'+S.loginProviders.map(k=>'<button class="btn sso-btn sso-'+k+'" data-a="oauth" data-v="'+k+'">'+(window.KoideSb.logos[k]||'')+
       '<span>'+({kakao:'카카오로 시작하기',google:'Google로 시작하기',apple:'Apple로 시작하기'}[k]||'로그인')+'</span></button>').join('')+'</div>'+error()+'<p class="hint"><a href="'+PRIVACY_URL+'" target="_blank" rel="noopener" style="color:inherit">개인정보 처리방침</a></p></div>';
   }
-  const inviteUrl=t=>location.origin+location.pathname+(demo?'?demo&invite=':'?invite=')+encodeURIComponent(t);
+  const inviteUrl=t=>(location.protocol==='capacitor:'?'https://koide.koinobia.com':location.origin)+location.pathname+(demo?'?demo&invite=':'?invite=')+encodeURIComponent(t);
   function invite(){
     const p=S.peek;return '<button class="link" data-a="back">‹ 코이데 노트로</button><h1>'+esc(p.name)+'</h1>'+
       '<p class="hint" style="margin-bottom:18px">모임장 '+esc(p.lead||'')+(p.endsOn?', '+esc(krday(p.endsOn))+'까지':'')+'</p>'+
@@ -161,7 +161,8 @@
   async function busy(run,where=''){
     if(S.busy)return;S.busy=true;S.sheetError='';S.joinError='';S.error='';render();
     try{await run();}catch(e){
-      if(e.code==='login'&&!demo){S.page='login';S.sheet='';S.loginProviders=await window.KoideSb.providers();}
+      if(e&&e.cancelled){/* 아이폰 앱에서 로그인 창을 그냥 닫았다. 알릴 것 없다 */}
+      else if(e.code==='login'&&!demo){S.page='login';S.sheet='';S.loginProviders=await window.KoideSb.providers();}
       else if(where==='sheet')S.sheetError=err(e);else if(where==='join')S.joinError=err(e);else S.error=err(e);
     }finally{S.busy=false;if(!S.navigating)render();}
   }

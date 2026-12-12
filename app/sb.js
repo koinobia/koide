@@ -78,11 +78,13 @@ window.KoideSb = (() => {
   }
   // 로그인 방법 목록을 이 기기에 기억해 바로 그린다(키 koide-sb-providers). note.html에 같은 키·같은 모양의 사본이 있다(30일 지나면 안 쓰고, 1시간 안이면 다시 받지 않는다)
   const PROV_ALL = ['kakao', 'google', 'apple'];
+  // Apple은 아이폰 앱 안에서만 보인다(family-native-auth.js). 웹에서는 Apple 로그인을 열 수 없어서 뺀다. 기억해 두는 목록은 서버 그대로고, 보여 줄 때만 거른다
+  const vis = l => window.FamilyNativeAuth ? window.FamilyNativeAuth.visible(l) : l.filter(k => k !== 'apple');
   function provMem() {
     try {
       const x = JSON.parse(localStorage.getItem('koide-sb-providers') || 'null');
       if (!x || !Array.isArray(x.list) || !(Date.now() - x.at < 30 * 864e5)) return null;
-      const list = PROV_ALL.filter(k => x.list.includes(k));
+      const list = vis(PROV_ALL.filter(k => x.list.includes(k)));
       return list.length ? { list, at: x.at } : null;
     } catch (e) { return null; }
   }
@@ -102,7 +104,7 @@ window.KoideSb = (() => {
         const list = PROV_ALL.filter(k => e[k]);
         if (list.length) {
           try { localStorage.setItem('koide-sb-providers', JSON.stringify({ list, at: Date.now() })); } catch (e2) { /* 저장이 안 되어도 목록은 쓴다 */ }
-          return list;
+          return vis(list);
         }
       } catch (e) { /* 아래 대체값 */ }
       const old = providersCached();
@@ -142,8 +144,22 @@ window.KoideSb = (() => {
     ['code', 'error', 'error_code', 'error_description'].forEach(k => q.delete(k));
     const qs = q.toString();
     const dest = location.origin + location.pathname + (qs ? '?' + qs : '');
-    const r = await (await instance()).auth.signInWithOAuth({ provider, options: { redirectTo: dest } });
+    // 아이폰 앱 안의 구글 로그인은 시스템 로그인 창으로 연다(앱 안 웹 화면은 구글이 막는다). 돌아오면 dest로 이어진다(family-native-auth.js)
+    const NA = window.FamilyNativeAuth, nat = !!(NA && NA.uses(provider));
+    // 아이폰 앱 안의 Apple 로그인은 시스템 Apple 로그인 창으로 하고, 이 자리에서 끝나면 화면을 다시 연다(family-native-auth.js)
+    if (provider === 'apple') {
+      const res = NA && NA.appleUses() ? await NA.apple(await instance(), dest) : 'fail';
+      if (res === 'cancel') throw { cancelled: true };
+      if (res !== 'ok') throw fail('bad', 'Apple 로그인을 열지 못했어요.');
+      return;
+    }
+    const r = await (await instance()).auth.signInWithOAuth({ provider, options: nat ? { redirectTo: NA.redirectTo(), skipBrowserRedirect: true, queryParams: { prompt: 'select_account' } } : { redirectTo: dest } });
     if (r.error) throw fail('bad', '로그인 화면을 열지 못했어요.');
+    if (nat) {
+      const res = await NA.open(r.data && r.data.url, dest);
+      if (res === 'cancel') throw { cancelled: true };
+      if (res !== 'ok') throw fail('bad', '로그인 화면을 열지 못했어요.');
+    }
   }
   const logos = {
     kakao: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 18.75c-.591 0-1.1697-.0413-1.7317-.1209-.5626.3965-3.813 2.6797-4.1198 2.7225 0 0-.1258.0489-.2328-.0141s-.0876-.2282-.0876-.2282c.0322-.2198.8426-3.0183.992-3.5333-2.7452-1.36-4.5701-3.7686-4.5701-6.5135C2.25 6.8168 6.6152 3.375 12 3.375s9.75 3.4418 9.75 7.6875c0 4.2457-4.3652 7.6875-9.75 7.6875z"/></svg>',

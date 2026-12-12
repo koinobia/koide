@@ -21,6 +21,15 @@
 <script src="family-flow.js"></script>
 <script src="family-back.js" data-spaces="app note.html koinonia.html"></script>
 <script src="family-support.js"></script>
+<script>
+/* 아이폰 앱(native/koide) 안에서만 쓰는 값. family-native-auth.js가 읽는다. 웹에서는 쓰이지 않는다 */
+window.FAMILY_APP_SCHEME = 'koide';
+window.FAMILY_AUTH_RETURN = 'https://koide.koinobia.com/app/auth-return.html';
+window.FAMILY_SB_KEY = 'koide-note-sb';
+window.FAMILY_WEB_ORIGIN = 'https://koide.koinobia.com';
+window.FAMILY_IAP_PREFIX = 'koide.support.';
+</script>
+<script src="family-native-auth.js"></script>
 <link rel="stylesheet" href="family-tokens.css">
 <link rel="stylesheet" href="family-ui.css">
 <link rel="stylesheet" href="church-survey.css">
@@ -1251,6 +1260,10 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
 <script>
 (function () {
   const CFG = window.KOIDE_CONFIG || {};
+  // 남에게 보내는 링크는 늘 공개 웹 주소로 만든다. 아이폰 앱은 웹 파일을 앱 안에 넣어 쓰므로 주소가 capacitor://localhost/…가 되는데, 그 주소는 받는 사람이 열 수 없다
+  const WEB_ORIGIN = location.protocol === 'capacitor:' ? 'https://koide.koinobia.com' : location.origin;
+  // 함께하기(아이폰 앱)의 응원 보내기·합계·몇 번째는 로그인한 계정으로 서버 함수를 부른다(supabase/036, 디다코와 같은 서버)
+  if (window.FamilySupport) FamilySupport.setRpc((name, args) => window.KoideSb.rpc(name, args));
   const INTRO_VIDEO_ON = false; // 소개 영상이 지금 화면과 달라서 진입점만 숨김(2026-11-13). 다시 켜려면 true
   // ?c=가 있을 때만 교회 화면을 새 코이데 공동체의 데이터로 연다.
   const KOINONIA_ID = new URLSearchParams(location.search).get('c');
@@ -1703,7 +1716,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
       if (backToNote()) return;
       S.view = 'loading'; render(); return refreshMe();
     }
-    if (CHURCHSB) { try { await window.KoideSb.oauth(who || 'kakao'); } catch (e) { oops(e); } return; }
+    if (CHURCHSB) { try { await window.KoideSb.oauth(who || 'kakao'); } catch (e) { if (!(e && e.cancelled)) oops(e); } return; }
     location.href = 'https://kauth.kakao.com/oauth/authorize?response_type=code&client_id=' + encodeURIComponent(CFG.KAKAO_REST_KEY) + '&redirect_uri=' + encodeURIComponent(CFG.REDIRECT_URI);
   }
 
@@ -2331,7 +2344,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
   // ── 홈 화면에 두기(13장 홈 화면 앱) ──
   // 홈 화면 앱으로 열었으면 나오지 않는다. 처음 무언가를 남긴 뒤(기도했어요, 기도제목 저장)에 한 번 권하고,
   //  어떻게 닫든 이 기기에서는 다시 띄우지 않는다. 더보기 › 홈 화면에 앱처럼 두기에서는 언제든 다시 본다
-  const STANDALONE = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  const STANDALONE = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true || location.protocol === 'capacitor:';   // 아이폰 앱(capacitor://)이면 "홈 화면에 두기" 안내는 필요 없다
   const A2HS_OFF = 'koide-a2hs-off';
   //  PC에서는 권하지 않는다(더보기에서는 볼 수 있다). 기도 노트와 같은 표시를 써서, 한쪽에서 닫으면 다른 쪽도 다시 권하지 않는다
   const A2HS_ASK = !QUIET && !STANDALONE && !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
@@ -2560,7 +2573,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
   const STATUS = { edited: '이번 달 손봄', confirmed: '그대로 확인', same: '지난달 그대로' };
   const monthNum = () => Number(S.month.month.slice(5));
   const md = d => Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10));
-  const remindText = () => monthNum() + '월 기도제목 앱에 한번 들어와 보세요. 바뀐 게 없으면 "이번 달도 그대로예요"만 눌러도 괜찮아요.\n' + location.origin + location.pathname;
+  const remindText = () => monthNum() + '월 기도제목 앱에 한번 들어와 보세요. 바뀐 게 없으면 "이번 달도 그대로예요"만 눌러도 괜찮아요.\n' + WEB_ORIGIN + location.pathname;
   // 카톡방 문구: 지금 카톡방 형식 그대로. 남편은 형제, 아내는 자매, 우리 가정은 함께로 바꾸고
   //  형제 → 자매 → 자녀(가정에 적은 순서) → 그 밖(부모님 등) → 함께 순서. 사랑방 공개 항목만 담는다.
   //  개인 단위(청년부)는 "○○ 님을 위해", 나에 대한 항목을 먼저 이름표 없이 쓴다
@@ -2575,7 +2588,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
     return f.name.replace(' · ', ' ') + ' 가정을 위해 기도합니다' + (its.length ? '\n\n' + its.map(i => (SHARE_LABEL[i.target] || i.target) + 'ㅡ' + i.text).join('\n\n') : '');
   }
   // 자동 복사가 막힌 기기에서는 문구를 펼쳐서 길게 눌러 복사하게 한다
-  const cinfoText = () => '우리 교회 기도제목을 나누는 앱이에요. 신청한 교회만 쓸 수 있어요: ' + (CFG.REDIRECT_URI || location.origin + location.pathname) + '?cinfo';
+  const cinfoText = () => '우리 교회 기도제목을 나누는 앱이에요. 신청한 교회만 쓸 수 있어요: ' + (CFG.REDIRECT_URI || WEB_ORIGIN + location.pathname) + '?cinfo';
   const copyNote = (key, text) => S.copied && S.copied.key === key && !S.copied.ok
     ? `<p class="hint">자동 복사가 막혀 있어요. 아래 문구를 길게 눌러 복사하세요.</p><pre class="copybox">${esc(text)}</pre>` : '';
   async function copy(key, text) {
@@ -3793,7 +3806,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
             ${KoidePilot.moreRows()}
           </section>
           ${S.grp && !KOINONIA ? '' : `<p class="more-h">코이데</p>
-          <section class="card mrows">${row('tab', 'about', '코이데 소개', '')}${row('tab', 'help', '사용법', '')}${row('tab', 'feedback', '의견 보내기', '')}${FamilySupport.iap() ? '' : row('tab', 'support', '후원 안내', '')}</section><div class="legal-line"><a href="${PRIVACY_URL}" target="_blank" rel="noopener">개인정보 처리방침</a><a href="https://koinobia.com/terms/" target="_blank" rel="noopener">이용약관</a><a href="https://koinobia.com/credits/" target="_blank" rel="noopener">오픈소스와 자료 출처</a></div>`}
+          <section class="card mrows">${row('tab', 'about', '코이데 소개', '')}${row('tab', 'help', '사용법', '')}${row('tab', 'feedback', '의견 보내기', '')}${FamilySupport.hidden() ? '' : row('tab', 'support', '후원 안내', '')}</section><div class="legal-line"><a href="${PRIVACY_URL}" target="_blank" rel="noopener">개인정보 처리방침</a><a href="https://koinobia.com/terms/" target="_blank" rel="noopener">이용약관</a><a href="https://koinobia.com/credits/" target="_blank" rel="noopener">오픈소스와 자료 출처</a></div>`}
         </div></div>`;
   }
 
@@ -4435,8 +4448,8 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
   }
   const myGroups = () => (S.me && S.me.groups) || [];
   const groupUrl = t => KOINONIA
-    ? location.origin + location.pathname.replace(/index\.html$/, 'koinonia.html') + (KOINONIA_DEMO ? '?demo&' : '?') + 'invite=' + encodeURIComponent(t)
-    : (CFG.REDIRECT_URI || location.origin + location.pathname) + (DEMO_LINK ? '?demo&' : '?') + 'gjoin=' + t + churchQ();
+    ? WEB_ORIGIN + location.pathname.replace(/index\.html$/, 'koinonia.html') + (KOINONIA_DEMO ? '?demo&' : '?') + 'invite=' + encodeURIComponent(t)
+    : (CFG.REDIRECT_URI || WEB_ORIGIN + location.pathname) + (DEMO_LINK ? '?demo&' : '?') + 'gjoin=' + t + churchQ();
   // splash: 모임 전환 화면을 쓴다(함께하는 곳 메뉴, 기도 노트에서 열었을 때). 모임 자료가 올 때까지 보이고, 10초가 넘으면 그만 기다리고 오류 안내로
   async function enterGroup(id, splash) {
     const sp = window.koideSplash, g0 = myGroups().find(x => x.id === id);
@@ -4668,7 +4681,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
     if (S.adminTab === 'analysis') all.push(loadAnalysis());
     return Promise.allSettled(all);
   }
-  const opsInviteUrl = t => (CFG.REDIRECT_URI || location.origin + location.pathname) + (DEMO_LINK ? '?demo&' : '?') + 'opsjoin=' + t + churchQ();
+  const opsInviteUrl = t => (CFG.REDIRECT_URI || WEB_ORIGIN + location.pathname) + (DEMO_LINK ? '?demo&' : '?') + 'opsjoin=' + t + churchQ();
   // 운영 관리자 카드: 이 부서를 맡은 사람, 아직 쓰지 않은 초대, 초대 링크 만들기
   function opsAdminCard() {
     const L = S.church && S.church.opsList;
@@ -5070,7 +5083,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
   // 기도 노트에서 '코이데 교회 들어가기'를 눌러 왔다는 표시(초대 링크 없이 부서·소그룹을 골라 신청)
   const CONNECT = 'koide-connect';
   const connecting = () => { try { return !!localStorage.getItem(CONNECT); } catch (e) { return false; } };
-  const inviteUrl = t => (CFG.REDIRECT_URI || location.origin + location.pathname) + (DEMO_LINK ? '?demo&' : '?') + 'join=' + t + churchQ();
+  const inviteUrl = t => (CFG.REDIRECT_URI || WEB_ORIGIN + location.pathname) + (DEMO_LINK ? '?demo&' : '?') + 'join=' + t + churchQ();
   // QR 그림은 관리자가 볼 때만 앱 안의 vendor/qrcode.js(MIT, Kazuhiko Arase)를 불러 만든다
   const loadQR = () => window.qrcode ? Promise.resolve() : new Promise((ok, bad) => { const s = document.createElement('script'); s.src = 'vendor/qrcode.js'; s.onload = ok; s.onerror = bad; document.head.appendChild(s); });
   const qrOf = url => { const q = qrcode(0, 'M'); q.addData(url); q.make(); return q; };
