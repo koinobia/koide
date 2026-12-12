@@ -216,7 +216,9 @@
 @media (max-width: 999px) {
   :root:not([data-style="skeu"]) .toast { bottom: calc(var(--tabs-gap) + 74px); }
   :root:not([data-style="skeu"]) .stickbar { bottom: calc(var(--tabs-gap) + 66px); }
-  :root:not([data-style="skeu"]) body.tabs-off .stickbar { bottom: env(safe-area-inset-bottom, 0px); }
+  :root:not([data-style="skeu"]):not(.kg-on) :is(body.hide-bars, body.tabs-off) .stickbar { bottom: env(safe-area-inset-bottom, 0px); }
+  /* 스큐어모피즘은 하단 메뉴가 화면 끝에 붙은 선반이라 막대 자리를 따로 정한다(메뉴가 숨으면 같이 내려간다) */
+  :root[data-style="skeu"]:not(.kg-on) :is(body.hide-bars, body.tabs-off) .stickbar { bottom: env(safe-area-inset-bottom, 0px); }
 }
 
 /* ── 스큐어모피즘 새 모양 (2026-11-22, 사용자): 초기 아이폰처럼 윤기 나는 유리 막대·버튼, 하단 메뉴는 반3D 물건 그림(img/menu/) ──
