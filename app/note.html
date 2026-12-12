@@ -1561,12 +1561,15 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
     }
     return D.today.ids.map(id => D.items.find(i => i.id === id)).filter(Boolean);
   }
-  // 아이폰 앱 위젯에 알리는 값: 오늘 기도할 개수와 이미 기도한 개수(숫자만, widget-bridge.js). 글·이름은 보내지 않는다. todaySet()은 저장까지 하므로 여기서는 쓰지 않고 그대로 센다
+  // 아이폰 앱 위젯에 알리는 값(widget-bridge.js): 오늘 기도할 개수와 이미 기도한 개수, 그리고 오늘 기도할 제목(누구를 위한 것인지, 글 한 줄, 기도했는지).
+  // 제목 글과 이름은 2026-12-12 사용자 요청으로 넣었다("오늘의 기도 3개라고 해 놓고 내용은 안 알려 주는 거"가 별로). 폰 안 공유 서랍에만 가고 서버에는 가지 않는다. 위젯은 폰이 잠겨 있으면 글을 가린다.
+  // todaySet()은 저장까지 하므로 여기서는 쓰지 않고 그대로 센다. 오늘 고른 제목이 아직 없으면 제목 없이 개수만 보낸다
   window.KoideWidgetState = () => {
     if (DEMO || QUIET) return null;
     try {
       const t = TODAY(), live = open().map(i => i.id), ids = D.today && D.today.d === t ? D.today.ids.filter(id => live.indexOf(id) >= 0) : [];
-      const st = { day: t, total: Math.min(3, live.length), done: ids.filter(id => prayedToday(id)).length };
+      const st = { day: t, total: Math.min(3, live.length), done: ids.filter(id => prayedToday(id)).length,
+        items: ids.slice(0, 3).map(id => D.items.find(i => i.id === id)).filter(Boolean).map(i => ({ t: targetName(i.target), x: String(i.text || '').replace(/\s+/g, ' ').trim(), d: prayedToday(i.id) })) };
       // 지금 걷는 순례길(길 이름표, 걸은 구간 수, 전체 구간 수): 위젯 순례길 줄용. 이야기 글은 보내지 않는다. 못 셈하면 빼고 보낸다
       try { const id = pgCur(), c = pgCalc(id); st.pgId = id; st.pgK = Math.min(c.K, c.R.n); st.pgN = c.R.n; } catch (e) { /* 순례길 없이 */ }
       return st;
@@ -3511,6 +3514,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
     catch (e) { A.busy = false; A.err = (e && e.message) || '탈퇴하지 못했어요. 잠시 뒤 다시 해 주세요.'; return render(); }
     // 서버에서 계정이 지워졌다. 이 기기 정리: 이 계정의 노트 자리만 지우고(다른 계정 노트는 그대로), 로그인 세션을 치운다. 어느 한 곳이 실패해도 나머지는 계속한다
     clearTimeout(syncT); WIPED = true; D.vault = null;
+    if (window.KoideWidget) window.KoideWidget.clear();   // 위젯에 남은 기도제목 글도 지운다(아이폰 앱 안에서만)
     wipeAccountNote(me.id, me.h, true);
     try { if (getToken() === 'sb') { localStorage.removeItem(TOKEN); localStorage.removeItem(UID); localStorage.removeItem('koide-cache'); } } catch (e) { /* 무시 */ }
     try { await sbSignOut(); } catch (e) { /* 계정이 이미 없어서 실패해도 계속 */ }
@@ -4380,11 +4384,13 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
       case 'logout': {
         if (churchless()) { // 교회 코드 없이 들어온 사람: 이 기기의 로그인만 끊는다. 노트는 이 기기에 남지만 자리가 달라 환영 화면에서는 보이지 않고, 같은 계정으로 다시 로그인하면 보인다
           if (!await KoideAsk.ok('로그아웃할까요? 코이데 노트는 이 기기에 그대로 남아요. 같은 계정으로 다시 로그인하면 이어서 볼 수 있어요.')) return;
+          if (window.KoideWidget) window.KoideWidget.clear();   // 위젯에 남은 기도제목 글도 지운다(아이폰 앱 안에서만)
           try { localStorage.removeItem(SBH); localStorage.removeItem(ME_KEY); localStorage.removeItem('koide-note-sync'); } catch (err) { /* 무시 */ }
           sbSignOut().then(() => location.replace('note.html'));
           return;
         }
         if (!await KoideAsk.ok('로그아웃할까요? 코이데 노트는 이 기기에 그대로 남고, 같은 카카오로 다시 로그인해야 보여요. 다른 사람이 이 기기에서 로그인해도 내 노트는 보이지 않아요.')) return;
+        if (window.KoideWidget) window.KoideWidget.clear();   // 위젯에 남은 기도제목 글도 지운다(아이폰 앱 안에서만)
         api('logout').catch(() => {}).then(() => { try { localStorage.removeItem(TOKEN); localStorage.removeItem(UID); localStorage.removeItem(ME_KEY); localStorage.removeItem(DEMO_LINK ? 'koide-demo-note-sync' : 'koide-note-sync'); localStorage.removeItem(DEMO_LINK ? 'koide-demo-cache' : 'koide-cache'); if (sbReady()) localStorage.removeItem(SBH); } catch (err) { /* 무시 */ }
           // 새 길(Supabase) 로그인도 함께 끊고, 교회 로그인 화면으로(문 설정이 켜져 있으면 ?door=church로 앞문을 건너뛴다)
           (sbReady() ? sbSignOut() : Promise.resolve()).then(() => location.replace(sbReady() ? 'index.html?door=church' : 'index.html' + QS)); });
