@@ -139,16 +139,19 @@
     var f = rpcFn || (window.DidakoSb && window.DidakoSb.rpc);
     return f ? Promise.resolve().then(function () { return f(name, args || {}); }) : Promise.reject(new Error('no-server'));
   }
+  // 두 앱이 같은 서버를 쓰므로 어느 앱인지 알려 앱별로 센다(2026-12-12, 서버 043)
+  function appKey() { return /코이데/.test(curApp) ? 'koide' : 'didako'; }
   function loadStats() {
-    return srv('didako_support_stats').then(function (r) { stats = r || false; }, function () { stats = false; }).then(refresh);
+    return srv('didako_support_stats', { p_app: appKey() }).then(function (r) { stats = r || false; }, function () { stats = false; }).then(refresh);
   }
   // 매달 동참 중이면 서버에 거래 번호를 한 번 알려 몇 번째인지 받는다(번호는 계정과 이어지지 않는다). 못 하면 조용히 넘어간다
   function joinMine() {
     if (!subNow() || !sub.orig) return Promise.resolve();
     var c = null; try { c = JSON.parse(localStorage.getItem(JOINKEY) || 'null'); } catch (e) { c = null; }
-    if (c && c.tx === sub.orig) { sub.rank = c.rank; return Promise.resolve(); }
-    return srv('didako_support_join', { p_tx: sub.orig }).then(function (r) {
-      if (r && r.rank) { sub.rank = r.rank; try { localStorage.setItem(JOINKEY, JSON.stringify({ tx: sub.orig, rank: r.rank })); } catch (e) { /* 저장 못 해도 괜찮다 */ } }
+    if (c && c.tx === sub.orig && sub.env === 'production') { sub.rank = c.rank; return Promise.resolve(); }   // 시험 결제는 기억해 둔 번호를 쓰지 않는다(매번 서버에 물어 지금 동참하면 몇 번째인지 본다)
+    // 시험 결제(Xcode 가짜 결제·TestFlight·샌드박스)는 서버가 세지 않고, 지금 동참하면 몇 번째인지만 알려 준다
+    return srv('didako_support_join', { p_tx: sub.orig, p_app: appKey(), p_test: sub.env !== 'production' }).then(function (r) {
+      if (r && r.rank) { sub.rank = r.rank; if (sub.env === 'production') { try { localStorage.setItem(JOINKEY, JSON.stringify({ tx: sub.orig, rank: r.rank })); } catch (e) { /* 저장 못 해도 괜찮다 */ } } }
     }, function () { /* 서버에 못 알려도 동참은 그대로다 */ }).then(refresh);
   }
   function icall(op, data, ms) {
@@ -185,7 +188,7 @@
   var IMG_BASE = window.FAMILY_SUPPORT_IMG || '/note/img/support/';
   function loadSub() {
     return icall('entitlement').then(function (r) {
-      sub = r && r.active ? { id: r.productId, since: r.since, until: r.until, orig: r.originalId ? String(r.originalId) : '' } : null; subKnown = true;
+      sub = r && r.active ? { id: r.productId, since: r.since, until: r.until, orig: r.originalId ? String(r.originalId) : '', env: r.env || 'production' } : null; subKnown = true;
       try { localStorage.setItem(SUBKEY, JSON.stringify(sub)); } catch (e) { /* 저장 못 해도 괜찮다 */ }
     }, function () {
       // 앱에 물어보지 못했으면(오프라인 등) 마지막으로 알았던 상태를 쓴다. 끝나는 날이 지났으면 구독 아님으로 본다
