@@ -48,6 +48,49 @@
     }, true);
   }
 
+  // 앱 안에서만(2026-12-12): 시계·배터리 줄(상태 막대) 뒤 바탕과 그 글자색을 지금 화면에 맞춘다.
+  // 앱은 처음에 밝은 바탕색으로 시작해서, 어두운 화면일 때 맨 위가 허옇게 보였다. 그래서 맨 위 한 줄에 실제로 그려진 색을 재서 앱(Swift, 통로 familyBars)에 알려 준다.
+  // 다크 모드·색 테마·디자인 스타일을 바꾸거나 팝업이 열려 맨 위 색이 바뀌면 다시 알린다. 웹(사파리·홈 화면 앱)에는 이 통로가 없어 아무 일도 없다.
+  var hbar = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.familyBars;
+  if (hbar) {
+    var barLast = '', barTimer = 0;
+    // 요소의 바탕색 [r,g,b]. 거의 투명하면 null(그 아래 것을 본다)
+    var barRgb = function (el) {
+      var m = el && el.nodeType === 1 && (getComputedStyle(el).backgroundColor || '').match(/[\d.]+/g);
+      if (!m || m.length < 3 || (m.length > 3 && +m[3] < 0.35)) return null;
+      return [+m[0], +m[1], +m[2]];
+    };
+    var barUnder = function (el) { for (; el; el = el.parentElement) { var c = barRgb(el); if (c) return c; } return null; };
+    var barHex = function (c) { return '#' + c.map(function (v) { return ('0' + Math.max(0, Math.min(255, Math.round(v))).toString(16)).slice(-2); }).join(''); };
+    var barSend = function () {
+      barTimer = 0;
+      if (!document.body) return;
+      var page = barRgb(document.body) || barRgb(document.documentElement) || [255, 255, 255];
+      var top = barUnder(document.elementFromPoint(Math.round(window.innerWidth / 2), 2)) || page;
+      var dark = (0.2126 * top[0] + 0.7152 * top[1] + 0.0722 * top[2]) < 140;   // 맨 위가 어두우면 시계 글자를 밝게
+      var msg = { page: barHex(page), dark: dark };   // page: 화면 바탕(앱이 처음 그릴 때·빈 곳 색)
+      var key = JSON.stringify(msg);
+      if (key === barLast) return;
+      barLast = key;
+      try { hbar.postMessage(msg); } catch (e) { /* 못 보내도 화면은 그대로 쓴다 */ }
+    };
+    // 색이 바뀌는 움직임(위 막대 숨기기 .25초 등)이 끝난 뒤에 잰다
+    var barSoon = function () { if (barTimer) clearTimeout(barTimer); barTimer = setTimeout(barSend, 320); };
+    var barWatch = function () {
+      barSend();
+      try {
+        var mo = new MutationObserver(barSoon);
+        mo.observe(document.documentElement, { attributes: true });
+        mo.observe(document.body, { attributes: true, childList: true });
+      } catch (e) { /* 지켜보지 못해도 처음 한 번은 맞춘다 */ }
+      if (window.matchMedia) { var q = matchMedia('(prefers-color-scheme: dark)'); if (q.addEventListener) q.addEventListener('change', barSoon); }
+      window.addEventListener('pageshow', barSoon);
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) barSoon(); });
+      document.addEventListener('click', barSoon, true);   // 팝업·화면 바꾸기는 대개 누를 때 생긴다
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', barWatch); else barWatch();
+  }
+
   // 이 로그인 방법을 시스템 창으로 열어야 하는지(앱 안이고, 정해 둔 방법일 때만)
   function uses(provider) { return !!h && NATIVE.indexOf(provider) >= 0; }
   // 로그인 서버(Supabase)에 알려 줄 "돌아올 주소". 이미 허락된 웹 주소(https://didako.koinobia.com/**)의 중간 다리 페이지 auth-return.html로 돌아오면,
