@@ -231,6 +231,7 @@ body.wbig-open { overflow: hidden; }
 .tg-tip { display: flex; align-items: center; gap: 12px; margin: 10px 0 8px; padding: .75em .9em; border-radius: 14px; background: var(--accent-soft); color: var(--ink); }
 .tg-tip p { margin: 0; flex: 1; font-size: .86em; line-height: 1.55; word-break: keep-all; }
 .tg-tip b { color: var(--accent); margin-right: .4em; }
+.tg-tip a { color: var(--accent); font-weight: 600; }   /* 띠 안 사용 안내서(PDF) 링크(2026-12-12) */
 .tg-tip .btn { flex: none; }
 @media (max-width: 420px) { .tg-tip { flex-direction: column; align-items: stretch; } .tg-tip .btn { align-self: flex-end; } }
 /* 모임 화면 위쪽의 함께 보는 곳 표시 */
@@ -1921,7 +1922,9 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
       status: ['status', `우리 ${g} ${w.members}${w.members === '식구' ? '를' : '을'} 챙기는 곳이에요. 아직 손보지 않은 ${w.one}에게 안부 문구를 보내고, ${CHURCHSB ? '' : '카카오 '}연결 신청을 승인해요. 누가 몇 번 기도했는지는 리더에게도 보이지 않아요.`],
       admin: ['admin', `우리 부서 전체를 꾸리는 곳이에요. 왼쪽에는 할 일과 편성, 오른쪽에는 사람·운영·설정이 있어요. 한 해 개편은 연도 개편에서 미리 예약해요.`]
     };
-    if (S.op) { const t = S.tab === 'church' ? ['church', '교회 전체 화면이에요. 부서마다 할 일과 앱 상태를 보고, 부서 카드를 누르면 그 부서의 관리 화면으로 가요. 기도제목 내용은 보이지 않아요.'] : ['ops', '부서 관리 화면이에요. 편성, 연결, 개편, 앱 상태를 다루고, 기도제목 내용은 보이지 않아요.']; return tipsSeen()[t[0]] ? null : t; }
+    if (S.op) { const t = S.tab === 'church' ? ['church', '교회 전체 화면이에요. 부서마다 할 일과 앱 상태를 보고, 부서 카드를 누르면 그 부서의 관리 화면으로 가요. 기도제목 내용은 보이지 않아요.'] : ['ops', '부서 관리 화면이에요. 편성, 연결, 개편, 앱 상태를 다루고, 기도제목 내용은 보이지 않아요.'];
+      // 관리자가 처음 들어왔을 때 사용 안내서(PDF)를 바로 열 수 있게 한다. 띠를 닫은 뒤에는 '앱과 요청'에서 다시 연다
+      return tipsSeen()[t[0]] ? null : [t[0], `${t[1]} 처음이라면 ${manualLink('사용 안내서(PDF)')}를 먼저 보세요. 앱과 요청에서 다시 열 수 있어요.`]; }
     // 자율 모임: 처음 연 모임 화면, 모임장은 처음 연 모임 더보기(초대·승인하는 곳)
     if (S.grp) {
       if (KOINONIA) return null; // 공동체의 첫 안내는 따라 하기가 맡는다.
@@ -4073,7 +4076,8 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
         opsProblems().length || !oc ? '' : `<div class="fold ops-fold">${oc.replace(/^\s*<section[^>]*>/, '').replace(/<\/section>\s*$/, '')}</div>`,
         privacyN() ? '' : fold('privacy', '개인정보 요청', O ? (O.privacy && O.privacy.later ? `떠난 ${words().one} ${O.privacy.later}곳 · 1년이 되면 올라와요` : '지울 기록이 없어요') : '불러오는 중…', privacyCard()),
         fold('changes', '변경 기록', '', changesCard(false)),
-        nf ? '' : fold('feedback', '의견함', O ? (O.feedback && O.feedback.length ? `받은 의견 ${O.feedback.length}` : '아직 없어요') : '불러오는 중…', feedbackCard())
+        nf ? '' : fold('feedback', '의견함', O ? (O.feedback && O.feedback.length ? `받은 의견 ${O.feedback.length}` : '아직 없어요') : '불러오는 중…', feedbackCard()),
+        manualRow()
       ].join('') : '';
       return `${head}
       <div class="two-col"><div class="col">
@@ -4110,6 +4114,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
         privacyN() ? '' : fold('privacy', '개인정보 요청', O ? (O.privacy.later ? `떠난 ${words().one} ${O.privacy.later}곳 · 1년이 되면 올라와요` : '지울 기록이 없어요') : '불러오는 중…', privacyCard()),
         fold('changes', '변경 기록', '', changesCard(false)),
         fbNew() ? '' : fold('feedback', '의견함', O ? (O.feedback.length ? `받은 의견 ${O.feedback.length}` : '아직 없어요') : '불러오는 중…', feedbackCard()),
+        manualRow()
       ],
       set: [
         fold('group', '소그룹 이름', esc(grp()), groupCard()),
@@ -4322,7 +4327,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
       <div class="two-col"><div class="col">
         <p class="more-h">부서</p><div class="ch-grid">${C.depts.map(card).join('')}</div>
       </div><div class="col side">
-        <p class="more-h">앱과 요청</p><section class="card mrows folds">${stat}${inbox}${fold('chgall', '변경 기록', '모든 부서', changesCard(true))}${CHURCHSB ? '' : groupCloseFold()}</section>
+        <p class="more-h">앱과 요청</p><section class="card mrows folds">${stat}${inbox}${fold('chgall', '변경 기록', '모든 부서', changesCard(true))}${CHURCHSB ? '' : groupCloseFold()}${manualRow()}</section>
         ${oa ? `<p class="more-h">사람</p><section class="card mrows folds">${fold('cadmins', '교회 관리자', admSub, oa, `<i class="ops-dot${adm.length < 2 ? ' bad' : ''}" aria-hidden="true"></i>`)}</section>` : ''}
         ${dp ? `<p class="more-h">설정</p><section class="card mrows folds">${fold('dept', '부서 만들기 · 닫기', `부서 ${live.length}곳${nClosed ? ` · 닫은 부서 ${nClosed}곳` : ''}`, dp)}</section>` : ''}
       </div></div>
@@ -5042,6 +5047,11 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
     feedback: () => { S.tab = 'feedback'; render(); window.scrollTo(0, 0); } });
   const pilotBand = () => KoidePilot.mount($('#main'), '.page-top', !QUIET && S.view === 'app' && !S.op && !S.ps && S.meet == null && !S.bigView && !S.album && !S.wbig && !tipFor());
   const DOC = 'https://github.com/koinobia/pray-for/blob/main/docs/';
+  // 앱 안 PDF(사용 안내서·인수인계서) 주소. 아이폰 앱(capacitor://)은 PDF를 앱 안에 넣지 않고, 새 창 링크는 사파리로 열리므로 공개 웹 주소로 연다
+  const pdfUrl = f => location.protocol === 'capacitor:' ? WEB_ORIGIN + location.pathname.replace(/[^/]*$/, '') + f : f;
+  // 사용 안내서(PDF): 관리 화면을 처음 열 때 "처음이세요?" 띠에서, 그 뒤로는 '앱과 요청'의 한 줄에서 연다(교회 관리자·부서 관리자용, 2026-12-12)
+  const manualLink = t => `<a href="${pdfUrl('manual.pdf')}" target="_blank" rel="noopener">${t}</a>`;
+  const manualRow = () => `<div class="fold"><a class="mrow" style="text-decoration:none" href="${pdfUrl('manual.pdf')}" target="_blank" rel="noopener"><span><b>사용 안내서</b><small>그림과 함께 보는 코이데 교회 사용법(PDF)</small></span>${ICON.chevR}</a></div>`;
   async function loadOps() { try { S.ops = await api('ops'); S.opsErr = null; } catch (e) { S.ops = null; S.opsErr = e.code === 'bad' && !CHURCHSB ? 'old' : e.code === 'forbidden' ? null : e.message; S.opsWhy = e.message || ''; } render(); }
   const opsWhen = iso => { const d = new Date(iso); return isNaN(d) ? '' : `${d.getMonth() + 1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
   function opsProblems() {
@@ -5062,7 +5072,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
         ${O.month.waiting ? `<p class="hint">아직 아무도 열지 않은 ${esc(grp())} ${O.month.waiting}곳은 처음 열 때 넘어와요.</p><button class="btn small ghost" data-act="opsmonth" ${S.busy ? 'disabled' : ''}>지금 모두 넘기기</button>` : ''}`)}
       ${CHURCHSB ? '' : row('최근 오류', O.errors.n ? `7일 동안 ${O.errors.n}번 · 마지막 ${opsWhen(O.errors.last)}<ul class="ops-errs">${O.errors.kinds.map(k => `<li><span>${esc(k.kind)}</span><b>${k.n}</b></li>`).join('')}</ul>` : '7일 동안 없어요')}
       ${row('관리자', `${O.admins}명${O.admins < 2 ? `<p class="warn-text">${CHURCHSB ? '관리자를 한 명 더 정해 주세요(편성 카드에서 "부서 관리자" 표시를 켜 주세요).' : '관리자를 한 명 더 정해 주세요(구글 시트 가정 탭의 관리자 칸에 "예").'}</p>` : ''}`)}
-      ${row('인수인계', `${O.handover ? '마지막 확인 ' + O.handover.slice(5).replace('-', '/') : '아직 확인한 적 없어요'}<small><a href="handover.pdf" target="_blank" rel="noopener">인수인계서(PDF)</a></small>
+      ${row('인수인계', `${O.handover ? '마지막 확인 ' + O.handover.slice(5).replace('-', '/') : '아직 확인한 적 없어요'}<small><a href="${pdfUrl('handover.pdf')}" target="_blank" rel="noopener">인수인계서(PDF)</a></small>
         <button class="link" data-act="opshand">오늘 확인했어요</button>`)}</div>`;
     return `<section class="card ops"><button class="ops-head" data-act="opsopen" aria-expanded="${open}">
         <span class="ops-dot${probs.length ? ' bad' : ''}" aria-hidden="true"></span><span><b>앱 상태</b><small>${esc(sum)}</small></span><span class="ops-chev" aria-hidden="true">${ICON.chev}</span></button>${body}</section>`;
