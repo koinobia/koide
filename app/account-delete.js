@@ -26,6 +26,7 @@ window.KoideAcctDel = (() => {
     if (w.apply === '대기') out.push('교회 신청서가 취소되고 적어 주신 내용이 지워져요');
     else if (w.apply === '만듦') out.push('신청한 교회는 이미 만들어졌어요. 탈퇴하면 그 교회의 첫 관리자가 비어요. 먼저 앱에서 첫 관리자로 시작하세요');
     if (w.didako) out.push('디다코 기록도 함께 지워져요');
+    if (window.FamilyNativeAuth && window.FamilyNativeAuth.appleAccount && window.FamilyNativeAuth.appleAccount()) out.push('Apple 로그인 연결이 끊겨요(탈퇴 직전에 Apple 확인 창이 한 번 더 열려요)');
     out.push('이 휴대폰에 저장된 이 계정의 코이데 노트');
     return out;
   }
@@ -38,6 +39,19 @@ window.KoideAcctDel = (() => {
     }[code] || '';
   }
   // 탈퇴. 확인 글은 서버도 검사한다
-  const run = (rpc, text) => rpc('account_delete', { p_confirm: text });
+  //  아이폰 앱에서 Apple로 로그인한 계정이면(앱스토어 심사 5.1.1(v)), 계정이 지워진 뒤 Apple 쪽 로그인 허락도 끊는다(2026-12-12).
+  //  끊으려면 Apple이 준 "허락 코드"가 필요해서 지우기 직전에 Apple 확인 창(Face ID)을 한 번 더 연다. 서버에 Apple 열쇠가 아직 없거나 통신이 안 돼도 탈퇴는 그대로 끝난다
+  const run = async (rpc, text) => {
+    const NA = window.FamilyNativeAuth;
+    let code = '';
+    if (NA && NA.appleAccount && NA.appleAccount()) {
+      const r = await NA.appleCode();
+      if (r.error === 'cancel') throw { message: 'Apple 확인을 마치지 않았어요. 탈퇴하려면 Apple 확인 창에서 확인해 주세요.' };   // cancelled가 아니어야 화면이 풀려서 다시 누를 수 있다
+      code = r.code || '';   // 'fail'이면 코드 없이 그대로 탈퇴한다
+    }
+    const res = await rpc('account_delete', { p_confirm: text });
+    if (code) { try { await NA.appleRevoke(code, 'koide'); } catch (_) { /* 연결 끊기를 못 해도 탈퇴는 끝났다 */ } }
+    return res;
+  };
   return { check, lines, todo, run, wipeHint };
 })();
