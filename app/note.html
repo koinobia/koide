@@ -413,7 +413,7 @@ html.kg-on body.hide-bars .topbar, html.kg-on body.hide-bars .tabs { transform: 
 .sheet-back { position: fixed; inset: 0; background: color-mix(in srgb, var(--ink) 45%, transparent); z-index: 30; display: grid; place-items: end center; padding: 16px; }
 .sheet { width: min(480px, 100%); background: var(--surface); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 12px; max-height: calc(100dvh - 32px); overflow: auto; }
 @media (min-width: 640px) { .sheet-back { place-items: center; } }
-.toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--page); padding: .55em 1.1em; border-radius: 999px; font-size: .88em; z-index: 50; }
+.toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--page); padding: .55em 1.1em; border-radius: 999px; font-size: .88em; z-index: 50; width: max-content; max-width: calc(100% - 32px); text-align: center; word-break: keep-all; text-wrap: balance; }   /* 알림 글이 반 폭에서 낱말 가운데 꺾이지 않게(2026-12-12) */
 .empty { text-align: center; padding: 1.4em 1em; }
 /* 크게 보기: 그물 한 장만 화면 가득. 오른쪽 위에 작은 동그란 버튼들 */
 .gbig { position: fixed; inset: 0; z-index: 70; background: radial-gradient(120% 100% at 50% 40%, var(--surface), var(--surface-2)); touch-action: none; overscroll-behavior: contain; }
@@ -1258,7 +1258,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
       localStorage.setItem('koide-note-resume', 'acct'); localStorage.setItem('koide-note-link', provider);
       const dest = location.origin + location.pathname + (qs ? '?' + qs : '');
       const NA = window.FamilyNativeAuth, nat = !!(NA && NA.uses(provider));   // 아이폰 앱 안의 구글은 시스템 로그인 창으로(family-native-auth.js)
-      const r = await (await sbClient()).auth.linkIdentity({ provider, options: nat ? { redirectTo: NA.redirectTo(), skipBrowserRedirect: true } : { redirectTo: dest } });
+      const r = await (await sbClient()).auth.linkIdentity({ provider, options: Object.assign(nat ? { redirectTo: NA.redirectTo(), skipBrowserRedirect: true } : { redirectTo: dest }, provider === 'google' ? { queryParams: { prompt: 'select_account' } } : {}) });   // 구글은 이을 계정을 고르게 한다
       if (r && r.error) throw r.error;
       if (nat) {
         const res = await NA.open(r.data && r.data.url, dest);
@@ -1289,7 +1289,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
     const m = S.acctSheet === 'manual';
     return `<div class="sheet-back" data-a="acctclose"><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="ac-t" data-stop>
       <h2 id="ac-t">${m ? '계정 연결이 꺼져 있어요' : esc(S.acctWho || '이') + ' 계정은 이미 쓰이고 있어요'}</h2>
-      <p>${m ? '서버 설정에서 계정 연결을 켜야 해요. 운영하는 분께 알려 주세요.' : `이 ${esc(S.acctWho || '')} 계정은 이미 다른 코이데 계정으로 쓰이고 있어요. 그 계정을 먼저 지워야 이쪽에 이을 수 있어요. 그 계정에 쓴 노트는 함께 지워지니, 남기고 싶으면 먼저 노트 파일로 저장해 주세요.`}</p>
+      <p>${m ? '서버 설정에서 계정 연결을 켜야 해요. 운영하는 분께 알려 주세요.' : `이 ${esc(S.acctWho || '')} 계정은 이미 다른 코이데 계정으로 쓰이고 있어요. 그 계정을 먼저 지워야 이쪽에 이을 수 있어요. 그 계정에 쓴 노트는 함께 지워지니, 남기고 싶으면 먼저 노트 파일로 저장해 주세요. 그 계정도 이 기기에서 쓰고 있다면, 지우지 말고 ‘이 기기의 계정’에서 전환해 쓰면 돼요.`}</p>
       <div class="row" style="justify-content:flex-end"><button type="button" class="btn" data-a="acctclose">닫기</button></div></section></div>`;
   }
   const welcomeOn = () => !QUIET && sbReady() && !getToken() && !lsg(SBH);

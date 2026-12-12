@@ -82,7 +82,7 @@ textarea.field { resize: vertical; line-height: 1.55; overflow-y: hidden; }
 .seg { display: grid; grid-template-columns: repeat(var(--n, 3), 1fr); gap: 3px; padding: 3px; background: var(--surface-2); border-radius: var(--r-md); margin-top: 6px; }
 .seg button { font: inherit; font-size: .86em; word-break: keep-all; padding: 0 4px; border: 0; border-radius: 9px; min-height: var(--touch); background: transparent; color: var(--ink-2); cursor: pointer; }
 .seg button.on { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
-.toast { pointer-events: none; position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: var(--ink); color: var(--page); padding: .6em 1em; border-radius: var(--r-sm); font-size: .88em; z-index: 20; text-align: center; max-width: calc(100% - 32px); }
+.toast { pointer-events: none; position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: var(--ink); color: var(--page); padding: .6em 1em; border-radius: var(--r-sm); font-size: .88em; z-index: 20; text-align: center; width: max-content; max-width: calc(100% - 32px); word-break: keep-all; text-wrap: balance; }   /* 알림 글이 낱말 가운데서 꺾이지 않게(2026-12-12) */
 .pop { position: fixed; inset: 0; z-index: 40; display: flex; align-items: flex-end; justify-content: center; }
 .pop[hidden] { display: none; }
 .pop-scrim { position: absolute; inset: 0; background: rgb(0 0 0 / .4); animation: pop-fade .2s ease-out; }
