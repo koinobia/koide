@@ -153,7 +153,8 @@ window.KoideSb = (() => {
       if (res !== 'ok') throw fail('bad', 'Apple 로그인을 열지 못했어요.');
       return;
     }
-    const r = await (await instance()).auth.signInWithOAuth({ provider, options: nat ? { redirectTo: NA.redirectTo(), skipBrowserRedirect: true, queryParams: { prompt: 'select_account' } } : { redirectTo: dest } });
+    const fq = b => window.FamilyAccounts ? window.FamilyAccounts.q(provider, b) : (b || {});   // 다른 계정을 더하는 중이면 지난번 계정으로 저절로 들어가지 않게(family-accounts.js)
+    const r = await (await instance()).auth.signInWithOAuth({ provider, options: nat ? { redirectTo: NA.redirectTo(), skipBrowserRedirect: true, queryParams: fq({ prompt: 'select_account' }) } : { redirectTo: dest, queryParams: fq() } });
     if (r.error) throw fail('bad', '로그인 화면을 열지 못했어요.');
     if (nat) {
       const res = await NA.open(r.data && r.data.url, dest);

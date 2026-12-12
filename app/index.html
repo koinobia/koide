@@ -30,6 +30,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
 </script>
 <script src="family-support.js"></script>
 <script src="family-native-auth.js"></script>
+<script src="family-accounts.js"></script>
 <link rel="stylesheet" href="family-tokens.css">
 <link rel="stylesheet" href="family-ui.css">
 <link rel="stylesheet" href="church-survey.css">
@@ -1280,6 +1281,8 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
   const CHURCH_ON = CFG.CHURCH_BACKEND === 'supabase' && !!CFG.SUPABASE_URL && !!CFG.SUPABASE_KEY && !!window.koideChurchApi;
   const DEMO_LINK = KOINONIA ? KOINONIA_DEMO : (!!CFG.API_URL || CHURCH_ON) && new URLSearchParams(location.search).has('demo'), DEMO = KOINONIA ? KOINONIA_DEMO : (!CFG.API_URL && !CHURCH_ON) || DEMO_LINK || TUT;
   const CHURCHSB = CHURCH_ON && !KOINONIA && !DEMO;
+  // 계정 빠르게 바꾸기(2026-12-12, 공용 family-accounts.js): 노트와 같은 목록을 계정과 동기화·로그인 화면에서 보인다. 데모는 지어낸 계정만
+  if (window.FamilyAccounts) FamilyAccounts.init({ app: 'koide', url: CFG.SUPABASE_URL, key: CFG.SUPABASE_KEY, logos: (window.KoideSb && window.KoideSb.logos) || {}, toast: m => toast(m), card: 'card', label: 'label', login: 'note.html', demo: !(CHURCHSB || (KOINONIA && !KOINONIA_DEMO)) });
   const SV_ON = !KOINONIA && (CHURCHSB || DEMO);   // 교회 설문(관리 화면의 셋째 탭, 2026-11-23)
   // 장면 모드(?as=사람&at=화면, 데모에서만): 그 사람으로 바로 들어가 그 화면을 연다. 화면 지도(demo/map.html)가 쓴다.
   //  이 창의 localStorage는 splash.js가 메모리 판으로 바꿔 놓아서, 로그인·화면 기억이 다른 창과 섞이지 않는다.
@@ -2093,6 +2096,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
         <h1 class="wl-name">코이데</h1>
         <p class="wl-tag">서로의 기도를 나누고<br>함께 기도해요</p>
       </section>
+      ${CHURCHSB && window.FamilyAccounts ? FamilyAccounts.loginCard() : ''}
       <section class="wl-act card">
         ${DEMO ? `<div class="choices">
           <button class="kakao" data-act="login" data-v="새 사람${Date.now() % 1000}">${ICON.bubble}카카오로 시작하기 (처음 오는 사람)</button>
@@ -5157,7 +5161,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
       : L.length ? `<section class="card"><p class="label">로그인 계정</p>${L.map(k => `<div class="acct-li"><span class="acct-logo">${window.KoideSb.logos[k] || ''}</span><b>${esc(SB_NAME[k] || k)}</b></div>`).join('')}</section>` : '';
     return `<button class="link back" data-act="tab" data-v="more">${ICON.chevL}더보기</button>
       <div class="page-top"><div><h1>계정과 동기화</h1></div></div>
-      <div class="acct-page">${card}
+      <div class="acct-page">${window.FamilyAccounts && (sbLogin() || DEMO) ? FamilyAccounts.card() : ''}${card}
         <section class="card"><p class="label">동기화</p><p class="plain"><b>${noteSyncOn() ? '연결됨' : '꺼짐'}</b>${esc(noteSyncAt())}</p>
           <p class="hint">${noteSyncOn() ? '기록은 암호화되기 때문에 운영자도 볼 수 없어요.' : '켜면 기기를 바꿔도 기록이 이어져요.'}</p>
           <p style="margin:.4em 0 0"><a class="link quiet" href="note.html${DEMO_LINK ? '?demo' : ''}">코이데 노트에서 켜고 끄기 ›</a></p></section>

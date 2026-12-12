@@ -739,6 +739,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
 </script>
 <script src="family-support.js"></script>
 <script src="family-native-auth.js"></script>
+<script src="family-accounts.js"></script>
 <script src="widget-bridge.js"></script>
 <script src="ask.js"></script>
 <script src="account-delete.js"></script>
@@ -1051,7 +1052,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
   // 사용자 id를 그대로 기기에 두지 않고 SHA-256 앞 16자만 남긴다(D.vault.sb). 남의 보관함에 올리지 않으려는 비교용
   async function sbHash(id) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode(String(id))))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16); }
   async function sbMe() { const s = await sbSession(); if (!s) throw { code: 'login' }; return { id: s.user.id, h: await sbHash(s.user.id), token: s.access_token }; }
-  async function sbSignOut() { try { localStorage.removeItem('koide-circle-list'); } catch (e) { /* 무시 */ } S.acct = null; try { await (await sbClient()).auth.signOut(); } catch (e) { /* 이 기기의 세션만 지우면 된다 */ } }
+  async function sbSignOut() { try { localStorage.removeItem('koide-circle-list'); } catch (e) { /* 무시 */ } S.acct = null; try { await (await sbClient()).auth.signOut({ scope: 'local' }); } catch (e) { /* 이 기기의 세션만 지우면 된다(다른 기기의 같은 계정과 이 기기에 기억해 둔 다른 계정은 그대로) */ } }
   // 새 길 요청: apikey 헤더에는 publishable 키, Authorization에는 로그인 access_token. 오류는 api()와 같은 모양(login · net · bad)
   async function sbFetch(path, opt) {
     const me = await sbMe();
@@ -1141,6 +1142,10 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
     google: '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>',
     apple: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>'
   };
+  // 계정 빠르게 바꾸기(2026-12-12, 공용 family-accounts.js): 이 기기에서 로그인한 계정을 기억해 두고 계정과 동기화·환영 화면에서 바로 바꾼다. 데모·따라 하기는 지어낸 계정만 보인다
+  if (window.FamilyAccounts) FamilyAccounts.init({ app: 'koide', url: CFG.SUPABASE_URL, key: CFG.SUPABASE_KEY, logos: SB_LOGO, toast: m => toast(m), card: 'card', label: 'label', login: 'note.html', demo: !sbReady() });
+  const faCard = () => window.FamilyAccounts && !QUIET && (DEMO || (sbReady() && vaultBackend() === 'supabase')) ? FamilyAccounts.card() : '';
+
   // 로그인 창 열기. after: 돌아와서 이어 갈 일(koide-note-resume 값): 'vault'(동기화 켜기) · 'vault-move'(옮기기) · 'sync'(다시 로그인)
   async function sbLoginOpen(after) {
     const mem = sbProvCached();
@@ -1179,7 +1184,8 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
       if (res !== 'ok') { try { localStorage.removeItem('koide-note-resume'); } catch (e) { /* 무시 */ } throw { code: 'bad', message: 'Apple 로그인을 열지 못했어요.' }; }
       return;
     }
-    const r = await c.auth.signInWithOAuth({ provider, options: nat ? { redirectTo: NA.redirectTo(), skipBrowserRedirect: true, queryParams: { prompt: 'select_account' } } : { redirectTo: dest } });
+    const fq = (b) => window.FamilyAccounts ? FamilyAccounts.q(provider, b) : (b || {});   // 다른 계정을 더하는 중이면 지난번 계정으로 저절로 들어가지 않게(family-accounts.js)
+    const r = await c.auth.signInWithOAuth({ provider, options: nat ? { redirectTo: NA.redirectTo(), skipBrowserRedirect: true, queryParams: fq({ prompt: 'select_account' }) } : { redirectTo: dest, queryParams: fq() } });
     if (r && r.error) throw r.error;
     if (nat) {
       const res = await NA.open(r.data && r.data.url, dest);
@@ -1291,6 +1297,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
     const W = S.wl, last = lsg('koide-note-last-provider');
     return `<div class="welcome">
       <section class="wl-hero"><span class="wl-mark" aria-hidden="true">${TOP_ICON.knot}</span><h1 class="wl-name">코이데</h1><p class="wl-tag">서로의 기도를 나누고<br>함께 기도해요</p></section>
+      ${window.FamilyAccounts ? FamilyAccounts.loginCard() : ''}
       <section class="wl-act card">
         ${W.list ? W.list.map(k => `<button class="btn wide sso-btn sso-${k}" data-a="wlgo" data-v="${k}"${W.busy ? ' disabled' : ''}>${SB_LOGO[k]}<span>${SB_LABEL[k]}</span>${last === k ? '<small class="wl-last">지난번에 쓴 방법</small>' : ''}</button>`).join('') : '<p class="hint">불러오는 중…</p>'}
         ${W.err ? `<p class="hint" style="color:var(--warm)" role="alert">${esc(W.err)}</p>` : ''}
@@ -3463,7 +3470,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
     const conn = !!(D.vault && D.vault.on);
     return `${FamilySubhead.back('더보기', 'more')}
       ${FamilySubhead.title('계정과 동기화')}
-      ${acctCard()}${vaultCard()}
+      ${faCard()}${acctCard()}${vaultCard()}
       ${conn && canLock() ? `<section class="card mrows"><p class="label">비밀번호</p>
         <button class="mrow" data-a="kcchange"><span><b>비밀번호 바꾸기</b></span><span aria-hidden="true">›</span></button>
         <button class="mrow" data-a="kcforgot"><span><b>비밀번호를 잊었어요</b></span><span aria-hidden="true">›</span></button>
