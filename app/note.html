@@ -15,6 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
 <script src="font-warm.js"></script>
+<script src="family-care.js" data-app="koide" data-place="note"></script>
 <script>
 /* 화면 모드·색 테마·디자인·큰 글씨: 공동체 앱과 같은 설정(이 기기에만). 화면이 그려지기 전에 먼저 입힌다 */
 try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = document.documentElement;
@@ -1148,6 +1149,9 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
   };
   // 계정 빠르게 바꾸기(2026-12-12, 공용 family-accounts.js): 이 기기에서 로그인한 계정을 기억해 두고 계정과 동기화·환영 화면에서 바로 바꾼다. 데모·따라 하기는 지어낸 계정만 보인다
   if (window.FamilyAccounts) FamilyAccounts.init({ app: 'koide', url: CFG.SUPABASE_URL, key: CFG.SUPABASE_KEY, logos: SB_LOGO, toast: m => toast(m), card: 'card', label: 'label', login: 'note.html', demo: !sbReady() });
+  // 약관 동의·개인정보 요청·앱 오류 보내기(2026-12-13, 공용 family-care.js): 로그인한 계정이 지금 판 약관에 동의하지 않았으면 동의 창을 띄우고, 계정과 동기화에 개인정보 요청 카드를 둔다
+  if (window.FamilyCare) FamilyCare.init({ app: 'koide', card: 'card', label: 'label', toast: m => toast(m), logout: () => sbSignOut(), demo: !sbReady() || QUIET });
+  const fcCard = () => window.FamilyCare && !QUIET && (DEMO || (sbReady() && vaultBackend() === 'supabase')) ? FamilyCare.card() : '';
   // 공지·문의·업데이트 안내(2026-12-13, 공용 family-notice.js): 운영자가 띄운 공지와 문의 답을 맨 위 띠로 보이고, 더보기 › 공지와 문의에서 문의를 보낸다. 데모·따라 하기는 지어낸 글만
   if (window.FamilyNotice) FamilyNotice.init({ app: 'koide', place: 'note', url: CFG.SUPABASE_URL, key: CFG.SUPABASE_KEY, toast: m => toast(m), demo: !sbReady() });
   const faCard = () => window.FamilyAccounts && !QUIET && (DEMO || (sbReady() && vaultBackend() === 'supabase')) ? FamilyAccounts.card() : '';
@@ -3489,7 +3493,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
         <input type="file" id="restore-file" accept="application/json,.json" hidden></section>
       <section class="card"><p class="label">알아 두세요</p>
         <p class="hint">${D.vault && D.vault.on ? '브라우저의 사이트 데이터를 지우면 이 기기의 사본과 화면 설정이 지워질 수 있어요.' : '브라우저의 사이트 데이터를 지우거나, 아이폰에서 홈 화면에 두지 않고 7일 넘게 열지 않으면 이 기기의 기록이 지워질 수 있어요.'}</p></section>
-      <div class="n-end"><button class="link quiet" data-a="logout" style="display:block;margin:6px auto 0">로그아웃</button><button class="link quiet" data-a="wipe" style="display:block;margin:6px auto 0">이 휴대폰의 코이데 노트 모두 지우기</button>${adOn() ? '<button class="link quiet danger" data-a="acctdel" style="display:block;margin:6px auto 0">계정 탈퇴</button>' : ''}</div>`;
+      ${fcCard()}<div class="n-end"><button class="link quiet" data-a="logout" style="display:block;margin:6px auto 0">로그아웃</button><button class="link quiet" data-a="wipe" style="display:block;margin:6px auto 0">이 휴대폰의 코이데 노트 모두 지우기</button>${adOn() ? '<button class="link quiet danger" data-a="acctdel" style="display:block;margin:6px auto 0">계정 탈퇴</button>' : ''}</div>`;
   }
   // ── 계정 탈퇴(계정과 동기화 맨 아래 › 계정 탈퇴, 새 길로 로그인한 때만): 문구와 서버 부르기는 account-delete.js(공동체 앱과 같은 파일). 단계 S.ad.step = check · block · ask ──
   //  옛 길(카카오 직접 로그인·Apps Script 보관함)·데모·따라 하기·화면 지도에서는 단추를 감춘다
