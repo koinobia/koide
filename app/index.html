@@ -33,6 +33,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
 <script src="family-native-auth.js"></script>
 <script src="family-accounts.js"></script>
 <script src="family-notice.js"></script>
+<script src="family-admin-nav.js"></script>
 <link rel="stylesheet" href="family-tokens.css">
 <link rel="stylesheet" href="family-ui.css">
 <link rel="stylesheet" href="church-survey.css">
@@ -1617,7 +1618,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
     if (who === '연습') window.koideDemo.addTutorialPerson(); // 처음 온 회원: 이번 달 기도제목이 없어서 따라 하기 연습 페이지로 저절로 간다
     const keep = ['home', 'mine', 'pray', 'history', 'more'].includes(S.tab) ? S.tab : 'home';
     try { const r = await api('login', { code: 'demo:' + who, redirectUri: '' }); setToken(r.token, r.uid); } catch (e) { return oops(e); }
-    S.op = null; S.grp = null; S.home = null; S.ops = null; S.rost = null; S.pending = null; S.hist = null; S.histTab = null; try { localStorage.removeItem(OP_KEY); } catch (e) { /* 무시 */ }
+    S.op = null; S.amode = null; S.atab = null; S.grp = null; S.home = null; S.ops = null; S.rost = null; S.pending = null; S.hist = null; S.histTab = null; try { localStorage.removeItem(OP_KEY); } catch (e) { /* 무시 */ }
     Object.assign(S, { famEdit: null, famMsg: '', a2hs: false, homeView: null, ex: null, draft: '', draftTgt: '', todayId: null, shareId: null, menu: null, imp: null, preview: null, tgtOpen: null, delAsk: null, openRoom: null, ps: null, meet: null, tab: keep });
     S.openItems.clear(); S.openFams.clear();
     S.view = 'loading'; render(); return refreshMe();
@@ -1927,11 +1928,11 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
     const w = words(), g = esc(grp());
     const T = {
       status: ['status', `우리 ${g} ${w.members}${w.members === '식구' ? '를' : '을'} 챙기는 곳이에요. 아직 손보지 않은 ${w.one}에게 안부 문구를 보내고, ${CHURCHSB ? '' : '카카오 '}연결 신청을 승인해요. 누가 몇 번 기도했는지는 리더에게도 보이지 않아요.`],
-      admin: ['admin', `우리 부서 전체를 꾸리는 곳이에요. 왼쪽에는 할 일과 편성, 오른쪽에는 사람·운영·설정이 있어요. 한 해 개편은 연도 개편에서 미리 예약해요.`]
+      admin: ['admin', `우리 부서 전체를 꾸리는 곳이에요. 메뉴에서 할 일, 부서, 기도, 분석, 더보기를 골라요. 한 해 개편은 더보기의 연도 개편에서 미리 예약해요.`]
     };
-    if (S.op) { const t = S.tab === 'church' ? ['church', '교회 전체 화면이에요. 부서마다 할 일과 앱 상태를 보고, 부서 카드를 누르면 그 부서의 관리 화면으로 가요. 기도제목 내용은 보이지 않아요.'] : ['ops', '부서 관리 화면이에요. 편성, 연결, 개편, 앱 상태를 다루고, 기도제목 내용은 보이지 않아요.'];
-      // 관리자가 처음 들어왔을 때 사용 안내서(PDF)를 바로 열 수 있게 한다. 띠를 닫은 뒤에는 '앱과 요청'에서 다시 연다
-      return tipsSeen()[t[0]] ? null : [t[0], `${t[1]} 처음이라면 ${manualLink('사용 안내서(PDF)')}를 먼저 보세요. 앱과 요청에서 다시 열 수 있어요.`]; }
+    if (S.op) { const t = S.tab === 'church' ? ['church', '교회 관리 화면이에요. 할 일에서 부서마다 처리할 것을 보고, 부서 칸에서 부서 카드를 누르면 그 부서 안으로 가요. 기도제목 내용은 보이지 않아요.'] : ['ops', '부서 관리 화면이에요. 편성, 연결, 개편, 앱 상태를 다루고, 기도제목 내용은 보이지 않아요.'];
+      // 관리자가 처음 들어왔을 때 사용 안내서(PDF)를 바로 열 수 있게 한다. 띠를 닫은 뒤에는 관리 더보기에서 다시 연다
+      return tipsSeen()[t[0]] ? null : [t[0], `${t[1]} 처음이라면 ${manualLink('사용 안내서(PDF)')}를 먼저 보세요. 더보기에서 다시 열 수 있어요.`]; }
     // 자율 모임: 처음 연 모임 화면, 모임장은 처음 연 모임 더보기(초대·승인하는 곳)
     if (S.grp) {
       if (KOINONIA) return null; // 공동체의 첫 안내는 따라 하기가 맡는다.
@@ -2208,6 +2209,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
         <label class="f" for="ca-contact">연락처 (전화번호 또는 이메일)</label><input id="ca-contact" class="field" name="contact" required maxlength="60" autocomplete="off" value="${v('contact')}">
         <label class="f" for="ca-size">대략 인원</label><select id="ca-size" class="field" name="size" required><option value="">고르기</option>${sizes.map(x => `<option value="${x}"${D.size === x ? ' selected' : ''}>${x}</option>`).join('')}</select>
         <label class="f" for="ca-site">교회 소개 주소 · 선택</label><input id="ca-site" class="field" name="site" type="url" inputmode="url" maxlength="200" placeholder="https://" autocomplete="off" value="${v('site')}">
+        ${FamilyAdminNav.use.html(D.use)}
         <label class="check grp-ren" style="margin:16px 0;word-break:keep-all"><input type="checkbox" name="agree" required${D.agree ? ' checked' : ''}><span>신청서의 개인정보(교회 이름·대표 목사님·연락처 등)를 신청 확인과 연락에 쓰는 데 동의해요 (필수)<a class="link quiet" href="${PRIVACY_URL}" target="_blank" rel="noopener" style="display:block;margin-top:4px;font-size:.88em">개인정보 처리방침 전체 보기</a></span></label>
         <button class="btn wide" type="submit" ${S.busy ? 'disabled' : ''}>신청하기</button>
       </form>
@@ -4062,84 +4064,110 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
       ${nav('rgsave', S.busy ? '예약하는 중…' : `${Number(rg.start.slice(5))}월 1일에 바뀌도록 예약`, S.busy)}`;
   }
 
+  // ── 관리 모드(2026-12-13, ux-common 102번): 관리 화면은 아래 메뉴 5칸(할 일 · 부서 · 기도 · 분석 · 더보기)으로 나눠 보인다(공용 family-admin-nav.js, 디다코와 같다).
+  //  보는 곳(교회 전체 S.tab 'church', 부서 S.tab 'admin')은 그대로 두고 칸(S.atab)만 바꾼다. 운영 화면(S.op)이거나, 옛 길에서 부서 관리를 연 때(S.amode)가 관리 모드다
+  const inAdmin = () => !!S.op || !!S.amode;
+  const atab = () => S.atab || 'todo';
+  // 관리로 들어가기 전에 보던 교인 화면 칸을 기억하고(돌아올 곳), 관리는 할 일 칸부터 연다
+  function aFrom() { S.mtab = ['home', 'mine', 'pray', 'history', 'more'].includes(S.tab) ? S.tab : 'home'; S.atab = 'todo'; }
+  // 관리를 맡은 분인지(위 막대 전환을 보일지): 교회 관리자·운영 지원, 새 길의 가정에 붙은 부서 관리자, 옛 길의 부서 관리자
+  const canAdmin = () => !S.grp && !KOINONIA && !!S.month && !!S.month.me && (opsDepts().length > 0 || (CHURCHSB ? !!famDept() : !!S.month.me.admin));
+  async function adminEnter() {
+    if (inAdmin()) return;
+    aFrom();
+    if (opsDepts().length) return S.me.ops.all ? enterChurch() : enterOps(opsDepts()[0].id);
+    if (CHURCHSB) return famDept() ? enterOps(famDept().id) : toast('부서 관리자 표시가 꺼졌어요. 화면을 다시 열어 주세요.');
+    adminWait(true, (S.month.dept && S.month.dept.name ? S.month.dept.name : '부서') + ' 관리');
+    S.amode = true; S.tab = 'admin'; render(); window.scrollTo(0, 0);
+    await loadAdmin(); adminDone();
+  }
+  function adminLeave() {
+    const to = S.mtab || 'home';
+    if (S.op) return leaveOps(to);
+    S.amode = null; svLeave(); S.tab = to; render(); window.scrollTo(0, 0);
+    if (to === 'history') loadHist(S.hist && S.hist.month);
+  }
+  const aWho = () => getUid();
+  // 관리 화면 머리: 윗글은 보는 곳(교회 이름이나 부서 이름), 제목은 칸 이름. 교회 관리자가 부서 안을 볼 때는 맨 위에 "‹ 교회 전체"
+  function aHead(where, title, extra) {
+    const back = S.op && S.tab !== 'church' && S.month.me && S.month.me.all ? `<button class="link back" data-act="church">${ICON.chevL}교회 전체</button>` : '';
+    return `${back}<div class="page-top"><div><p class="eyebrow">${where}</p><h1>${title}</h1></div>${extra || ''}</div>`;
+  }
+  const aSec = (h, list) => { const x = list.filter(Boolean).join(''); return x ? `<p class="more-h">${h}</p><section class="card mrows folds">${x}</section>` : ''; };
+  const aLock = () => `<p class="hint only" style="margin-top:14px">${ICON.lock}기도제목 내용은 보이지 않아요.</p>`;
+  // 분석 칸의 [분석 | 설문] 줄. 고를 것이 하나면 줄을 두지 않는다
+  const aSeg = (list, cur, act) => list.length < 2 ? '' : `<div class="seg2 admin-seg${list.length > 2 ? ' three' : ''}" role="tablist" aria-label="분석">${list.map(([k, l]) => `<button class="${cur === k ? 'on' : ''}" role="tab" aria-selected="${cur === k}" data-act="${act}" data-v="${k}">${l}</button>`).join('')}</div>`;
+  // 관리 더보기의 아래쪽: 이 계정 · 앱 설정 · 코이데(회원 더보기와 같은 줄). 관리만 하는 분(내 사랑방 없음)에게는 "교인으로도 쓰기" 안내가 있다
+  function aMoreCommon() {
+    const row = (act, v, title, sub) => `<button class="mrow" data-act="${act}"${v ? ` data-v="${v}"` : ''}><span><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span>${ICON.chevR}</button>`;
+    const setOpen = !!S.setOpen, member = !!(S.home || linkedMe() || S.amode);
+    return `${member ? '' : `<p class="more-h">이 계정</p><section class="card mrows folds">${fold('asmember', '교인으로도 쓰기', '사랑방에 들어가면 위에 전환 단추가 생겨요', `<p class="plain">이 계정은 지금 교회 관리만 해요. 교인으로도 쓰려면 내 ${esc(grp())}의 초대 링크로 들어가 연결 신청을 해 주세요.</p><p class="hint">연결되면 위 막대에 [교회 이름 | 관리] 단추가 생겨서 교인 화면과 관리를 오갈 수 있어요. 관리만 하는 계정을 따로 두고 싶으면 계정과 동기화의 계정 빠르게 바꾸기를 써요.</p>`)}</section>`}
+      <p class="more-h">앱 설정</p>
+      <section class="card mrows">
+        <button class="mrow" data-act="setopen" aria-expanded="${setOpen}"><span><b class="mhead">화면 설정</b></span><span class="ops-chev" aria-hidden="true">${ICON.chev}</span></button>
+        ${setOpen ? `<div class="mset">${screenControls()}</div>` : ''}
+        ${STANDALONE ? '' : row('a2hsopen', '', '홈 화면에 앱처럼 두기', '')}
+        ${row('tab', 'account', '계정과 동기화', noteSyncLine())}
+      </section>
+      <p class="more-h">코이데</p>
+      <section class="card mrows">${row('tab', 'about', '코이데 소개', '')}${row('tab', 'help', '사용법', '')}${row('tab', 'feedback', '의견 보내기', '')}<button class="mrow" data-fn-open><span><b>공지와 문의</b></span>${ICON.chevR}</button></section>`;
+  }
+  // 할 일 개수를 기억해 둔다: 관리 칸의 할 일 숫자와 회원 화면 위 막대의 [관리] 옆 숫자. 교회 관리자는 교회 전체에서 센 수, 부서만 맡은 분은 부서에서 센 수
+  function aCount(n, home) { S.aN = n; if (home) FamilyAdminNav.count.set('koide', aWho(), n); }
   function adminView() {
-    const tab = S.adminTab || 'manage';
-    const seg = `<div class="seg2 admin-seg${SV_ON ? ' three' : ''}" role="tablist" aria-label="관리 화면">${[['manage', '관리'], ['analysis', '분석']].concat(SV_ON ? [['survey', '설문']] : []).map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" role="tab" aria-selected="${tab === k}" data-act="admintab" data-v="${k}">${l}</button>`).join('')}</div>`;
-    const head = `${S.op ? (S.month.me.all ? `<button class="link back" data-act="church">${ICON.chevL}교회 전체</button>` : S.home || linkedMe() ? `<button class="link back" data-act="tab" data-v="more">${ICON.chevL}더보기</button>` : '') : `<button class="link back" data-act="tab" data-v="more">${ICON.chevL}더보기</button>`}
-      <div class="page-top"><div><p class="eyebrow">${S.month.dept && S.month.dept.name ? esc(S.month.dept.name) : '관리자'}${S.op && S.month.dept.closed ? ' · 닫힌 부서' : ''}</p><h1>${tab === 'analysis' ? '분석' : '관리'}</h1></div>${S.me && S.me.ops && S.me.ops.all && !(S.op && S.month.me.all) ? '<button class="link" type="button" data-act="church">교회 전체 ›</button>' : ''}</div>${seg}`;
-    if (tab === 'survey' && SV_ON) return svScreen(head);
-    if (CHURCHSB) {
-      // 분석 탭(⑦b, 026): 옛 길과 같은 함수·같은 모양. 밴드(요약 띠)는 분석 탭에서는 그리지 않는다
-      if (tab === 'analysis') return head + analysisView();
-      const P = S.pending, O = S.ops, reqs = P ? P.requests : [], I = O && O.invites, pv = O && O.privacy, nf = fbNew();
-      // 할 일: 연결 신청·앱 상태(문제가 있을 때)·개인정보 요청과 새 의견(개수가 달린 한 줄). 옛 길 관리 탭과 같은 모양이다(접는 키는 오른쪽 '앱과 요청'과 같다)
-      const todoRows = S.op ? [
-        privacyN() ? fold('privacy', `개인정보 요청 <span class="ops-n">${privacyN()}</span>`, [pv.requests.length ? `지워 달라는 요청 ${pv.requests.length}` : '', pv.due.length ? `지워야 할 기록 ${pv.due.length}` : ''].filter(Boolean).join(' · '), privacyCard()) : '',
-        nf ? fold('feedback', `의견함 <span class="ops-n">${nf}</span>`, `새 의견 ${nf}${O.feedback.length > nf ? ` · 받은 의견 ${O.feedback.length}` : ''}`, feedbackCard()) : ''
-      ].join('') : '';
-      const todo = [reqs.length ? reqCard() : '', S.op && opsProblems().length ? opsCard() : '', todoRows ? `<section class="card mrows folds">${todoRows}</section>` : ''].join('');
-      const oc = S.op ? opsCard() : '';
-      const opsRows = S.op ? [
-        opsProblems().length || !oc ? '' : `<div class="fold ops-fold">${oc.replace(/^\s*<section[^>]*>/, '').replace(/<\/section>\s*$/, '')}</div>`,
-        privacyN() ? '' : fold('privacy', '개인정보 요청', O ? (O.privacy && O.privacy.later ? `떠난 ${words().one} ${O.privacy.later}곳 · 1년이 되면 올라와요` : '지울 기록이 없어요') : '불러오는 중…', privacyCard()),
-        fold('changes', '변경 기록', '', changesCard(false)),
-        nf ? '' : fold('feedback', '의견함', O ? (O.feedback && O.feedback.length ? `받은 의견 ${O.feedback.length}` : '아직 없어요') : '불러오는 중…', feedbackCard()),
-        manualRow()
-      ].join('') : '';
-      return `${head}
-      <div class="two-col"><div class="col">
-        <p class="more-h">할 일</p>${todo || `<section class="card"><p class="hint" style="margin:0">${P && (!S.op || O) ? '지금 할 일이 없어요.' : '불러오는 중…'}</p></section>`}
-        <p class="more-h">편성</p>${rosterCard()}
-      </div><div class="col side">
-        ${S.op ? `<p class="more-h">사람</p><section class="card mrows folds">${fold('together', '함께 기도해요', '', togetherEditCard())}${P && P.staff && !famOps() ? fold('staff', '교역자', P.staff.length ? P.staff.map(x => esc(x.label)).join(' · ') : '아직 없어요', staffCard()) : ''}${fold('invite', '초대 링크 · QR', I ? `${esc(S.month.dept.name)} 전체 · ${esc(grp())} ${I.rooms.length}곳` : '불러오는 중…', inviteCard())}</section>` : ''}
-        ${opsRows ? `<p class="more-h">앱과 요청</p><section class="card mrows folds">${opsRows}</section>` : ''}
-        <p class="more-h">설정</p><section class="card mrows folds">${fold('group', '소그룹 이름', esc(grp()), groupCard())}${S.op ? fold('reorg', '연도 개편', !S.rgData ? '불러오는 중…' : S.rgData.plan ? `${S.rgData.next}년 편성 예약 · ${monName(S.rgData.plan.start)}부터` : `${S.rgData.next}년 개편 준비`, reorgCard()) : ''}</section>
-        <section class="card"><p class="hint" style="margin:0">기도제목은 아직 준비 중이에요.</p></section>
-      </div></div>
-      <p class="hint only" style="margin-top:14px">${ICON.lock}기도제목 내용은 보이지 않아요.</p>`;
+    S.abase = 'admin';
+    const at = atab(), where = (S.month.dept && S.month.dept.name ? esc(S.month.dept.name) : '관리자') + (S.op && S.month.dept.closed ? ' · 닫힌 부서' : '');
+    const toChurch = S.me && S.me.ops && S.me.ops.all && !(S.op && S.month.me.all) ? '<button class="link" type="button" data-act="church">교회 전체 ›</button>' : '';
+    if (at === 'stats') {
+      const tab = S.adminTab === 'survey' && SV_ON ? 'survey' : 'analysis';
+      const head = aHead(where, '분석', toChurch) + aSeg([['analysis', '분석']].concat(SV_ON ? [['survey', '설문']] : []), tab, 'admintab');
+      return tab === 'survey' ? svScreen(head) : head + analysisView();
     }
-    if (tab === 'analysis') return head + analysisView();
-    // 관리 탭(더보기처럼 묶음): 왼쪽은 할 일과 소그룹과 사람, 오른쪽은 묶음마다 한 줄씩 접어 둔 메뉴(누르면 그 자리에서 펼침)
-    const P = S.pending, O = S.ops, reqs = P ? P.requests : [];
-    // 할 일: 연결 신청은 펼친 채, 개인정보 요청과 새 의견은 개수가 달린 한 줄 메뉴로 묶는다(누르면 그 자리에서 펼침). 접는 키는 오른쪽 '앱과 요청'과 같다(둘이 함께 나오지 않는다)
-    const pv = O && O.privacy, nf = fbNew();
-    const todoRows = [
+    // 새 길(Supabase)은 운영 화면(S.op)에서만 사람·앱 상태·개편이 있다. 옛 길은 늘 있다
+    const P = S.pending, O = S.ops, reqs = P ? P.requests : [], pv = O && O.privacy, nf = fbNew(), I = O && O.invites, R = S.rgData;
+    const on = !CHURCHSB || !!S.op;
+    // 할 일: 연결 신청은 펼친 채, 문제가 난 앱 상태, 개인정보 요청과 새 의견은 개수가 달린 한 줄(누르면 그 자리에서 펼침). 처리할 게 없는 줄은 '지금 상태'에 있다(접는 키가 같아 둘이 함께 나오지 않는다)
+    const todoRows = on ? [
       privacyN() ? fold('privacy', `개인정보 요청 <span class="ops-n">${privacyN()}</span>`, [pv.requests.length ? `지워 달라는 요청 ${pv.requests.length}` : '', pv.due.length ? `지워야 할 기록 ${pv.due.length}` : ''].filter(Boolean).join(' · '), privacyCard()) : '',
       nf ? fold('feedback', `의견함 <span class="ops-n">${nf}</span>`, `새 의견 ${nf}${O.feedback.length > nf ? ` · 받은 의견 ${O.feedback.length}` : ''}`, feedbackCard()) : ''
-    ].join('');
-    const todo = [reqs.length ? reqCard() : '', opsProblems().length ? opsCard() : '', todoRows ? `<section class="card mrows folds">${todoRows}</section>` : ''].join('');
-    const L = (O && O.opsList) || S.month.opsList, I = O && O.invites, R = S.rgData;
-    const staffN = P && P.staff ? P.staff.length : null;
-    const rows = {
-      people: [
-        fold('together', '함께 기도해요', (S.month.together || []).length ? `이번 달 ${(S.month.together || []).length}개` : '', togetherEditCard()),
-        staffN === null ? '' : fold('staff', '교역자', staffN ? P.staff.map(x => esc(x.label)).join(' · ') : '아직 없어요', staffCard()),
-        fold('invite', '초대 링크 · QR', I ? `${esc(S.month.dept.name)} 전체 · ${esc(grp())} ${I.rooms.length}곳` : '불러오는 중…', inviteCard())
-      ],
-      ops: [
-        opsProblems().length ? '' : `<div class="fold ops-fold">${opsCard().replace(/^\s*<section[^>]*>/, '').replace(/<\/section>\s*$/, '')}</div>`,
-        privacyN() ? '' : fold('privacy', '개인정보 요청', O ? (O.privacy.later ? `떠난 ${words().one} ${O.privacy.later}곳 · 1년이 되면 올라와요` : '지울 기록이 없어요') : '불러오는 중…', privacyCard()),
-        fold('changes', '변경 기록', '', changesCard(false)),
-        fbNew() ? '' : fold('feedback', '의견함', O ? (O.feedback.length ? `받은 의견 ${O.feedback.length}` : '아직 없어요') : '불러오는 중…', feedbackCard()),
-        manualRow()
-      ],
-      set: [
-        fold('group', '소그룹 이름', esc(grp()), groupCard()),
-        fold('reorg', '연도 개편', !R ? '불러오는 중…' : R.plan ? `${R.next}년 편성 예약 · ${monName(R.plan.start)}부터` : `${R.next}년 개편 준비`, reorgCard()),
-        solo() || S.op ? '' : fold('import', '기존 기도제목 가져오기', '', `<button class="btn small ghost" data-act="tab" data-v="import" style="align-self:flex-start">가져오기 열기</button>`),
-        S.op ? '' : fold('praytext', '하나님 나라 기도 문장', '', `<h2>하나님 나라 기도 문장${KoideTip.btn('기도하기 › 하나님 나라에 날마다 나오는 문장이에요. 목사님·장로님도 목사님 홈에서 고칠 수 있어요.', '하나님 나라 기도 문장')}</h2><button class="btn small ghost" data-act="tab" data-v="praytext" style="align-self:flex-start">문장 고치기</button>`),
-        DEMO || S.op ? '' : fold('demo', '데모로 둘러보기', '', `<p class="hint">실제 데이터와 로그인은 그대로예요.</p><a class="btn small ghost" href="?demo" target="_blank" rel="noopener" style="text-decoration:none;align-self:flex-start">데모 열기</a>`)
-      ]
-    };
-    const sec = (h, list) => { const x = list.filter(Boolean).join(''); return x ? `<p class="more-h">${h}</p><section class="card mrows folds">${x}</section>` : ''; };
-    return `${head}
+    ].join('') : '';
+    const probs = on && opsProblems().length;
+    const todo = [reqs.length ? reqCard() : '', probs ? opsCard() : '', todoRows ? `<section class="card mrows folds">${todoRows}</section>` : ''].join('');
+    const loaded = !!(P && (!on || O));
+    if (loaded) aCount(reqs.length + (on ? privacyN() + nf : 0) + (probs ? 1 : 0), !(S.me && S.me.ops && S.me.ops.all));
+    const oc = on && !probs ? opsCard() : '';
+    const nowRows = on ? [
+      oc ? `<div class="fold ops-fold">${oc.replace(/^\s*<section[^>]*>/, '').replace(/<\/section>\s*$/, '')}</div>` : '',
+      privacyN() ? '' : fold('privacy', '개인정보 요청', O ? (O.privacy && O.privacy.later ? `떠난 ${words().one} ${O.privacy.later}곳 · 1년이 되면 올라와요` : '지울 기록이 없어요') : '불러오는 중…', privacyCard()),
+      nf ? '' : fold('feedback', '의견함', O ? (O.feedback && O.feedback.length ? `받은 의견 ${O.feedback.length}` : '아직 없어요') : '불러오는 중…', feedbackCard())
+    ] : [];
+    if (at === 'todo') return `${aHead(where, '할 일', toChurch)}
       <div class="two-col"><div class="col">
-        <p class="more-h">할 일</p>${todo || `<section class="card"><p class="hint" style="margin:0">${P && O ? '지금 할 일이 없어요.' : '불러오는 중…'}</p></section>`}
+        ${todo || `<section class="card"><p class="hint" style="margin:0">${loaded ? '지금 할 일이 없어요.' : '불러오는 중…'}</p></section>`}
+      </div><div class="col side">${aSec('지금 상태', nowRows)}</div></div>${aLock()}`;
+    if (at === 'dept') return `${aHead(where, '부서', toChurch)}
+      <div class="two-col"><div class="col">
         <p class="more-h">편성</p>${rosterCard()}
-      </div><div class="col side">
-        ${sec('사람', rows.people)}${sec('앱과 요청', rows.ops)}${sec('설정', rows.set)}
-      </div></div>
-      <p class="hint only" style="margin-top:14px">${ICON.lock}기도제목 내용은 보이지 않아요.</p>`;
+      </div><div class="col side">${aSec('사람', on ? [
+        P && P.staff && !famOps() ? fold('staff', '교역자', P.staff.length ? P.staff.map(x => esc(x.label)).join(' · ') : '아직 없어요', staffCard()) : '',
+        fold('invite', '초대 링크 · QR', I ? `${esc(S.month.dept.name)} 전체 · ${esc(grp())} ${I.rooms.length}곳` : '불러오는 중…', inviteCard())
+      ] : [])}</div></div>${aLock()}`;
+    if (at === 'pray') return `${aHead(where, '기도', toChurch)}
+      ${aSec('기도제목 나누기', [
+        on ? fold('together', '함께 기도해요', (S.month.together || []).length ? `이번 달 ${(S.month.together || []).length}개` : '', togetherEditCard()) : '',
+        CHURCHSB || solo() || S.op ? '' : fold('import', '기존 기도제목 가져오기', '', `<button class="btn small ghost" data-act="tab" data-v="import" style="align-self:flex-start">가져오기 열기</button>`),
+        CHURCHSB || S.op ? '' : fold('praytext', '하나님 나라 기도 문장', '', `<h2>하나님 나라 기도 문장${KoideTip.btn('기도하기 › 하나님 나라에 날마다 나오는 문장이에요. 목사님·장로님도 목사님 홈에서 고칠 수 있어요.', '하나님 나라 기도 문장')}</h2><button class="btn small ghost" data-act="tab" data-v="praytext" style="align-self:flex-start">문장 고치기</button>`)
+      ])}
+      ${CHURCHSB ? '<section class="card"><p class="hint" style="margin:0">기도제목은 아직 준비 중이에요.</p></section>' : ''}${aLock()}`;
+    // 더보기: 부서 설정과 기록, 그 아래 계정·앱 설정
+    return `${aHead(where, '더보기', toChurch)}
+      <div class="two-col"><div class="col">${aSec('관리', [
+        on ? fold('changes', '변경 기록', '', changesCard(false)) : '',
+        on ? manualRow() : '',
+        fold('group', '소그룹 이름', esc(grp()), groupCard()),
+        on ? fold('reorg', '연도 개편', !R ? '불러오는 중…' : R.plan ? `${R.next}년 편성 예약 · ${monName(R.plan.start)}부터` : `${R.next}년 개편 준비`, reorgCard()) : '',
+        CHURCHSB || DEMO || S.op ? '' : fold('demo', '데모로 둘러보기', '', `<p class="hint">실제 데이터와 로그인은 그대로예요.</p><a class="btn small ghost" href="?demo" target="_blank" rel="noopener" style="text-decoration:none;align-self:flex-start">데모 열기</a>`)
+      ])}</div><div class="col side">${aMoreCommon()}</div></div>`;
   }
   // 관리 탭의 한 줄 메뉴: 누르면 그 자리에서 내용이 펼쳐진다. 내용은 원래 카드에서 바깥 틀과 제목을 뺀 것
   const foldInner = html => html.replace(/^\s*<section[^>]*>/, '').replace(/<\/section>\s*$/, '').replace(/<h2>[\s\S]*?<\/h2>/, '');
@@ -4192,7 +4220,8 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
     Object.assign(S, { pending: null, ops: null, rost: null, an: null, rgData: null, menu: null, church: null, tab: 'church' });
     try { S.month = await api('opsCtx'); }
     catch (e) { adminDone(); S.op = null; S.month = S.home; S.home = null; if (S.month) { S.tab = 'more'; toast(e.code === 'bad' ? '서버를 새 버전으로 배포하면 열 수 있어요.' : e.message); } else { S.view = 'error'; S.err = e; } return render(); }
-    S.view = 'app'; render(); window.scrollTo(0, 0); if (S.churchTab === 'analysis') loadChurchAnalysis();
+    if (atab() === 'stats' && S.churchTab !== 'survey') S.churchTab = 'analysis';
+    S.view = 'app'; render(); window.scrollTo(0, 0); if (atab() === 'stats' && S.churchTab === 'analysis') loadChurchAnalysis();
     await loadChurch(); adminDone();
   }
   async function loadChurch() { try { S.church = await api('church'); } catch (e) { S.church = { err: e.code === 'bad' ? '서버를 새 버전으로 배포하면 볼 수 있어요.' : e.message }; } render(); }
@@ -4304,21 +4333,28 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
   }
   addEventListener('hashchange', svHashChange);
   function churchView() {
-    const ct = SV_ON ? (S.churchTab === 'analysis' || S.churchTab === 'survey' ? S.churchTab : 'home') : CHURCHSB ? (S.churchTab === 'analysis' ? 'analysis' : 'home') : S.churchTab || 'home';   // 새 길에는 '의견과 설문' 탭이 없다(설문·교회 전체 의견 표는 만들지 않는다)
-    let head = `${S.home || linkedMe() ? `<button class="link back" data-act="tab" data-v="more">${ICON.chevL}더보기</button>` : ''}<div class="page-top"><div><p class="eyebrow">${esc((S.me && S.me.church && S.me.church.name) || lsGet('koide-church-name') || (DEMO ? '예시교회' : '') || '교회 관리자')}</p><h1>교회 전체</h1></div></div>
-      <div class="seg2 admin-seg${CHURCHSB && !SV_ON ? '' : ' three'}" role="tablist" aria-label="교회 전체">${(SV_ON ? [['home', '관리'], ['analysis', '분석'], ['survey', '설문']] : CHURCHSB ? [['home', '관리'], ['analysis', '분석']] : [['home', '관리'], ['survey', '의견과 설문'], ['analysis', '분석']]).map(([k, l]) => `<button class="${ct === k ? 'on' : ''}" role="tab" aria-selected="${ct === k}" data-act="churchtab" data-v="${k}">${l}</button>`).join('')}</div>`;
-    if (ct === 'analysis') return head + analysisView(true);
-    if (ct === 'survey') return SV_ON ? svScreen(head) : head + surveyAdminView();
+    S.abase = 'church';
+    const at = atab(), where = esc((S.me && S.me.church && S.me.church.name) || lsGet('koide-church-name') || (DEMO ? '예시교회' : '') || '교회 관리자');
+    // 분석 칸: [분석 | 설문]. 옛 길은 설문 대신 "의견과 설문"(설문 답 개수와 모든 의견), 새 길에 공용 설문이 없으면 분석만
+    if (at === 'stats') {
+      const list = SV_ON ? [['analysis', '분석'], ['survey', '설문']] : CHURCHSB ? [['analysis', '분석']] : [['analysis', '분석'], ['survey', '의견과 설문']];
+      const ct = S.churchTab === 'survey' && list.length > 1 ? 'survey' : 'analysis';
+      const head = aHead(where, '분석') + aSeg(list, ct, 'churchtab');
+      if (ct === 'analysis') return head + analysisView(true);
+      return SV_ON ? svScreen(head) : head + surveyAdminView();
+    }
+    const title = { todo: '할 일', dept: '부서', pray: '기도', more: '더보기' }[at] || '할 일';
     const C = S.church;
-    if (!C || C.err) return `${head}<section class="card"><p class="hint">${C ? esc(C.err) : '불러오는 중…'}</p></section>`;
+    if (!C || C.err) return `${aHead(where, title)}<section class="card"><p class="hint">${C ? esc(C.err) : '불러오는 중…'}</p></section>${at === 'more' ? aMoreCommon() : ''}`;
     const pill = (n, l) => n ? `<span class="ch-todo">${l} ${n}</span>` : '';
-    // 부서 카드(디다코와 같은 모양): 이름 · 소그룹 이름과 단위 · 규모 · 할 일 알약. 숫자 띠와 '할 일' 목록 대신 할 일은 카드 안에 둔다
-    const card = d => { const solo = d.unit === '개인', few = !d.closed && d.admins < 2, why = d.admins === 0 ? '부서 관리자가 없어요' : '관리자가 한 명뿐이에요', none = !d.closed && !d.asks && !d.privacy && !d.feedback && !few;
+    const few = d => !d.closed && d.admins < 2, why = d => d.admins === 0 ? '부서 관리자가 없어요' : '관리자가 한 명뿐이에요';
+    // 부서 카드(디다코와 같은 모양): 이름 · 소그룹 이름과 단위 · 규모 · 할 일 알약
+    const card = d => { const solo = d.unit === '개인', none = !d.closed && !d.asks && !d.privacy && !d.feedback && !few(d);
       return `<button class="card ch-dept${d.closed ? ' closed' : ''}" data-act="opsgo" data-v="${esc(d.id)}">
-        <span class="row"><i class="ops-dot${few ? ' bad' : ''}" aria-hidden="true"></i><b>${esc(d.name)}</b><span class="sr">${few ? '앱 상태 확인이 필요해요' : '앱 상태 괜찮아요'}</span>${d.closed ? '<span class="own-tag">닫음</span>' : ''}${ICON.chevR}</span>
+        <span class="row"><i class="ops-dot${few(d) ? ' bad' : ''}" aria-hidden="true"></i><b>${esc(d.name)}</b><span class="sr">${few(d) ? '앱 상태 확인이 필요해요' : '앱 상태 괜찮아요'}</span>${d.closed ? '<span class="own-tag">닫음</span>' : ''}${ICON.chevR}</span>
         <small>소그룹 이름 ${esc(d.group)} · ${solo ? '개인' : '가정'} 단위</small>
         <small>${esc(d.group)} ${d.rooms}곳 · ${solo ? `사람 ${d.n}명` : `가정 ${d.n}`}${d.closed ? ' · ' + esc(d.closedAt.slice(5).replace('-', '/')) + ' 닫음' : ''}</small>
-        <span class="ch-todos">${pill(d.asks, '연결 신청')}${pill(d.privacy, '개인정보')}${pill(d.feedback, '새 의견')}${few ? `<span class="ch-todo warn">${why}</span>` : ''}${none ? '<span class="ch-todo warn">지금 할 일이 없어요</span>' : ''}</span></button>`; };
+        <span class="ch-todos">${pill(d.asks, '연결 신청')}${pill(d.privacy, '개인정보')}${pill(d.feedback, '새 의견')}${few(d) ? `<span class="ch-todo warn">${why(d)}</span>` : ''}${none ? '<span class="ch-todo warn">지금 할 일이 없어요</span>' : ''}</span></button>`; };
     const old = C.version.slice(0, 10) < needVer(), eN = CHURCHSB ? 0 : C.errors.n, bad = old || !!eN;
     const live = C.depts.filter(d => !d.closed);
     // 앱 상태: 문제가 없으면 한 줄로 접어 두고, 문제가 있으면 처음부터 펼친다(누르면 접고 펼침)
@@ -4326,19 +4362,41 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
     const stat = `<div class="fold ops-fold${stOpen ? ' open' : ''}" id="ch-stat"><button class="ops-head" data-act="chstat" aria-expanded="${stOpen}"><span class="ops-dot${bad ? ' bad' : ''}" aria-hidden="true"></span><span><b>앱 상태</b><small>${bad ? [old ? OLD_SRV() : '', eN ? `최근 7일 오류 ${eN}번` : ''].filter(Boolean).join(' · ') : `모두 괜찮아요 · 서버 ${esc(C.version.slice(0, 10))}`}</small></span><span class="ops-chev" aria-hidden="true">${ICON.chev}</span></button>
       ${stOpen ? `<div class="fold-body"><p class="plain">서버 <b>${esc(C.version)}</b>${old ? (CHURCHSB ? ` · <span class="warn-text">SQL을 더 넣어 주세요 · <a href="${DOC}setup.md" target="_blank" rel="noopener">설치 안내 26장</a></span>` : ` · <span class="warn-text">Apps Script를 새 버전으로 배포해 주세요</span>`) : ''}</p>
         <p class="hint">${CHURCHSB ? '' : `최근 7일 오류 ${eN ? eN + '번 · 마지막 ' + opsWhen(C.errors.last) : '없어요'} · `}${C.month.opened ? `${Number(C.month.month.slice(5))}월 기도제목 넘기기: 끝남(${opsWhen(C.month.opened)})` : `${Number(C.month.month.slice(5))}월 아직 넘어온 기도제목이 없어요`}</p></div>` : ''}</div>`;
-    const inbox = C.inbox ? `<div class="fold"><button class="mrow" data-act="churchtab" data-v="survey"><span><b>의견과 설문</b><small>설문 ${C.inbox.survey}개 · 의견 ${C.inbox.feedback}개${C.inbox.feedbackNoDept ? ` (코이데 노트에서 온 것 ${C.inbox.feedbackNoDept})` : ''}</small></span>${ICON.chevR}</button></div>` : '';
-    const dp = deptCard(), nClosed = C.depts.length - live.length;
     const oa = opsAdminCard(), adm = ((C.opsList && C.opsList.live) || []).filter(o => o.all);
     const admSub = adm.length < 2 ? '한 명뿐이에요, 한 명 더 정해 주세요' : esc(adm.map(o => o.name || '이름 없음').join(' · '));
-    return `${head}
+    const admRow = oa ? fold('cadmins', '교회 관리자', admSub, oa, `<i class="ops-dot${adm.length < 2 ? ' bad' : ''}" aria-hidden="true"></i>`) : '';
+    // 할 일: 처리할 것이 있는 부서마다 한 줄(누르면 그 부서의 할 일로), 교회 관리자가 한 명뿐이면 그 줄. 문제가 난 앱 상태도 여기로 올라온다
+    const work = live.filter(d => d.asks || d.privacy || d.feedback || few(d));
+    const deptRow = d => `<button class="mrow" data-act="opsgo" data-v="${esc(d.id)}"><span><b>${esc(d.name)}</b><small>${[d.asks ? `연결 신청 ${d.asks}` : '', d.privacy ? `개인정보 요청 ${d.privacy}` : '', d.feedback ? `새 의견 ${d.feedback}` : '', few(d) ? why(d) : ''].filter(Boolean).join(', ')}</small></span>${ICON.chevR}</button>`;
+    // 새 교회 첫 할 일(ux-common 102번, 디다코와 같다): 부서 → 사랑방 → 초대 링크(→ 교인으로도 쓰면 내 사랑방). 다 하면 사라진다
+    const steps = FamilyAdminNav.firstSteps('koide', { depts: live.length, rooms: live.reduce((n, d) => n + (d.rooms || 0), 0), people: live.reduce((n, d) => n + (d.n || 0), 0), linked: !!S.home || linkedMe() });
+    const first = steps.length ? `<p class="more-h">새 교회 첫 할 일</p><section class="card mrows">${steps.map(([k, t, d, done], i) => { const inner = `<span class="fa-step-n" aria-hidden="true">${done ? '✓' : i + 1}</span><span><b>${t}</b><small>${done ? '다 했어요' : d}</small></span>`;
+      return done || k === 'me' ? `<div class="mrow${done ? ' fa-step-done' : ''}">${inner}</div>` : `<button class="mrow" data-act="afirst" data-v="${k}">${inner}${ICON.chevR}</button>`; }).join('')}</section>` : '';
+    aCount(work.reduce((n, d) => n + (d.asks || 0) + (d.privacy || 0) + (d.feedback || 0) + (few(d) ? 1 : 0), 0) + (oa && adm.length < 2 ? 1 : 0) + (bad ? 1 : 0) + steps.filter(x => !x[3]).length, true);
+    const inbox = C.inbox ? `<div class="fold"><button class="mrow" data-act="churchtab" data-v="survey"><span><b>의견과 설문</b><small>설문 ${C.inbox.survey}개 · 의견 ${C.inbox.feedback}개${C.inbox.feedbackNoDept ? ` (코이데 노트에서 온 것 ${C.inbox.feedbackNoDept})` : ''}</small></span>${ICON.chevR}</button></div>` : '';
+    if (at === 'todo') {
+      const todo = [first, work.length ? `<section class="card mrows">${work.map(deptRow).join('')}</section>` : '', bad ? `<section class="card mrows folds">${stat}</section>` : '', oa && adm.length < 2 ? `<section class="card mrows folds">${admRow}</section>` : ''].join('');
+      return `${aHead(where, '할 일')}
       <div class="two-col"><div class="col">
-        <p class="more-h">부서</p><div class="ch-grid">${C.depts.map(card).join('')}</div>
-      </div><div class="col side">
-        <p class="more-h">앱과 요청</p><section class="card mrows folds">${stat}${inbox}${fold('chgall', '변경 기록', '모든 부서', changesCard(true))}${CHURCHSB ? '' : groupCloseFold()}${manualRow()}</section>
-        ${oa ? `<p class="more-h">사람</p><section class="card mrows folds">${fold('cadmins', '교회 관리자', admSub, oa, `<i class="ops-dot${adm.length < 2 ? ' bad' : ''}" aria-hidden="true"></i>`)}</section>` : ''}
-        ${dp ? `<p class="more-h">설정</p><section class="card mrows folds">${fold('dept', '부서 만들기 · 닫기', `부서 ${live.length}곳${nClosed ? ` · 닫은 부서 ${nClosed}곳` : ''}`, dp)}</section>` : ''}
-      </div></div>
-      <p class="hint only" style="margin-top:14px">${ICON.lock}기도제목 내용은 보이지 않아요.</p>`;
+        ${todo || '<section class="card"><p class="hint" style="margin:0">지금 할 일이 없어요.</p></section>'}
+      </div><div class="col side">${aSec('지금 상태', [bad ? '' : stat, inbox, oa && adm.length >= 2 ? admRow : ''])}</div></div>${aLock()}`;
+    }
+    if (at === 'dept') return `${aHead(where, '부서')}
+      <div class="two-col"><div class="col">
+        <div class="ch-grid">${C.depts.map(card).join('')}</div>
+      </div><div class="col side">${aSec('사람', [admRow])}</div></div>${aLock()}`;
+    // 기도: 함께 기도해요는 부서마다 따로라 부서를 고르면 그 부서의 기도 칸으로 간다
+    if (at === 'pray') return `${aHead(where, '기도')}
+      <p class="hint">함께 기도해요는 부서마다 따로 써요. 부서를 고르면 그 부서의 기도 칸으로 가요.</p>
+      <section class="card mrows">${live.map(d => `<button class="mrow" data-act="opsgo" data-v="${esc(d.id)}"><span><b>${esc(d.name)}</b></span>${ICON.chevR}</button>`).join('')}</section>${aLock()}`;
+    const dp = deptCard(), nClosed = C.depts.length - live.length;
+    return `${aHead(where, '더보기')}
+      <div class="two-col"><div class="col">${aSec('관리', [
+        fold('chgall', '변경 기록', '모든 부서', changesCard(true)),
+        dp ? fold('dept', '부서 만들기 · 닫기', `부서 ${live.length}곳${nClosed ? ` · 닫은 부서 ${nClosed}곳` : ''}`, dp) : '',
+        CHURCHSB ? '' : groupCloseFold(),
+        manualRow()
+      ])}</div><div class="col side">${aMoreCommon()}</div></div>`;
   }
   // ── 함께 기도해요(부서 기도제목): 교역자·부서 관리자·교회 관리자가 쓰고, 회원은 이번 달 화면과 기도하기 › 우리 교회에서 본다 ──
   // 새 길(Supabase)은 교역자와 관리 화면만 쓴다. 가정에 붙은 부서 관리자 표시는 ⑥에서 연다
@@ -4661,7 +4719,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
     if (S.grp) { S.month = S.home || S.month; S.grp = null; S.home = null; }
     if (!S.op) S.home = S.month;
     S.op = id; try { localStorage.setItem(OP_KEY, id); } catch (e) { /* 이번만 */ }
-    Object.assign(S, { pending: null, ops: null, opsErr: null, rost: null, an: null, rgData: null, menu: null, rostSel: null, rsName: null, rsDrop: null, rostOpen: null, eraseAsk: null, qrOpen: null, tog: null, togEdit: null, adminTab: 'manage', tab: 'admin' });
+    Object.assign(S, { pending: null, ops: null, opsErr: null, rost: null, an: null, rgData: null, menu: null, rostSel: null, rsName: null, rsDrop: null, rostOpen: null, eraseAsk: null, qrOpen: null, tog: null, togEdit: null, adminTab: atab() === 'stats' ? 'analysis' : 'manage', tab: 'admin' });
     try { S.month = await api('opsCtx'); }
     catch (e) {
       adminDone(); S.op = null; try { localStorage.removeItem(OP_KEY); } catch (er) { /* 무시 */ }
@@ -5234,7 +5292,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
     try { localStorage.removeItem('koide-note-sb'); } catch (e) { /* 무시 */ }
     try { window.KoideSb.circlesDrop(); } catch (e) { /* 무시 */ }
     try { circleReset(); } catch (e) { /* 무시 */ }
-    S.cc = null; S.pending = null; S.hist = null; S.histTab = null; S.op = null; S.grp = null; S.home = null; S.ops = null; S.rost = null; S.mv = null; S.gmv = null; S.before = null;
+    S.cc = null; S.pending = null; S.hist = null; S.histTab = null; S.op = null; S.amode = null; S.atab = null; S.grp = null; S.home = null; S.ops = null; S.rost = null; S.mv = null; S.gmv = null; S.before = null;
     try { localStorage.removeItem(OP_KEY); } catch (e) { /* 무시 */ }
     Object.assign(S, { famEdit: null, famMsg: '', a2hs: false, homeView: null, ex: null, draft: '', draftTgt: '', todayId: null, shareId: null, menu: null, imp: null, preview: null, tgtOpen: null, delAsk: null, month: null, me: null, acctIds: null });
     S.openItems.clear(); S.openFams.clear();
@@ -5516,6 +5574,8 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
     if (S.me.ops.all) return `<div class="mdiv"></div><p class="mlabel">교회 관리</p>${cur(!!S.op && S.tab === 'church', '교회 전체', 'data-act="church"')}`;
     return `<div class="mdiv"></div><p class="mlabel">운영 지원</p>${opsDepts().map(d => cur(S.op === d.id, esc(d.name) + ' · 지원', `data-act="opsgo" data-v="${esc(d.id)}"`)).join('')}`;
   }
+  // 관리 모드 PC 위쪽 메뉴(2026-12-13): 아래 메뉴와 같은 다섯 칸, 할 일에는 숫자
+  const aTopnav = () => FamilyAdminNav.tabs('koide').map(([k, l]) => `<button class="${atab() === k ? 'on' : ''}" data-act="atab" data-a="${k}" ${atab() === k ? 'aria-current="page"' : ''}>${l}${k === 'todo' && S.aN ? `<i class="fa-tab-n" aria-label="${S.aN}개">${S.aN}</i>` : ''}</button>`).join('');
   // 상단 바: 로고(누르면 이번 달), PC에서는 메뉴, 사랑방 배지(누르면 사랑방 정보), 설정
   function topHtml() {
     const brand = `<button class="brand"${S.view === 'app' ? ' data-act="tab" data-v="home"' : ''} aria-label="코이데 홈"><span class="brand-mark">${ICON.knot}</span><span class="brand-name">코이데</span></button>`;
@@ -5530,8 +5590,14 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
             attr: (k, id) => k === 'note' ? `href="note.html${DEMO_LINK ? '?demo' : ''}"` : k === 'circleMake' ? `href="koinonia.html${DEMO_LINK ? '?demo&new' : '?new'}"` : k === 'circle' ? `href="index.html${DEMO_LINK ? '?demo&c=' : '?c='}${encodeURIComponent(id)}"` : '' })}
           ${adminMenuPart()}${linkedMe() ? '' : '<div class="mdiv"></div><button class="mitem" role="menuitem" data-act="logout"><span>이 기기에서 로그아웃</span></button>'}</div>`
         : S.menu === 'settings' ? `<div class="menu" role="menu" aria-label="설정"><p class="mlabel mhead">화면 설정</p>${screenControls()}</div>` : '';
-      return `<div class="wrap">${S.home ? brand : brand.replace(' data-act="tab" data-v="home"', '')}${S.home ? `<nav class="topnav" aria-label="주 메뉴">${TABS.map(([k, l]) => `<button class="${k === 'more' ? 'on' : ''}" data-act="tab" data-v="${k}" ${k === 'more' ? 'aria-current="page"' : ''}>${l}</button>`).join('')}</nav>` : ''}<span class="spacer"></span>
-        <button class="badge-btn" data-act="menu" data-v="badge" aria-haspopup="menu" aria-expanded="${S.menu === 'badge'}"><span class="badge-name">${esc((S.me && S.me.church && S.me.church.name) || lsGet('koide-church-name') || (DEMO ? '예시교회' : '') || (S.tab === 'church' ? '교회 전체' : M.dept.name))}</span><span class="role-tag admin">관리자</span></button>
+      // 관리 모드(2026-12-13): PC 위쪽 메뉴는 관리 칸. 내 사랑방이 있는 분은 이름표 자리가 [교회 이름 | 관리] 전환이고(교회 이름을 누르면 교인 화면으로), 관리만 하는 분은 지금처럼 이름표 하나
+      const cname = esc((S.me && S.me.church && S.me.church.name) || lsGet('koide-church-name') || (DEMO ? '예시교회' : '') || (S.tab === 'church' ? '교회 전체' : M.dept.name));
+      const menuAttr = `data-act="menu" data-v="badge" aria-haspopup="menu" aria-expanded="${S.menu === 'badge'}"`;
+      const badge = S.home || linkedMe()
+        ? `<div class="fa-switch two"><button class="badge-btn" data-act="aleave" aria-label="${cname} 교인 화면으로"><span class="badge-name">${cname}</span></button><button class="fa-sw-btn cur" ${menuAttr}>${FamilyAdminNav.adminInner(true)}</button></div>`
+        : `<div class="fa-switch"><button class="badge-btn" ${menuAttr}><span class="badge-name">${cname}</span><span class="role-tag admin">관리자</span></button></div>`;
+      return `<div class="wrap">${S.home ? brand : brand.replace(' data-act="tab" data-v="home"', '')}<nav class="topnav" aria-label="관리 메뉴">${aTopnav()}</nav><span class="spacer"></span>
+        ${badge}
         <button class="icon-btn" data-act="menu" data-v="settings" aria-haspopup="menu" aria-expanded="${S.menu === 'settings'}" aria-label="설정">${ICON.gear}</button>${opMenu}</div>`;
     }
     const role = S.grp ? me.role : lead || me.staff ? me.role : me.admin ? '관리자' : '회원', rc = S.grp ? (me.role === '모임장' ? 'leader' : '') : lead || me.staff ? 'leader' : me.admin ? 'admin' : '';
@@ -5561,9 +5627,14 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
         <p class="mlabel mhead">화면 설정</p>${screenControls()}
         <div class="mdiv"></div><button class="mitem" role="menuitem" data-act="tab" data-v="more"><span>${solo() ? '내 정보' : '우리 가정 정보'}</span></button></div>` : '';   // 로그아웃은 '계정과 동기화'에서만 한다(2026-11-21)
     return `<div class="wrap">${brand}
-      <nav class="topnav" aria-label="주 메뉴">${TABS.map(([k, l]) => `<button class="${on === k ? 'on' : ''}" data-act="tab" data-v="${k}" ${on === k ? 'aria-current="page"' : ''}>${l}</button>`).join('')}</nav>
+      <nav class="topnav" aria-label="${S.amode ? '관리 메뉴' : '주 메뉴'}">${S.amode ? aTopnav() : TABS.map(([k, l]) => `<button class="${on === k ? 'on' : ''}" data-act="tab" data-v="${k}" ${on === k ? 'aria-current="page"' : ''}>${l}</button>`).join('')}</nav>
       <span class="spacer"></span>
-      <button class="badge-btn" data-act="menu" data-v="badge" aria-haspopup="menu" aria-expanded="${S.menu === 'badge'}"><span class="badge-name">${esc(badgeName())}</span><span class="role-tag ${rc}">${role}</span>${G.some(g => g.asks) ? '<i class="badge-dot" aria-label="모임 신청이 있어요"></i>' : ''}</button>
+      ${(() => {
+        // 관리를 맡은 분은 이름표 자리가 [교회 이름 | 관리] 전환(2026-12-13, ux-common 102번). 관리 옆 숫자는 이 기기에서 지난번에 센 할 일 수
+        const sw = canAdmin() || !!S.amode, menuAttr = `data-act="menu" data-v="badge" aria-haspopup="menu" aria-expanded="${S.menu === 'badge'}"`;
+        const badge = `<button class="badge-btn${sw && !S.amode ? ' cur' : ''}" ${S.amode ? `data-act="aleave" aria-label="${esc(badgeName())} 교인 화면으로"` : menuAttr}><span class="badge-name">${esc(badgeName())}</span><span class="role-tag ${rc}">${role}</span>${G.some(g => g.asks) ? '<i class="badge-dot" aria-label="모임 신청이 있어요"></i>' : ''}</button>`;
+        return `<div class="fa-switch${sw ? ' two' : ''}">${badge}${sw ? `<button class="fa-sw-btn${S.amode ? ' cur' : ''}" ${S.amode ? menuAttr : 'data-act="aenter"'}>${FamilyAdminNav.adminInner(!!S.amode, FamilyAdminNav.count.get('koide', aWho()))}</button>` : ''}</div>`;
+      })()}
       <button class="icon-btn" data-act="menu" data-v="settings" aria-haspopup="menu" aria-expanded="${S.menu === 'settings'}" aria-label="설정">${ICON.gear}</button>
       ${menu}</div>`;
   }
@@ -5582,7 +5653,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
   let lastSig = null;
   function viewSig() {
     const o = S.view !== 'app' ? '' : S.ps ? 'ps' : S.meet != null ? 'meet' : S.album ? 'album' : S.bigView ? 'big' : '';
-    return { o, view: S.view, scr: S.tab + '/' + (S.openRoom || ''), tab: TABS.findIndex(x => x[0] === tabOn()),
+    return { o, view: S.view, scr: S.tab + '/' + (S.openRoom || '') + (inAdmin() ? '/' + atab() : ''), tab: inAdmin() ? FamilyAdminNav.tabs('koide').findIndex(x => x[0] === atab()) : TABS.findIndex(x => x[0] === tabOn()),
       page: o === 'ps' ? (S.ps.done ? 1e3 : S.ps.open ? -1 : S.ps.i) : o === 'meet' ? (S.meetOpen ? -1 : S.meet) : 0, sub: [S.histTab, S.adminTab, S.homeView, S.churchTab].join('/'), today: S.todayId };
   }
   function vtKind(a, b) {
@@ -5601,7 +5672,8 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
   let vtNow = false, vtCur = null;
   function tabSlide(b, v, change) {
     if (vtNow || S.view !== 'app' || viewSig().o || !b.closest('#tabs, .topnav') || calm() || typeof document.startViewTransition !== 'function' || document.documentElement.dataset.style === 'skeu') return null;
-    const from = TABS.findIndex(x => x[0] === tabOn()), to = TABS.findIndex(x => x[0] === tabOn(v));
+    const AK = inAdmin() ? FamilyAdminNav.tabs('koide').map(x => x[0]) : null;   // 관리 모드는 관리 칸 순서로
+    const from = AK ? AK.indexOf(atab()) : TABS.findIndex(x => x[0] === tabOn()), to = AK ? AK.indexOf(v) : TABS.findIndex(x => x[0] === tabOn(v));
     if (from < 0 || to < 0 || from === to) return null;
     const root = document.documentElement; let t = null;
     vtNow = true; root.dataset.vt = to > from ? 'vt-in-r' : 'vt-in-l';
@@ -5719,8 +5791,8 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
     // 마지막에 쓴 곳: 다시 켤 때 그곳으로 시작한다(모임 화면은 기도 노트의 '내 모임'에서 여는 곳이라 기도 노트로)
     if (app && window.koideSpace) window.koideSpace.used(KOINONIA ? 'koinonia' : S.grp ? 'note' : 'community', KOINONIA ? KOINONIA_ID : undefined);
     if (app && !S.op && !S.grp) writeCache();
-    // 관리(교회 전체·운영) 화면은 더보기 안의 하위 화면이다. 내 가정이 있으면 탭을 그대로 두고, 관리만 맡은 사람(가정 없음)은 감춘다
-    $('#tabs').hidden = !app || (!!S.op && !S.home);
+    // 관리 모드(교회 전체·운영·부서 관리)는 아래 메뉴가 관리용 5칸이다(2026-12-13). 관리만 맡은 사람(가정 없음)도 이 메뉴를 쓴다
+    $('#tabs').hidden = !app;
     $('#topbar').innerHTML = topHtml(); $('#topbar').hidden = S.view === 'login';
     document.body.classList.toggle('wl-on', S.view === 'login'); wlFilm(S.view === 'login'); afMount();
     document.querySelectorAll('#main textarea.field').forEach(autosize);
@@ -5736,12 +5808,18 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
     // 하단 바: 글자 없이 아이콘만(이름은 화면 제목과 aria-label로). 표 보기·가져오기는 연 곳의 탭을 켠다
     const on = tabOn();
     //  메뉴 단추는 매번 새로 만들지 않고 처음 한 번만 만든 뒤 고른 칸 표시만 옮긴다(스큐어모피즘의 물건 그림이 화면을 넘길 때마다 다시 그려져 깜빡이지 않게)
-    if (app && !S.op) {
-      const tabsEl = $('#tabs');
-      if (tabsEl.children.length !== TABS.length || [...tabsEl.children].some((b, i) => b.dataset.v !== TABS[i][0])) {
-        tabsEl.innerHTML = TABS.map(([k, l, ic]) => `<button class="${k === 'pray' ? 'pray-tab' : ''}" data-act="tab" data-v="${k}" aria-label="${l}" title="${l}">${ic}</button>`).join('');
+    if (app) {
+      const tabsEl = $('#tabs'), A = inAdmin(), L = A ? FamilyAdminNav.tabs('koide') : TABS, key = b => A ? b.dataset.a : b.dataset.v;
+      if (tabsEl.children.length !== L.length || [...tabsEl.children].some((b, i) => key(b) !== L[i][0])) {
+        tabsEl.innerHTML = A ? L.map(([k, l]) => `<button data-act="atab" data-a="${k}" aria-label="${l}" title="${l}">${FamilyAdminNav.icon(k)}</button>`).join('')
+          : TABS.map(([k, l, ic]) => `<button class="${k === 'pray' ? 'pray-tab' : ''}" data-act="tab" data-v="${k}" aria-label="${l}" title="${l}">${ic}</button>`).join('');
+        tabsEl.setAttribute('aria-label', A ? '관리 메뉴' : '메뉴');
       }
-      [...tabsEl.children].forEach(b => { const isOn = on === b.dataset.v; b.classList.toggle('on', isOn); if (isOn) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+      const cur = A ? atab() : on;
+      [...tabsEl.children].forEach(b => { const isOn = cur === key(b); b.classList.toggle('on', isOn); if (isOn) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+      // 관리 할 일 숫자(그림 오른쪽 위)
+      const tb = A && tabsEl.querySelector('[data-a="todo"]');
+      if (tb) { let n = tb.querySelector('.fa-tab-n'); if (S.aN) { if (!n) { n = document.createElement('i'); n.className = 'fa-tab-n'; tb.appendChild(n); } n.textContent = S.aN > 99 ? '99+' : S.aN; tb.setAttribute('aria-label', `할 일 ${S.aN}개`); } else { if (n) n.remove(); tb.setAttribute('aria-label', '할 일'); } }
     }
     // 기도하는 화면은 아래 탭까지 덮는 전체 화면
     //  모임 모드도 같은 자리에 띄운다
@@ -5761,7 +5839,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
     // 쓰던 칸이 다시 그려져 사라지면 칸을 벗어났다는 신호(focusout)가 오지 않는다. 그래도 아래 메뉴가 다시 보이게
     if (!document.activeElement || !document.activeElement.matches('textarea, input, select')) hideTypingSoon();
     // 기도했어요 줄은 아래 탭 바로 위에 붙는다: 탭 높이를 알려 주고, 지금 붙어 있는지 다시 본다
-    document.body.style.setProperty('--tabs-h', (app && !S.op ? tabsReach($('#tabs')) : 0) + 'px');
+    document.body.style.setProperty('--tabs-h', (app ? tabsReach($('#tabs')) : 0) + 'px');
     stickSide();
     stickToday();
     TourC.maybe();
@@ -5932,7 +6010,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
         circleReset(); location.replace('index.html' + (DEMO_LINK ? '?demo' : '?door=church')); return;   // 노트에서 로그아웃할 때와 같은 곳(교회 로그인 화면)으로
       case 'logout': try { if (getToken()) await api('logout'); } catch (err) { /* 이미 끝난 로그인 */ } circleReset(); setToken(null); lsSet(HUB_TOKEN, null); if (frontDoor()) lsSet(DOOR, 'church'); S.cc = null; S.view = 'login'; S.tab = 'home'; S.pending = null; S.hist = null; S.histTab = null;
         // 한 기기를 여럿이 쓰면 앞사람이 보던 화면·쓰던 글이 다음 사람에게 남지 않게
-        S.op = null; S.grp = null; S.home = null; S.ops = null; S.rost = null; S.mv = null; S.gmv = null; S.before = null; try { localStorage.removeItem(OP_KEY); } catch (err) { /* 무시 */ }
+        S.op = null; S.amode = null; S.atab = null; S.grp = null; S.home = null; S.ops = null; S.rost = null; S.mv = null; S.gmv = null; S.before = null; try { localStorage.removeItem(OP_KEY); } catch (err) { /* 무시 */ }
         Object.assign(S, { famEdit: null, famMsg: '', a2hs: false, homeView: null, ex: null, draft: '', draftTgt: '', todayId: null, shareId: null, menu: null, imp: null, preview: null, tgtOpen: null, delAsk: null }); S.acctIds = null; S.openItems.clear(); S.openFams.clear();
         return render();
       case 'pickdept': pickDept(v); return render();
@@ -6043,9 +6121,37 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
         S.busy = false; return render();
       }
       case 'eraseask': S.eraseAsk = v || null; return render();
-      case 'opsgo': S.menu = null; return enterOps(v);
-      case 'church': S.menu = null; return enterChurch();
-      case 'churchtab': if (v === 'survey' && SV_ON) return svGo(true); svLeave(); S.churchTab = v; render(); if (v === 'analysis') { track('화면 보기', { screen: '교회 분석' }); loadChurchAnalysis(); } if (v === 'survey' && S.sv !== undefined) loadSurveyAdmin(); return;
+      case 'opsgo': S.menu = null; if (!inAdmin()) aFrom(); return enterOps(v);
+      case 'church': S.menu = null; if (!inAdmin()) aFrom(); return enterChurch();
+      // 새 교회 첫 할 일: 부서 만들기는 더보기의 부서 만들기를 펴고, 사랑방·초대 링크는 첫 부서의 부서 칸으로 간다
+      case 'afirst': {
+        const d1 = ((S.church && S.church.depts) || []).find(d => !d.closed);
+        if (v === 'dept' || !d1) { S.atab = 'more'; S.fold = Object.assign({}, S.fold, { dept: true }); render(); window.scrollTo(0, 0); return; }
+        S.menu = null; S.atab = 'dept'; return enterOps(d1.id);
+      }
+      // 관리 모드 아래 메뉴(2026-12-13): 칸을 바꾸면 보는 곳(교회 전체·부서)은 그대로 두고 그 칸을 보인다.
+      //  교회 관리자가 부서 안에서 지금 칸을 한 번 더 누르면 교회 전체로 올라간다(휴대폰 앱의 "같은 칸 다시 누르면 맨 처음으로"와 같다)
+      case 'atab': {
+        const k = b.dataset.a;
+        if (!inAdmin() || !k) return;
+        S.menu = null;
+        if (S.op && k === atab() && S.tab === 'admin' && S.me && S.me.ops && S.me.ops.all) return enterChurch();
+        svLeave();
+        const go = () => {
+          S.atab = k;
+          if (S.tab !== 'church' && S.tab !== 'admin') S.tab = S.abase || 'admin';
+          if (k === 'stats') { if (S.tab === 'church') S.churchTab = 'analysis'; else S.adminTab = 'analysis'; }
+          render(); window.scrollTo(0, 0);
+        };
+        const slid = tabSlide(b, k, go);
+        if (slid) await slid; else go();
+        if (k === 'stats') { if (S.tab === 'church') loadChurchAnalysis(); else loadAnalysis(); }
+        return;
+      }
+      // 위 막대 [교회 이름 | 관리] 전환: 관리로 들어가기와 교인 화면으로 돌아가기
+      case 'aenter': S.menu = null; return adminEnter();
+      case 'aleave': S.menu = null; return adminLeave();
+      case 'churchtab': if (v === 'analysis' || v === 'survey') S.atab = 'stats'; if (v === 'survey' && SV_ON) return svGo(true); svLeave(); S.churchTab = v; render(); if (v === 'analysis') { track('화면 보기', { screen: '교회 분석' }); loadChurchAnalysis(); } if (v === 'survey' && S.sv !== undefined) loadSurveyAdmin(); return;
       case 'svpl': S.svPl = Number(v); return render();
       case 'svfilter': S.svKind = v; S.svMore = false; return render();
       case 'svmore': S.svMore = !S.svMore; return render();
@@ -6250,6 +6356,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
         return;
       }
       case 'admintab':
+        if (v === 'analysis' || v === 'survey') S.atab = 'stats';
         if (v === 'survey' && SV_ON) return svGo(false);
         svLeave(); S.adminTab = v; render();
         if (v === 'analysis') { track('화면 보기', { screen: '분석' }); loadAnalysis(); }
@@ -6258,8 +6365,14 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
         // 운영 관리는 탭이 아니라 운영 화면으로 바꾸는 것(맡은 부서가 여럿이면 배지에서 바꾼다)
         if (v === 'ops') return enterOps((opsDepts()[0] || {}).id);
         if (v === 'famops') return famDept() ? enterOps(famDept().id) : toast('부서 관리자 표시가 꺼졌어요. 화면을 다시 열어 주세요.');
-        // 관리(교회 전체·운영) 화면에서 내 화면의 탭을 누르면 관리 화면에서 나와 그 탭으로 간다
-        if (S.op && ['home', 'mine', 'pray', 'history', 'more'].includes(v)) return leaveOps(v);
+        // 관리 모드에서 더보기로 가는 링크(계정과 동기화 등의 "‹ 더보기")는 관리 더보기 칸으로 간다
+        if (inAdmin() && v === 'more') { S.atab = 'more'; S.tab = S.abase || 'admin'; render(); window.scrollTo(0, 0); return; }
+        // 관리 화면에서 내 화면의 탭을 누르면 관리 화면에서 나와 그 탭으로 간다
+        if (S.op && ['home', 'mine', 'pray', 'history'].includes(v)) return leaveOps(v);
+        if (S.amode && ['home', 'mine', 'pray', 'history'].includes(v)) S.amode = null;
+        // 더보기 › 맡은 일의 부서 관리로 들어갈 때: 관리 모드의 첫 칸(할 일)부터, 나오면 더보기로
+        if ((v === 'ops' || v === 'famops' || v === 'admin') && !inAdmin()) aFrom();
+        if (v === 'admin' && !S.op) S.amode = true;
         // 부서 관리자가 우리 부서 관리를 처음 열 때도 같은 전환 화면
         if (v === 'admin' && S.tab !== 'admin' && !S.op) adminWait(true, (S.month.dept && S.month.dept.name ? S.month.dept.name : '부서') + ' 관리');
         if (v === 'account') acctLoad();
@@ -6630,11 +6743,12 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
       S.busy = false; return render();
     }
     if (f.dataset.form === 'capply') {
-      const d = new FormData(f), body = { agree: d.get('agree') === 'on' };
+      const d = new FormData(f), body = { agree: d.get('agree') === 'on' }, use = String(d.get('use') || '');
       ['region', 'name', 'denom', 'pastor', 'contact', 'size', 'site'].forEach(k => { body[k] = String(d.get(k) || '').trim(); });
-      S.capply = { draft: Object.assign({}, body) }; S.busy = true; render();
+      S.capply = { draft: Object.assign({ use }, body) }; S.busy = true; render();
       try {
         const r = await api('applySend', body);
+        FamilyAdminNav.use.set('koide', use);   // 이 계정을 어떻게 쓸지는 서버에 보내지 않고 이 기기에 적는다(새 교회 첫 할 일, ux-common 102번)
         S.busy = false; S.capply = null; S.cin = Object.assign({}, S.cin, { auth: true, open: true, mine: r.apply || null, pick: 'staff', cancelAsk: false });
         S.view = 'cintro'; render(); window.scrollTo(0, 0); toast('신청서를 보냈어요. 코이데가 확인한 뒤 연락드려요.'); return;
       } catch (err) { if (err.code !== 'login') toast(err.message); }

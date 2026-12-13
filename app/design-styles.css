@@ -302,10 +302,18 @@
 :root[data-style="skeu"] .tabs [data-v="mine"] { --obj: var(--obj-notebook); }
 :root[data-style="skeu"] .tabs [data-v="pray"] { --obj: var(--obj-candle); }
 :root[data-style="skeu"] .tabs [data-v="history"] { --obj: var(--obj-mirror); }
-:root[data-style="skeu"] .tabs [data-v="more"] { --obj: var(--obj-chest); }
+:root[data-style="skeu"] .tabs [data-v="more"] { --obj: var(--obj-satchel); }   /* 더보기는 두 앱 모두 가방(2026-12-13, 코이데는 서랍장이었다) */
 :root[data-style="skeu"] .tabs [data-v="today"] { --obj: var(--obj-teacup); }
 :root[data-style="skeu"] .tabs [data-v="note"] { --obj: var(--obj-notebook); }
 :root[data-style="skeu"] .tabs [data-v="look"] { --obj: var(--obj-mirror); }
+/* 관리 모드 아래 메뉴(data-a, 2026-12-13, ux-common 102번): 두 앱이 같은 그림. 기도는 촛불, 교재는 책 세 권, 더보기는 교인 화면과 같은 가방.
+   할 일·부서·분석은 새 그림(todo·keys·abacus, Codex 지시서 /mnt/project-files/classic-art/)을 받기 전까지 있는 그림을 임시로 쓴다(할 일 수첩, 부서 등불, 분석 나침반) */
+:root[data-style="skeu"] .tabs [data-a="todo"] { --obj: var(--obj-journal); }
+:root[data-style="skeu"] .tabs [data-a="dept"] { --obj: var(--obj-lamp); }
+:root[data-style="skeu"] .tabs [data-a="pray"] { --obj: var(--obj-candle); }
+:root[data-style="skeu"] .tabs [data-a="book"] { --obj: var(--obj-books); }
+:root[data-style="skeu"] .tabs [data-a="stats"] { --obj: var(--obj-compass); }
+:root[data-style="skeu"] .tabs [data-a="more"] { --obj: var(--obj-satchel); }
 
 /* 디다코 교회·공동체 과 편집(2026-11-24): 위쪽 저장 줄 대신 화면 아래에 떠 있는 저장 막대(.mg-dock)와 질문 안쪽 상자(.mg-q)를 디자인마다 입힌다 */
 :root[data-style="neu"] .mg-dock .mg-savebar { background-color: var(--card); border-color: transparent; box-shadow: var(--raise-card); }
