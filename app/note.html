@@ -741,6 +741,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
 <script src="family-support.js"></script>
 <script src="family-native-auth.js"></script>
 <script src="family-accounts.js"></script>
+<script src="family-notice.js"></script>
 <script src="widget-bridge.js"></script>
 <script src="ask.js"></script>
 <script src="account-delete.js"></script>
@@ -1147,6 +1148,8 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
   };
   // 계정 빠르게 바꾸기(2026-12-12, 공용 family-accounts.js): 이 기기에서 로그인한 계정을 기억해 두고 계정과 동기화·환영 화면에서 바로 바꾼다. 데모·따라 하기는 지어낸 계정만 보인다
   if (window.FamilyAccounts) FamilyAccounts.init({ app: 'koide', url: CFG.SUPABASE_URL, key: CFG.SUPABASE_KEY, logos: SB_LOGO, toast: m => toast(m), card: 'card', label: 'label', login: 'note.html', demo: !sbReady() });
+  // 공지·문의·업데이트 안내(2026-12-13, 공용 family-notice.js): 운영자가 띄운 공지와 문의 답을 맨 위 띠로 보이고, 더보기 › 공지와 문의에서 문의를 보낸다. 데모·따라 하기는 지어낸 글만
+  if (window.FamilyNotice) FamilyNotice.init({ app: 'koide', place: 'note', url: CFG.SUPABASE_URL, key: CFG.SUPABASE_KEY, toast: m => toast(m), demo: !sbReady() });
   const faCard = () => window.FamilyAccounts && !QUIET && (DEMO || (sbReady() && vaultBackend() === 'supabase')) ? FamilyAccounts.card() : '';
 
   // 로그인 창 열기. after: 돌아와서 이어 갈 일(koide-note-resume 값): 'vault'(동기화 켜기) · 'vault-move'(옮기기) · 'sync'(다시 로그인)
@@ -3383,7 +3386,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
         ${INTRO_VIDEO_ON ? '<button class="mrow" data-a="ivid"><span><b>코이데 소개 영상</b></span></button>' : ''}
         <button class="mrow" data-a="tab" data-v="about"><span><b>코이데 소개</b></span><span aria-hidden="true">›</span></button>
         <button class="mrow" data-a="tab" data-v="help"><span><b>사용법</b></span><span aria-hidden="true">›</span></button>
-        <button class="mrow" data-a="fbopen"><span><b>의견 보내기</b></span><span aria-hidden="true">›</span></button>${FamilySupport.hidden() ? '' : '<button class="mrow" data-a="tab" data-v="support"><span><b>후원 안내</b></span><span aria-hidden="true">›</span></button>'}</section><div class="legal-line"><a href="${PRIVACY_URL}" target="_blank" rel="noopener">개인정보 처리방침</a><a href="https://koinobia.com/terms/" target="_blank" rel="noopener">이용약관</a><a href="https://koinobia.com/credits/" target="_blank" rel="noopener">오픈소스와 자료 출처</a></div></div></div>`;
+        <button class="mrow" data-a="fbopen"><span><b>의견 보내기</b></span><span aria-hidden="true">›</span></button><button class="mrow" data-fn-open><span><b>공지와 문의</b></span><span aria-hidden="true">›</span></button>${FamilySupport.hidden() ? '' : '<button class="mrow" data-a="tab" data-v="support"><span><b>후원 안내</b></span><span aria-hidden="true">›</span></button>'}</section><div class="legal-line"><a href="${PRIVACY_URL}" target="_blank" rel="noopener">개인정보 처리방침</a><a href="https://koinobia.com/terms/" target="_blank" rel="noopener">이용약관</a><a href="https://koinobia.com/credits/" target="_blank" rel="noopener">오픈소스와 자료 출처</a></div></div></div>`;
   }
   // 사용법(더보기 › 사용법): 위는 따라 하기 시작, 아래는 궁금한 것 찾아보기(질문을 누르면 풀이와 그 화면으로 가는 링크). 글은 실제 동작과 같게 쓴다
   const HELP = [
