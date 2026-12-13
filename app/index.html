@@ -31,6 +31,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
 <script src="family-support.js"></script>
 <script src="family-native-auth.js"></script>
 <script src="family-accounts.js"></script>
+<script src="family-notice.js"></script>
 <link rel="stylesheet" href="family-tokens.css">
 <link rel="stylesheet" href="family-ui.css">
 <link rel="stylesheet" href="church-survey.css">
@@ -1285,6 +1286,8 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
   const CHURCHSB = CHURCH_ON && !KOINONIA && !DEMO;
   // 계정 빠르게 바꾸기(2026-12-12, 공용 family-accounts.js): 노트와 같은 목록을 계정과 동기화·로그인 화면에서 보인다. 데모는 지어낸 계정만
   if (window.FamilyAccounts) FamilyAccounts.init({ app: 'koide', url: CFG.SUPABASE_URL, key: CFG.SUPABASE_KEY, logos: (window.KoideSb && window.KoideSb.logos) || {}, toast: m => toast(m), card: 'card', label: 'label', login: 'note.html', demo: !(CHURCHSB || (KOINONIA && !KOINONIA_DEMO)) });
+  // 공지·문의·업데이트 안내(2026-12-13, 공용 family-notice.js): 노트와 같다. 교회·공동체 화면에서도 띠가 뜨고 더보기 › 공지와 문의가 열린다
+  if (window.FamilyNotice) FamilyNotice.init({ app: 'koide', place: KOINONIA ? 'community' : 'church', url: CFG.SUPABASE_URL, key: CFG.SUPABASE_KEY, toast: m => toast(m), demo: !(CHURCHSB || (KOINONIA && !KOINONIA_DEMO)) });
   const SV_ON = !KOINONIA && (CHURCHSB || DEMO);   // 교회 설문(관리 화면의 셋째 탭, 2026-11-23)
   // 장면 모드(?as=사람&at=화면, 데모에서만): 그 사람으로 바로 들어가 그 화면을 연다. 화면 지도(demo/map.html)가 쓴다.
   //  이 창의 localStorage는 splash.js가 메모리 판으로 바꿔 놓아서, 로그인·화면 기억이 다른 창과 섞이지 않는다.
@@ -3814,7 +3817,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
             ${KoidePilot.moreRows()}
           </section>
           ${S.grp && !KOINONIA ? '' : `<p class="more-h">코이데</p>
-          <section class="card mrows">${row('tab', 'about', '코이데 소개', '')}${row('tab', 'help', '사용법', '')}${row('tab', 'feedback', '의견 보내기', '')}${FamilySupport.hidden() ? '' : row('tab', 'support', '후원 안내', '')}</section><div class="legal-line"><a href="${PRIVACY_URL}" target="_blank" rel="noopener">개인정보 처리방침</a><a href="https://koinobia.com/terms/" target="_blank" rel="noopener">이용약관</a><a href="https://koinobia.com/credits/" target="_blank" rel="noopener">오픈소스와 자료 출처</a></div>`}
+          <section class="card mrows">${row('tab', 'about', '코이데 소개', '')}${row('tab', 'help', '사용법', '')}${row('tab', 'feedback', '의견 보내기', '')}<button class="mrow" data-fn-open><span><b>공지와 문의</b></span>${ICON.chevR}</button>${FamilySupport.hidden() ? '' : row('tab', 'support', '후원 안내', '')}</section><div class="legal-line"><a href="${PRIVACY_URL}" target="_blank" rel="noopener">개인정보 처리방침</a><a href="https://koinobia.com/terms/" target="_blank" rel="noopener">이용약관</a><a href="https://koinobia.com/credits/" target="_blank" rel="noopener">오픈소스와 자료 출처</a></div>`}
         </div></div>`;
   }
 
