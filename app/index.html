@@ -18,6 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
 <script src="font-warm.js"></script>
+<script src="family-care.js" data-app="koide" data-place="app"></script>
 <script src="family-flow.js"></script>
 <script src="family-back.js" data-spaces="app note.html koinonia.html"></script>
 <script>
@@ -1286,6 +1287,8 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
   const CHURCHSB = CHURCH_ON && !KOINONIA && !DEMO;
   // 계정 빠르게 바꾸기(2026-12-12, 공용 family-accounts.js): 노트와 같은 목록을 계정과 동기화·로그인 화면에서 보인다. 데모는 지어낸 계정만
   if (window.FamilyAccounts) FamilyAccounts.init({ app: 'koide', url: CFG.SUPABASE_URL, key: CFG.SUPABASE_KEY, logos: (window.KoideSb && window.KoideSb.logos) || {}, toast: m => toast(m), card: 'card', label: 'label', login: 'note.html', demo: !(CHURCHSB || (KOINONIA && !KOINONIA_DEMO)) });
+  // 약관 동의·개인정보 요청·앱 오류 보내기(2026-12-13, 공용 family-care.js). 로그아웃은 KoideSb.signOut을 쓴다
+  if (window.FamilyCare) FamilyCare.init({ app: 'koide', card: 'card', label: 'label', toast: m => toast(m), demo: !(CHURCHSB || (KOINONIA && !KOINONIA_DEMO)) });
   // 공지·문의·업데이트 안내(2026-12-13, 공용 family-notice.js): 노트와 같다. 교회·공동체 화면에서도 띠가 뜨고 더보기 › 공지와 문의가 열린다
   if (window.FamilyNotice) FamilyNotice.init({ app: 'koide', place: KOINONIA ? 'community' : 'church', url: CFG.SUPABASE_URL, key: CFG.SUPABASE_KEY, toast: m => toast(m), demo: !(CHURCHSB || (KOINONIA && !KOINONIA_DEMO)) });
   const SV_ON = !KOINONIA && (CHURCHSB || DEMO);   // 교회 설문(관리 화면의 셋째 탭, 2026-11-23)
@@ -5179,6 +5182,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
         <section class="card"><p class="label">동기화</p><p class="plain"><b>${noteSyncOn() ? '연결됨' : '꺼짐'}</b>${esc(noteSyncAt())}</p>
           <p class="hint">${noteSyncOn() ? '기록은 암호화되기 때문에 운영자도 볼 수 없어요.' : '켜면 기기를 바꿔도 기록이 이어져요.'}</p>
           <p style="margin:.4em 0 0"><a class="link quiet" href="note.html${DEMO_LINK ? '?demo' : ''}">코이데 노트에서 켜고 끄기 ›</a></p></section>
+        ${window.FamilyCare && (sbLogin() || DEMO) ? FamilyCare.card() : ''}
         <button class="link quiet more-out" data-act="${KOINONIA ? 'kclogout' : 'logout'}">이 기기에서 로그아웃</button>
         ${(CHURCHSB && !S.grp) || (KOINONIA && !DEMO) ? '<button class="link quiet danger more-out" data-act="acctdel">계정 탈퇴</button>' : ''}</div>`;
   }
