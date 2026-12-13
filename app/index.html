@@ -1231,6 +1231,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
 </head>
 <body>
 <script src="config.js"></script>
+<script src="family-flags.js"></script>
 <script src="splash.js" data-space="community"></script>
 <script src="places.js"></script>
 <script src="survey.js"></script>
@@ -5261,7 +5262,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
     const F = S.fb || (S.fb = { kind: '이랬으면', text: '', named: false });
     return `<button class="link back" data-act="tab" data-v="more">${ICON.chevL}더보기</button>
       <div class="page-top"><div><p class="eyebrow">코이데를 함께 만들어요</p><h1>의견 보내기${KoideTip.btn(`${S.month.dept.name} 관리자와 교회 관리자가 읽어요. 이야기가 필요하면 ${grp()} 리더에게 카톡으로 알려 주세요.`, '의견 보내기')}</h1></div></div>
-      <section class="card fb-form" style="margin-top:12px">
+      ${window.FamilyFlags && FamilyFlags.off('feedback') ? `<section class="card" style="margin-top:12px"><p class="hint" style="margin:0">${esc(FamilyFlags.msg('feedback'))}</p></section>` : `<section class="card fb-form" style="margin-top:12px">
         <div class="seg" style="--n:3" role="radiogroup" aria-label="의견 종류">${FB_KINDS.map(k => `<button class="${F.kind === k ? 'on' : ''}" role="radio" aria-checked="${F.kind === k}" data-act="fbkind" data-v="${k}">${k}</button>`).join('')}</div>
         <p class="hint warn-text">기도제목은 여기 쓰지 말아 주세요.</p>
         <textarea id="fb-t" class="field" rows="6" maxlength="500" placeholder="불편한 점, 바라는 점, 고마운 점 무엇이든 좋아요." aria-label="의견">${esc(F.text)}</textarea>
@@ -5269,7 +5270,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
         <div class="set-row"><div><p class="label" style="margin:0">이름 밝히기</p><p class="hint" style="margin:.2em 0 0">${F.named ? `관리자가 보낸 사람(${esc(S.month.me.person)})을 봐요.` : '끄면 누가 보냈는지 남기지 않아요.'}</p></div>
           <button type="button" class="switch${F.named ? ' on' : ''}" role="switch" aria-checked="${F.named}" aria-label="이름 밝히기" data-act="fbnamed"><span></span></button></div>
         <div class="actions"><button class="btn wide" data-act="fbsend" ${S.busy || !F.text.trim() ? 'disabled' : ''}>${S.busy ? '보내는 중…' : '보내기'}</button></div>
-        <p class="hint">답장은 따로 오지 않아요.</p></section>`;
+        <p class="hint">답장은 따로 오지 않아요.</p></section>`}`;
   }
   const keepFb = () => { const t = $('#fb-t'); if (t && S.fb) S.fb.text = t.value; };
   const fbNew = () => S.ops && S.ops.feedback ? S.ops.feedback.filter(x => !x.read).length : 0;
@@ -6217,6 +6218,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
       case 'fbkind': keepFb(); S.fb.kind = v; return render();
       case 'fbnamed': keepFb(); S.fb.named = !S.fb.named; return render();
       case 'fbsend': {
+        if (window.FamilyFlags && FamilyFlags.off('feedback')) return toast(FamilyFlags.msg('feedback'));   // 운영자 사이트 [기능]에서 끈 때(family-flags.js)
         keepFb(); const F = S.fb; if (!F.text.trim()) return toast('내용을 적어 주세요.');
         S.busy = true; render();
         try { await api('sendFeedback', { kind: F.kind, text: F.text, named: F.named, ver: needVer(), width: widthKind() }); S.fb = null; S.tab = 'more'; toast('보냈어요. 고마워요.'); window.scrollTo(0, 0); KoidePilot.done('a-feedback'); }

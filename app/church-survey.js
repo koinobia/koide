@@ -1398,6 +1398,7 @@ SV.respondPage = async function (box) {
     RS = null; rsReset({ ...empty }, { mode: 'page', church: '', back }); RS.api = api; RS.state = 'start'; RS.step = 'busy-load';
     $('#svRs').innerHTML = `<div class="rs-body center"><span class="rs-ic">${ic('clock')}</span><p>불러오는 중이에요…</p></div>`;
     if (!token) { RS.state = 'none'; rsPaint(); return; }
+    if (window.FamilyFlags) { await window.FamilyFlags.ready(); if (flagOff()) { $('#svRs').innerHTML = `<div class="rs-body center"><span class="rs-ic">${ic('clock')}</span><p>${esc(flagMsg())}</p></div>`; return; } }
     let pub;
     try { pub = await api.pub(token); } catch (e) { RS.state = 'net'; RS.err = e.message; rsPaint(); return; }
     if (pub.app === 'didako' || pub.app === 'koide') C.app = pub.app;
@@ -1453,6 +1454,7 @@ const dropRep = id => { delete ST.rep[id]; delete ST.an[id]; };
 // 앱의 위치 주소가 바뀌면 앱이 이 함수를 부른다. sub: '' | 's-설문번호' | 'try-설문번호'
 SV.mount = async function (sub) {
   ensureLayers(); tipClose();
+  if (flagOff()) { const r = $('#svRoot'); if (r) r.innerHTML = `<section class="card"><p>${esc(flagMsg())}</p></section>`; return; }
   const prevEdit = ST.editId; ST.sub = sub || '';
   const [k, a] = splitSub(ST.sub), key = k + '/' + a;
   if (prevEdit && prevEdit !== a) { flush(prevEdit); ST.editId = null; }
@@ -1591,7 +1593,11 @@ const mPending = () => (ST.open || []).filter(x => {
   if (m.startsWith('later:') && Date.now() - +m.slice(6) < 864e5) return false;
   return true;
 });
+// 운영자 사이트 [기능]에서 교회 설문을 끈 때(family-flags.js, 2026-12-13): 회원 카드·줄은 숨기고, 만드는 화면과 답하는 쪽은 쉰다는 글만 보인다
+const flagOff = () => !!(window.FamilyFlags && window.FamilyFlags.off('survey'));
+const flagMsg = () => window.FamilyFlags.msg('survey');
 function cardHtml() {
+  if (flagOff()) return '';
   const x = mPending()[0]; if (!x) return '';
   return `<div class="sv"><section class="card svm-card" aria-label="교회 설문"><h2>${ic('file')}교회에서 설문을 열었어요</h2>
     <p><b>${esc(x.title)}</b><br>이름은 묻지 않고, 답은 합계로만 써요. ${leftText(toLocal(x.end))}.</p>
@@ -1602,7 +1608,7 @@ SV.cardHtml = cardHtml;
 SV.fillCards = async function () {
   await SV.loadOpen();
   $$('[data-sv-card]').forEach(el => { el.innerHTML = cardHtml(); });
-  const n = (ST.open || []).filter(x => !ls.get('sv-done-' + x.token)).length;
+  const n = flagOff() ? 0 : (ST.open || []).filter(x => !ls.get('sv-done-' + x.token)).length;
   $$('[data-sv-row]').forEach(el => { el.hidden = !n; const t = $('.sv-row-sub', el); if (t) t.textContent = n ? `${n}개 열려 있어요` : ''; });
 };
 function goSurvey(id) {
@@ -1611,6 +1617,7 @@ function goSurvey(id) {
   location.href = respUrl({ token: x.token }) + '&app=1';
 }
 SV.pickOpen = async function () {
+  if (flagOff()) { toast(flagMsg()); return; }
   await SV.loadOpen(true); const L = (ST.open || []).filter(x => !ls.get('sv-done-' + x.token));
   if (!L.length) { toast('지금 열려 있는 설문이 없어요.'); return; }
   if (L.length === 1) { goSurvey(L[0].id); return; }

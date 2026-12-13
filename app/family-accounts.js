@@ -100,11 +100,13 @@
     return '<p class="' + C.label + '">이 기기의 계정으로 계속하기</p><div class="fa-list">'
       + l.map(function (a) { return row(a, '<span class="fa-go">' + (busy === a.uid ? '여는 중…' : '계속 ›') + '</span>', 'go'); }).join('') + '</div>';
   }
-  function card() { inject(); var h = C ? cardInner() : ''; return h ? '<section class="' + C.card + ' fa-box" data-fa-box="card">' + h + '</section>' : ''; }
-  function loginCard() { inject(); var h = C ? loginInner() : ''; return h ? '<section class="' + (C.lcard || C.card) + ' fa-box" data-fa-box="login">' + h + '</section>' : ''; }
+  // 운영자 사이트 [기능]에서 끈 때는 두 카드를 그리지 않는다(family-flags.js, 2026-12-13). 지금 로그인한 계정은 그대로 쓴다
+  var flagOff = function () { return !!(window.FamilyFlags && window.FamilyFlags.off('accounts')); };
+  function card() { inject(); var h = C && !flagOff() ? cardInner() : ''; return h ? '<section class="' + C.card + ' fa-box" data-fa-box="card">' + h + '</section>' : ''; }
+  function loginCard() { inject(); var h = C && !flagOff() ? loginInner() : ''; return h ? '<section class="' + (C.lcard || C.card) + ' fa-box" data-fa-box="login">' + h + '</section>' : ''; }
   function repaint() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-fa-box]'), function (el) {
-      var h = el.getAttribute('data-fa-box') === 'login' ? loginInner() : cardInner();
+      var h = flagOff() ? '' : el.getAttribute('data-fa-box') === 'login' ? loginInner() : cardInner();
       if (h) el.innerHTML = h; else el.remove();
     });
   }

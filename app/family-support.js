@@ -328,8 +328,9 @@
     render(true);
   }
   function go(step) { var back = ORDER[step] < ORDER[ui.step]; ui.step = step; ui.st = ''; ui.err = ''; render(false, back ? 'back' : 'fwd'); if (step === 'amount' && prices === null) loadPrices(); }
+  var flagOff = function () { return !!(window.FamilyFlags && window.FamilyFlags.off('support')); };   // 운영자 사이트 [기능]에서 끈 때(family-flags.js, 2026-12-13)
   function open(app) {
-    if (!IAP || ov) return;
+    if (!IAP || ov || flagOff()) return;
     inject(); if (app) curApp = app;
     ui = { step: 'intro', tab: 'monthly', pick: null, text: '', st: '', err: '', sending: false };
     ov = document.createElement('div'); ov.className = 'fsup fsov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', '사역에 동참하기');
@@ -415,13 +416,13 @@
     /* 아이폰 앱(native/) 안에서 웹사이트로 후원을 안내하는 줄은 보이지 않는다(2026-11-30). 애플은 앱에서 결제·후원을 앱 밖으로 안내하는 것을 막는다(심사 3.1.1).
        앱 안 후원 통로(familyIap)가 있는 앱은 더보기의 줄 대신 맨 위 카드(card)를 두고, 누르면 앱 안 구입 흐름(open)이 전체 화면으로 열린다(2026-12-01).
        웹(사파리·홈 화면 앱)에서는 그대로 줄 "후원 안내"다. hidden()이 참이면 더보기에 줄을 그리지 않는다. */
-    hidden: function () { var m = window.webkit && window.webkit.messageHandlers; return IAP || !!(m && (m.familyAuth || m.familyNotify)); },
+    hidden: function () { var m = window.webkit && window.webkit.messageHandlers; return IAP || flagOff() || !!(m && (m.familyAuth || m.familyNotify)); },
     iap: function () { return IAP; },
     /* 더보기 줄과 화면 제목에 쓰는 이름 */
     rowName: function () { return IAP ? '함께하기' : '후원 안내'; },
     /* 더보기 맨 위 카드(아이폰 앱 안에서만. 그 밖에는 빈 글자) */
     card: function (app) {
-      if (!IAP) return '';
+      if (!IAP || flagOff()) return '';
       inject();
       return '<div class="fs-entry"><p>' + esc(app) + '는 함께해 주시는 분들의 마음으로 광고 없이 이어 가요</p><button type="button" data-fs-open="' + esc(app) + '">' + HEART + '동참</button></div>';
     },
@@ -432,6 +433,8 @@
     html: function (app) {
       inject();
       curApp = app || curApp;
+      // 운영자 사이트에서 끈 때: 옛 주소(#support)로 들어와도 쉰다는 글만
+      if (flagOff()) return '<div class="fsup"><section class="card fs-card"><p class="fs-text">' + esc(window.FamilyFlags.msg('support')) + '</p></section></div>';
       if (IAP) {
         // 옛 주소(#support)로 들어왔을 때: 같은 흐름을 여는 단추만 둔다
         return '<div class="fsup"><section class="card fs-card"><p class="fs-text">' + esc(app) + '는 함께해 주시는 분들의 마음으로 광고 없이 이어 가요.</p>'
