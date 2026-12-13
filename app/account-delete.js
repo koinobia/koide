@@ -38,10 +38,20 @@ window.KoideAcctDel = (() => {
       app_admin: '코이데 운영자(koinobia.admin@gmail.com)에게 알려 주세요.'
     }[code] || '';
   }
+  // 떠나는 이유(고르지 않아도 된다, 2026-12-13). 서버는 이유를 계정과 잇지 않고 "앱 + 달 + 이유" 칸의 숫자만 1 올린다(코이데 supabase/060 account_delete_why).
+  //  운영자 사이트에서 합계로만 본다(1~4명은 가린다). 화면 그리기는 index.html이 하고 글은 이 목록 한 곳에 둔다. 코드 값은 서버 허용 목록과 같아야 한다
+  const WHY = [['', '고르지 않을게요'], ['rarely', '잘 쓰지 않게 됐어요'], ['hard', '쓰기 어려웠어요'], ['other', '다른 방법을 쓰기로 했어요'],
+    ['privacy', '개인정보가 걱정돼요'], ['moved', '교회나 모임이 바뀌었어요'], ['restart', '새 계정으로 다시 시작해요'], ['etc', '그 밖의 이유']];
+  const whyLabel = '떠나시는 이유';
+  const whyTip = '고르지 않아도 돼요. 고른 이유는 계정과 이어지지 않고 앱마다 합계로만 남아서, 누가 어떤 이유로 떠났는지는 운영자도 알 수 없어요.';
+  const whyOptions = cur => WHY.map(([v, t]) => `<option value="${v}"${v === (cur || '') ? ' selected' : ''}>${t}</option>`).join('');
+  // 서버에 060이 아직 없을 때(함수 없음)만 예전 탈퇴로 돌아간다. 서버가 'bad: 글'로 막은 것(확인 글·막힘)은 그대로 알린다
+  const noWhyFn = e => !!e && e.code === 'bad' && /받지 못했어요|준비하지 않았어요/.test(String(e.message || ''));
   // 탈퇴. 확인 글은 서버도 검사한다
   //  아이폰 앱에서 Apple로 로그인한 계정이면(앱스토어 심사 5.1.1(v)), 계정이 지워진 뒤 Apple 쪽 로그인 허락도 끊는다(2026-12-12).
   //  끊으려면 Apple이 준 "허락 코드"가 필요해서 지우기 직전에 Apple 확인 창(Face ID)을 한 번 더 연다. 서버에 Apple 열쇠가 아직 없거나 통신이 안 돼도 탈퇴는 그대로 끝난다
-  const run = async (rpc, text) => {
+  //  why: 고른 이유 코드(WHY의 값, 없으면 '')
+  const run = async (rpc, text, why) => {
     const NA = window.FamilyNativeAuth;
     let code = '';
     if (NA && NA.appleAccount && NA.appleAccount()) {
@@ -49,9 +59,11 @@ window.KoideAcctDel = (() => {
       if (r.error === 'cancel') throw { message: 'Apple 확인을 마치지 않았어요. 탈퇴하려면 Apple 확인 창에서 확인해 주세요.' };   // cancelled가 아니어야 화면이 풀려서 다시 누를 수 있다
       code = r.code || '';   // 'fail'이면 코드 없이 그대로 탈퇴한다
     }
-    const res = await rpc('account_delete', { p_confirm: text });
+    let res;
+    try { res = await rpc('account_delete_why', { p_confirm: text, p_app: 'koide', p_reason: why || null }); }
+    catch (e) { if (!noWhyFn(e)) throw e; res = await rpc('account_delete', { p_confirm: text }); }
     if (code) { try { await NA.appleRevoke(code, 'koide'); } catch (_) { /* 연결 끊기를 못 해도 탈퇴는 끝났다 */ } }
     return res;
   };
-  return { check, lines, todo, run, wipeHint };
+  return { check, lines, todo, run, wipeHint, whyLabel, whyTip, whyOptions };
 })();

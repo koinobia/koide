@@ -5198,6 +5198,8 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
       <div class="tip-line"><p class="label">삭제되는 것</p>${KoideTip.btn('공동체의 모임장은 가장 먼저 들어온 분께 넘어가고, 마지막 사람이면 공동체도 지워져요. 관리자 화면의 변경 기록에는 탈퇴 한 줄이 13개월 남아요(기도제목 내용은 없어요).', '삭제되는 것')}</div>
       <ul class="erase-steps">${L.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
       <p class="hint" style="margin-bottom:.2em">지우기 전에 기록을 내려받아 둘 수 있어요.</p><p class="fam-rec" style="margin:0 0 1em">${exp}</p>
+      <div class="tip-line"><label class="label" for="ad-why">${D.whyLabel}</label>${KoideTip.btn(D.whyTip, D.whyLabel)}</div>
+      <select id="ad-why" class="field">${D.whyOptions(A.why)}</select>
       <label class="label" for="ad-t">확인하려면 "탈퇴"라고 써 주세요</label>
       <input id="ad-t" class="field" maxlength="10" placeholder="탈퇴" autocomplete="off" value="${esc(A.typed || '')}">
       ${A.err ? `<p class="hint warn-text" role="alert">${esc(A.err)}</p>` : ''}
@@ -5239,12 +5241,13 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
   async function acctDelGo() {
     const A = S.ad; if (!A || A.busy) return;
     const t = $('#ad-t'); A.typed = t ? t.value : A.typed || '';
+    const wy = $('#ad-why'); A.why = wy ? wy.value : A.why || '';
     if (A.typed !== '탈퇴') { A.err = '확인하려면 칸에 "탈퇴"라고 정확히 써 주세요.'; return render(); }
     A.err = ''; A.busy = true; render();
     // 지워지기 전에 이 계정을 적어 둔다(지운 뒤에는 세션으로 알 수 없다)
     let who = null;
     try { const se = await window.KoideSb.session(); if (se && se.user && se.user.id) { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(se.user.id))); who = { uid: se.user.id, h: [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16) }; } } catch (e) { who = null; }
-    try { await window.KoideAcctDel.run(window.KoideSb.rpc, A.typed); }
+    try { await window.KoideAcctDel.run(window.KoideSb.rpc, A.typed, A.why); }
     catch (e) { A.busy = false; A.err = (e && e.message) || '탈퇴하지 못했어요. 잠시 뒤 다시 해 주세요.'; return render(); }
     await acctDelCleanup(who); S.ad = null; S.view = 'acctdone'; S.tab = 'home'; render(); window.scrollTo(0, 0);
   }

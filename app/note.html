@@ -3508,6 +3508,8 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
       <p class="label">삭제되는 것${KoideTip.btn('공동체의 모임장은 가장 먼저 들어온 분께 넘어가고, 마지막 사람이면 공동체도 지워져요. 관리자 화면의 변경 기록에는 탈퇴 한 줄이 13개월 남아요(기도제목 내용은 없어요).', '삭제되는 것')}</p>
       <ul class="erase-steps">${L.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
       <p class="hint" style="margin-bottom:.2em">지우기 전에 기록을 내려받아 둘 수 있어요.</p><p style="margin:0 0 1em"><button class="link quiet" data-a="backup">기록 저장하기</button></p>
+      <p class="label"><label for="ad-why">${D0.whyLabel}</label>${KoideTip.btn(D0.whyTip, D0.whyLabel)}</p>
+      <select id="ad-why" class="field">${D0.whyOptions(A.why)}</select>
       <label class="label" for="ad-t">확인하려면 "탈퇴"라고 써 주세요</label>
       <input id="ad-t" class="field" maxlength="10" placeholder="탈퇴" autocomplete="off" value="${esc(A.typed || '')}">
       ${A.err ? `<p class="hint" style="color:var(--warm)" role="alert">${esc(A.err)}</p>` : ''}
@@ -3523,10 +3525,11 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
   async function acctDelGo() {
     const A = S.ad; if (!A || A.busy) return;
     const t = $('#ad-t'); A.typed = t ? t.value : A.typed || '';
+    const wy = $('#ad-why'); A.why = wy ? wy.value : A.why || '';
     if (A.typed !== '탈퇴') { A.err = '확인하려면 칸에 "탈퇴"라고 정확히 써 주세요.'; return render(); }
     A.err = ''; A.busy = true; render();
     let me; try { me = await sbMe(); } catch (e) { A.busy = false; A.err = (e && e.message) || '로그인이 필요해요. 다시 로그인한 뒤 해 주세요.'; return render(); }
-    try { await window.KoideAcctDel.run(adRpc, A.typed); }
+    try { await window.KoideAcctDel.run(adRpc, A.typed, A.why); }
     catch (e) { A.busy = false; A.err = (e && e.message) || '탈퇴하지 못했어요. 잠시 뒤 다시 해 주세요.'; return render(); }
     // 서버에서 계정이 지워졌다. 이 기기 정리: 이 계정의 노트 자리만 지우고(다른 계정 노트는 그대로), 로그인 세션을 치운다. 어느 한 곳이 실패해도 나머지는 계속한다
     clearTimeout(syncT); WIPED = true; D.vault = null;
