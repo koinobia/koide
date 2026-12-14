@@ -1007,9 +1007,11 @@ details[open] > :not(summary) { animation: reveal .22s ease-out; }
 .mrow[aria-expanded="true"] .ops-chev { transform: rotate(180deg); }
 .help-page, .acct-page { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
 .acct-page > .card { margin: 0; }
-.room-card h3 { margin: .3em 0 .2em; }
-.room-card .rc-sub { margin: .8em 0 .4em; }
-.room-card .hint { margin: .8em 0 0; }
+.room-card { gap: 0; }   /* 간격은 디다코 우리 사랑방 카드와 같게(이름표 → 이름 → 리더 → 함께하는 가정) */
+.room-card h3 { margin: .5em 0 .8em; }
+.room-card .rc-sub { margin: 0 0 .4em; }
+.room-card .kids + .rc-sub { margin-top: .8em; }
+.kid.lead { background: var(--leader-soft); border-color: var(--leader); color: var(--leader); }   /* 리더 이름 알약(디다코와 같다) */
 .ad-rec { margin: 0 0 1em; font-size: .9em; }   /* 탈퇴 화면 기록 저장 줄: 디다코처럼 한 줄에 하나, 밑줄 있는 조용한 링크 */
 .ad-rec .link { font-size: 1em; text-decoration: underline; text-underline-offset: 2px; min-height: 0; padding: 2px 0; }
 .acct-page .more-out { margin: 8px auto 0; min-height: 44px; padding: 0 16px; font-size: .9375em; font-weight: 500; }   /* 로그아웃·탈퇴 줄: 디다코 .logout과 같은 크기·간격 */   /* 카드 사이 12px, 제목과 첫 카드 사이 12px(디다코 계정과 동기화와 같다, 2026-12-14) */
@@ -3749,14 +3751,15 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
           : '<p class="hint">확인할 신청이 없어요.</p>'}
         ${S.op ? '' : `<ul class="fam-manage">${P.families.map(f => `<li><span class="fm-name">${esc(f.name)}</span><span class="fm-links">${f.linked.length ? f.linked.map(l => `<span>${esc(l.person)}${l.kakaoId !== '' && l.person !== me.person ? `<button class="link danger" data-act="unlink" data-v="${esc(l.kakaoId)}">해제</button>` : ''}</span>`).join('') : '<span class="fm-none">아직 연결 없음</span>'}</span></li>`).join('')}</ul>`}`}</section>`;
   }
-  // 우리 사랑방(더보기 '나' 맨 위, 디다코 더보기의 우리 사랑방 카드와 같은 모양, 2026-12-14 사용자 결정): 사랑방 이름과 함께하는 가정 이름. 이번 달 화면에 이미 보이는 이름만 쓴다
+  // 우리 사랑방(더보기 '나' 맨 위, 디다코 더보기의 우리 사랑방 카드와 같은 모양, 2026-12-14 사용자 결정): 사랑방 이름, 리더·코리더, 함께하는 가정 이름. 가정 이름은 이번 달 화면에 이미 보이는 이름만 쓴다
   function roomCard() {
     const M = S.month, g = (M.dept && M.dept.group) || '사랑방';
     if (!M.room || !M.room.name || (M.me && M.me.staff)) return '';
     const names = (M.families || []).filter(f => f.name).map(f => f.name + (f.own ? '(나)' : ''));   // 디다코처럼 내 가정에 (나)
+    const leads = Array.isArray(M.room.leads) ? M.room.leads.filter(l => l && l.name) : [];   // 리더·코리더(서버 064가 준다)
     return `<section class="card room-card"><p class="label">우리 ${esc(g)}${KoideTip.btn(g + '이 바뀌면 리더나 관리자에게 알려 주세요.', '우리 ' + g)}</p><h3>${esc(M.room.name)}</h3>
-      ${names.length ? `<p class="label rc-sub">${solo() ? '함께하는 사람' : '함께하는 가정'}</p><div class="kids">${names.map(n => `<span class="kid">${esc(n)}</span>`).join('')}</div>` : ''}
-      <p class="hint">이름만 보여요. 서로 얼마나 썼는지는 보이지 않아요.</p></section>`;
+      ${leads.length ? `<p class="label rc-sub">리더</p><div class="kids">${leads.map(l => `<span class="kid lead">${esc(l.name)}${l.role === '코리더' ? ' · 코리더' : ''}</span>`).join('')}</div>` : ''}
+      ${names.length ? `<p class="label rc-sub">${solo() ? '함께하는 사람' : '함께하는 가정'}</p><div class="kids">${names.map(n => `<span class="kid">${esc(n)}</span>`).join('')}</div>` : ''}</section>`;
   }
   // 우리 가정 정보: 이름과 자녀(태어난 순서). 자녀 이름을 넣어 두면 기도제목의 대상이 이름으로 붙는다
   function famInfoCard() {

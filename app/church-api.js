@@ -152,7 +152,11 @@ window.koideChurchApi = (() => {
   //   eraseReq(우리 가정이 기록 지우기를 요청했나, 023)는 church_month가 안 주므로 나란히 물어 붙인다. 못 받으면(옛 SQL 번호) false
   const erasedAsk = () => rpc('church_erase_asked').then(r => !!(r && r.eraseReq), () => false);
   const withAsk = async p => { const [m, ask] = await Promise.all([p, erasedAsk()]); if (m && typeof m === 'object') m.eraseReq = ask; return m; };
-  async function monthOf() { return withAsk(rpc('church_month').then(m => Object.assign({ families: [], serve: [], together: [] }, m))); }
+  // 사랑방 리더·코리더 이름(064 church_room_leads)을 room.leads에 붙인다. 함수가 아직 없으면 빈 채로(카드에서 리더 줄만 빠진다)
+  async function monthOf() {
+    const leads = rpc('church_room_leads').catch(() => null);
+    return withAsk(rpc('church_month').then(async m => { m = Object.assign({ families: [], serve: [], together: [] }, m); const L = await leads; if (m.room && Array.isArray(L)) m.room.leads = L; return m; }));
+  }
   async function handle(body) {
     const dept = body.ops || null; // 운영 모드로 보는 부서 id(index.html의 api()가 S.op를 ops로 붙인다)
     switch (body.action) {
