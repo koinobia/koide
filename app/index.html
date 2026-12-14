@@ -1992,6 +1992,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
   const FL_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg>';
   const notYet = e => CHURCHSB && e.code === 'bad' && /편성에서 우리 가정을 찾지 못했어요|는 지금 닫혀 있어요|교역자 목록에서 빠졌어요/.test(e.message || '') && !!(S.me && S.me.link && S.me.link.status === '연결');
   const flFoot = () => `<p class="fl-foot">${connecting() || CHURCHSB ? '<button data-act="tonote">코이데 노트로 돌아가기</button>' : ''}<button data-act="logout">로그아웃</button></p>`;
+  const ciFoot = (signed, noLogin) => `<p class="fl-foot">${signed || noLogin ? '' : '<button data-act="cintrologin">교회 코드나 초대 링크가 있으면 로그인</button>'}${frontDoor() ? '<button data-act="tonote">코이데 노트로 돌아가기</button>' : ''}${signed && !noLogin ? '<button data-act="logout">다른 계정으로 로그인</button>' : ''}</p>`;
   const flBack = (act, v, label) => `<button class="fl-back" data-act="${act}"${v ? ` data-v="${v}"` : ''}>${ICON.chevL}${label || '뒤로'}</button>`;
   const ICON = {
     bubble: '<svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M9 2.2c-4.1 0-7.4 2.6-7.4 5.8 0 2.1 1.4 3.9 3.5 4.9l-.8 2.9c-.1.3.2.5.4.3l3.4-2.3h.9c4.1 0 7.4-2.6 7.4-5.8S13.1 2.2 9 2.2z"/></svg>',
@@ -2163,6 +2164,8 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
           <button class="btn wide" type="submit" ${S.busy ? 'disabled' : ''}>동의하고 함께하기 신청</button></form>
         <button class="link" data-act="tonote">나중에 할게요</button>`;
     },
+    // 교회 안내·신청서 맨 아래 나가는 길(2026-12-14, 사용자: "교회 첫 신청 페이지에서 다시 나가는 방법이 없네"): 늘 노트로 돌아갈 수 있게.
+    // 로그인했으면 다른 계정으로 로그인, 로그인 전이면 로그인 링크를 함께 둔다(디다코와 같다)
     // 코이데 교회 안내(cintro, Supabase 길만): 교회에 들어오지 않은 사람(로그인 전 ?connect·?cinfo, 로그인 뒤 교회 코드 없음, 서버 문이 닫힘)에게 보여 준다. 신청서는 B~D단계(나중)
     cintro: () => {
       const I = S.cin || {}, TRIAL = '지금은 시범 운영 중이에요. 신청을 받아 두고, 준비되는 대로 열어 드려요.';
@@ -2203,8 +2206,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
         <p class="ci-note">성도는 직접 신청할 수 없어요. 이 안내의 링크를 교역자에게 전해 주세요.</p></section>
       <section class="card ci-card"><h2 class="ci-h2">이용료</h2>
         <p style="margin:0;word-break:keep-all">현재는 시범 기간이라 모두 무료입니다. 시범 기간이 끝나면 교회 규모에 따라 이용료가 책정될 수 있습니다.</p></section>
-      ${I.closed ? '<p class="fl-foot"><button data-act="logout">다른 계정으로 로그인</button></p>'
-        : I.auth ? '' : '<p class="fl-foot"><button data-act="cintrologin">교회 코드나 초대 링크가 있으면 로그인</button></p>'}</div>`;
+      ${ciFoot(I.closed || I.auth)}</div>`;
     },
     // 교회 신청서(capply, 035): 교역자가 안내 화면에서 눌러 온다. 입력값은 S.capply.draft에 담아 오류가 나도 지워지지 않는다
     capply: () => {
@@ -2223,7 +2225,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
         ${FamilyAdminNav.use.html(D.use)}
         <label class="check grp-ren" style="margin:16px 0;word-break:keep-all"><input type="checkbox" name="agree" required${D.agree ? ' checked' : ''}><span>신청서의 개인정보(교회 이름·대표 목사님·연락처 등)를 신청 확인과 연락에 쓰고, 교회 이름·지역·교단·대표 목사님은 교회 코드로 들어오는 분께 보여 주는 데 동의해요 (필수)<a class="link quiet" href="${PRIVACY_URL}" target="_blank" rel="noopener" style="display:block;margin-top:4px;font-size:.88em">개인정보 처리방침 전체 보기</a></span></label>
         <button class="btn wide" type="submit" ${S.busy ? 'disabled' : ''}>신청하기</button>
-      </form>`;
+      </form>${ciFoot(true, true)}`;
     },
     // 교회 코드(카카오 로그인 뒤, 처음 한 번): 코드가 없으면 코이데를 쓸 수 없다. 맞는 코드면 교회 이름을 보여 주고 묻는다
     ccode: () => {
