@@ -195,7 +195,7 @@
    화면 끝에 붙지 않고 살짝 떠 있는 짧은 둥근 막대. 모양(위치·폭·둥글기)은 모든 스타일이 같고, 겉모습(바탕·그림자)만 스타일을 따른다.
    기본은 거의 불투명한 유리(뒤 글이 살짝만 비친다), new는 바탕색 막대 + 부드러운 그림자, glass는 지금보다 조금 진한 유리. 스큐어모피즘(skeu)만 예전 모양(화면 아래에 붙은 넓은 막대)을 그대로 둔다
    그림 아래 이름 + 살짝 리퀴드 글래스 (2026-12-14, 사용자, ux-common 66번): 칸마다 그림 아래에 작은 이름(.tab-lb)을 단다. 고른 칸은 아래 점 대신 테마색이 살짝 비치는 볼록한 렌즈,
-   막대는 윗가장자리에 얇은 빛만 더한다. 글자 읽기가 먼저라 막대 바탕은 여전히 거의 불투명하다. 가운데 동그라미는 이름이 들어가게 조금 작게(32px) 하고, 안의 그림은 다른 칸 그림과 같은 줄에 둔다 */
+   막대는 윗가장자리에 얇은 빛만 더한다. 글자 읽기가 먼저라 막대 바탕은 여전히 거의 불투명하다. 가운데 칸은 동그라미 없이 그림만 앱 색으로 칠한다(2026-12-15) */
 :root { --tabs-gap: 0px; --tb-hi: rgba(255,255,255,.65); --tb-lens: rgba(255,255,255,.55); }
 :root[data-mode="dark"] { --tb-hi: rgba(255,255,255,.14); --tb-lens: rgba(255,255,255,.07); }
 @media (prefers-color-scheme: dark) { :root:not([data-mode="light"]) { --tb-hi: rgba(255,255,255,.14); --tb-lens: rgba(255,255,255,.07); } }
@@ -209,10 +209,11 @@
 :root[data-big] .tabs .tab-lb { font-size: 13px; }
 :root[data-big="2"] .tabs .tab-lb { font-size: 14px; }
 :root:not([data-style="skeu"]) .tabs :is(button, a).on::after { content: none; }
-:root:not([data-style="skeu"]) .tabs :is(button, a).on:not(.pray-tab) { background: color-mix(in srgb, var(--accent) 13%, transparent); box-shadow: inset 0 1px 0 var(--tb-lens), inset 0 -1px 0 color-mix(in srgb, var(--accent) 10%, transparent); }
-/* 가운데 동그라미(32px)는 안의 그림(24px)을 다른 칸 그림과 같은 가운데 줄에 두고 위아래로 똑같이 3.5px씩 더 나온다(자리는 다른 칸 그림과 같은 25px만 차지). 그래서 그림 다섯 개가 한 줄에, 이름 다섯 개가 한 줄에 놓인다.
-   그림과 이름 사이는 5px로 넓혀 동그라미가 이름에 닿지 않게 한다(2026-12-15, 사용자: 가운데 칸이 묘하게 안 맞는다. 전에는 동그라미 아래 끝만 맞춰 안의 그림이 3.5px 높고 작았다) */
-:root:not([data-style="skeu"]) .tabs :is(button, a).pray-tab .ic { box-sizing: border-box; width: 32px; height: 32px; padding: 4px; margin: -3.5px 0; }
+:root:not([data-style="skeu"]) .tabs :is(button, a).on { background: color-mix(in srgb, var(--accent) 13%, transparent); box-shadow: inset 0 1px 0 var(--tb-lens), inset 0 -1px 0 color-mix(in srgb, var(--accent) 10%, transparent); }
+/* 가운데 칸(기도하기·나눔하기·묵상하기)은 동그라미 없이 다른 칸과 같은 크기·같은 줄에 두고, 그림만 늘 앱 색으로 칠해 눈에 띄게 한다. 고르면 다른 칸처럼 렌즈가 감싼다
+   (2026-12-15, 사용자가 시안을 보고 고름. 튀어나온 동그라미 때문에 줄이 묘하게 어긋나 보였다) */
+:root:not([data-style="skeu"]) .tabs :is(button, a).pray-tab .ic { width: 25px; height: 25px; padding: 0; margin: 0; border-radius: 0; background: none; box-shadow: none; color: var(--accent); stroke-width: 1.8; }
+:root:not([data-style="skeu"]) .tabs :is(button, a).pray-tab.on .ic { background: none; box-shadow: none; color: var(--accent); }
 :root:not([data-style="skeu"]) .tabs .fa-tab-n { top: 3px; }
 /* 아래로 스크롤하면 숨는 것도 떠 있는 높이만큼 더 내려가야 화면 밖으로 나간다. 따라 하기 중에는 늘 보인다 */
 :root:not([data-style="skeu"]) :is(body.hide-bars, body.tabs-off) .tabs { transform: translateY(calc(100% + var(--tabs-gap) + 8px)); }
@@ -221,8 +222,32 @@
 :root[data-style="skeu"] :is(body.hide-bars, body.tabs-off) .tabs { transform: translateY(calc(100% + 16px)); }
 :root[data-style="skeu"].kg-on :is(body.hide-bars, body.tabs-off) .tabs { transform: none; }
 :root[data-style="neu"] .tabs { background: var(--page); border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--raise); }
-:root[data-style="neu"] .tabs :is(button, a).on:not(.pray-tab) { margin: 0; min-height: 56px; border-radius: 30px; background: transparent; box-shadow: var(--press); }
-:root[data-style="glass"] .tabs { background: color-mix(in srgb, var(--surface) 72%, transparent); border: var(--glass-edge); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-shadow); }
+:root[data-style="neu"] .tabs :is(button, a).on { margin: 0; min-height: 56px; border-radius: 30px; background: transparent; box-shadow: var(--press); }
+:root[data-style="glass"] .tabs { background: color-mix(in srgb, var(--surface) 72%, transparent); border: var(--glass-edge); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: inset 0 1px 0 var(--tb-hi), inset 0 0 18px -6px var(--tb-glow), var(--glass-shadow); }
+/* 글래스 리퀴드 유리 알 (2026-12-15, 사용자: "애플 리퀴드 느낌, 옆으로 갈 때도 물방울 흐르듯"). family-liquid.js가 메뉴에 .liquid를 붙이고 메뉴의 ::before를 유리 알로 옮긴다(--dp-x·--dp-w 등).
+   고른 칸의 렌즈 대신 이 알이 칸 뒤에 놓이고, 칸을 옮기면 떠오르며 길게 늘어나 흘러갔다가 닿으면 살짝 눌렸다 둥글게 맺힌다. 막대를 손가락으로 끌면 알이 따라온다.
+   움직임 줄이기를 켠 기기에서는 흐르지 않고 바로 옮긴다. 다른 스타일은 지금 렌즈 그대로 */
+:root { --tb-glow: rgba(255,255,255,.55); --dp-bg: color-mix(in srgb, var(--accent) 12%, rgba(255,255,255,.3)); --dp-hi: rgba(255,255,255,.9); --dp-rim: rgba(255,255,255,.7); --dp-gloss: .8; --dp-sh: rgba(0,0,0,.28); }
+:root[data-mode="dark"] { --tb-glow: rgba(255,255,255,.16); --dp-bg: color-mix(in srgb, var(--accent) 16%, rgba(255,255,255,.08)); --dp-hi: rgba(255,255,255,.35); --dp-rim: rgba(255,255,255,.3); --dp-gloss: .25; --dp-sh: rgba(0,0,0,.6); }
+@media (prefers-color-scheme: dark) { :root:not([data-mode="light"]) { --tb-glow: rgba(255,255,255,.16); --dp-bg: color-mix(in srgb, var(--accent) 16%, rgba(255,255,255,.08)); --dp-hi: rgba(255,255,255,.35); --dp-rim: rgba(255,255,255,.3); --dp-gloss: .25; --dp-sh: rgba(0,0,0,.6); } }
+:root[data-style="glass"] .tabs.liquid { touch-action: none; -webkit-user-select: none; user-select: none; }
+:root[data-style="glass"] .tabs.liquid > a { -webkit-user-drag: none; -webkit-touch-callout: none; }
+:root[data-style="glass"] .tabs.liquid :is(button, a).on { background: transparent; box-shadow: none; }
+:root[data-style="glass"] .tabs.liquid::before { content: ""; position: absolute; left: 0; top: var(--dp-t, 4px); width: var(--dp-w, 0px); height: var(--dp-h, 56px); border-radius: 30px; pointer-events: none; will-change: transform; transform-origin: 50% 50%;
+  transform: translateX(var(--dp-x, 0px)) scale(var(--dp-s, 1, 1));
+  background: radial-gradient(34% 13% at 36% 17%, rgba(255,255,255,var(--dp-gloss)), rgba(255,255,255,0) 100%), var(--dp-bg);
+  -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.08); backdrop-filter: blur(2px) saturate(200%) brightness(1.08);
+  box-shadow: inset 0 1.5px 1px var(--dp-hi), inset 0 -1.5px 2px color-mix(in srgb, var(--dp-hi) 40%, transparent), inset 3px 0 4px -3px var(--dp-rim), inset -3px 0 4px -3px var(--dp-rim), inset 0 -8px 14px -10px color-mix(in srgb, var(--accent) 45%, transparent), 0 6px 16px -8px var(--dp-sh); transition: opacity .2s; }
+:root[data-style="glass"] .tabs.liquid.tb-none::before { opacity: 0; }
+:root[data-style="glass"] .tabs.liquid.tb-lift::before { box-shadow: inset 0 2px 1px var(--dp-hi), inset 0 -2px 3px color-mix(in srgb, var(--dp-hi) 50%, transparent), inset 4px 0 6px -3px var(--dp-rim), inset -4px 0 6px -3px var(--dp-rim), 0 14px 26px -10px var(--dp-sh); }
+:root[data-style="glass"] .tabs.liquid :is(button, a) .ic { transition: transform .25s cubic-bezier(.3, 1.6, .5, 1); }
+:root[data-style="glass"] .tabs.liquid :is(button, a).tb-near .ic { transform: scale(1.12); }
+/* 화면이 넘어가는 동안에도 메뉴는 제자리에서 알이 흐르는 모습이 보이게 따로 떼어 둔다(노트가 이미 하는 방식) */
+:root[data-vt][data-style="glass"] .tabs { view-transition-name: tabs; }
+::view-transition-group(tabs) { animation: none; }
+::view-transition-old(tabs) { animation: none; opacity: 0; }
+::view-transition-new(tabs) { animation: none; }
+@media (prefers-reduced-motion: reduce) { :root[data-style="glass"] .tabs.liquid :is(button, a) .ic { transition: none; } }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { :root[data-style="glass"] .tabs { background: color-mix(in srgb, var(--surface) 92%, transparent); } }
 /* 메뉴 위에 붙거나 뜨는 것(안내 글·아래에 붙는 막대)도 떠 있는 높이만큼 올린다 */
 @media (max-width: 999px) {
