@@ -3518,7 +3518,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
     return `${head}<div class="erase-ask"><p class="erase-warn"><b>되돌릴 수 없어요.</b> 탈퇴하면 계정과 아래 기록이 모두 삭제돼요.</p>
       <p class="label">삭제되는 것${KoideTip.btn('공동체의 모임장은 가장 먼저 들어온 분께 넘어가고, 마지막 사람이면 공동체도 지워져요. 관리자 화면의 변경 기록에는 탈퇴 한 줄이 13개월 남아요(기도제목 내용은 없어요).', '삭제되는 것')}</p>
       <ul class="erase-steps">${L.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-      <p class="hint" style="margin-bottom:.2em">지우기 전에 기록을 내려받아 둘 수 있어요.</p><p style="margin:0 0 1em"><button class="link quiet" data-a="backup">기록 저장하기</button></p>
+      <p class="hint" style="margin-bottom:.2em">지우기 전에 기록을 파일로 저장해 둘 수 있어요.</p><p style="margin:0 0 1em"><button class="link quiet" data-a="backup">기록 저장하기</button></p>
       <p class="label"><label for="ad-why">${D0.whyLabel}</label>${KoideTip.btn(D0.whyTip, D0.whyLabel)}</p>
       <select id="ad-why" class="field">${D0.whyOptions(A.why)}</select>
       <label class="label" for="ad-t">확인하려면 "탈퇴"라고 써 주세요</label>

@@ -1006,6 +1006,10 @@ details[open] > :not(summary) { animation: reveal .22s ease-out; }
 .mrow > .ic, .mrow > .ops-chev { color: var(--ink-2); flex: none; }
 .mrow[aria-expanded="true"] .ops-chev { transform: rotate(180deg); }
 .help-page, .acct-page { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.acct-page > .card { margin: 0; }
+.ad-rec { margin: 0 0 1em; font-size: .9em; }   /* 탈퇴 화면 기록 저장 줄: 디다코처럼 한 줄에 하나, 밑줄 있는 조용한 링크 */
+.ad-rec .link { font-size: 1em; text-decoration: underline; text-underline-offset: 2px; min-height: 0; padding: 2px 0; }
+.acct-page .more-out { margin: 8px auto 0; min-height: 44px; padding: 0 16px; font-size: .9375em; font-weight: 500; }   /* 로그아웃·탈퇴 줄: 디다코 .logout과 같은 크기·간격 */   /* 카드 사이 12px, 제목과 첫 카드 사이 12px(디다코 계정과 동기화와 같다, 2026-12-14) */
 /* 하위 페이지(코이데 소개·사용법·의견 보내기·계정과 동기화·계정 탈퇴)는 노트와 같은 640px 한 줄을 가운데에 둔다(--w-page, 디다코 교회·공동체와 같다). 뒤로 가기 줄과 제목도 같은 줄 안에 든다. 첫 화면(탭 화면)은 1160px 두 칸 그대로 */
 #main[data-narrow] { max-width: var(--w-page); }
 .help-page .plain { margin: 0; line-height: 1.65; word-break: keep-all; }
@@ -1981,6 +1985,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
   // 첫 접속 걸음의 그림(공용 .fl-wait-ic·.fl-done-mark·.fl-ok 안에 넣는다, 2026-12-14)
   const FL_CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
   const FL_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg>';
+  const notYet = e => CHURCHSB && e.code === 'bad' && /편성에서 우리 가정을 찾지 못했어요|는 지금 닫혀 있어요|교역자 목록에서 빠졌어요/.test(e.message || '') && !!(S.me && S.me.link && S.me.link.status === '연결');
   const flFoot = () => `<p class="fl-foot">${connecting() || CHURCHSB ? '<button data-act="tonote">코이데 노트로 돌아가기</button>' : ''}<button data-act="logout">로그아웃</button></p>`;
   const flBack = (act, v, label) => `<button class="fl-back" data-act="${act}"${v ? ` data-v="${v}"` : ''}>${ICON.chevL}${label || '뒤로'}</button>`;
   const ICON = {
@@ -2097,7 +2102,13 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
     // 계정 탈퇴를 마친 뒤: 앱 화면(탭·내 기록)은 이미 내렸다. 여기서 처음 화면으로 나간다
     acctdone: () => `<div class="fl-done"><span class="fl-done-mark">${FL_CHECK}</span><h1>탈퇴했어요</h1><p>함께해 주셔서 고마워요.</p>
       <button class="btn" data-act="acctdelhome">처음 화면으로</button></div>`,
-    error: () => `<h1>${S.err && /편성에서 우리 가정을 찾지 못했어요/.test(S.err.message || '') ? '지금은 사랑방 편성에 없어요' : '잠시 문제가 생겼어요'}</h1><p class="hint">${esc(S.err && S.err.message)}</p><button class="btn" data-act="retry">다시 불러오기</button>`,
+    // 아직 열리지 않았어요(21, 2026-12-14 디다코와 같은 모양): 연결은 됐는데 올해 편성에 없거나 부서가 닫혀 들어올 수 없을 때. 서버가 준 까닭을 그대로 보여 준다
+    error: () => S.err && notYet(S.err) ? `${steps(4)}<p class="eyebrow">${esc((S.me && S.me.familyName) || '')}</p><h1>아직 열리지 않았어요</h1>
+      <p>${esc(String(S.err.message || '').replace(/^bad:\s*/, ''))}</p>
+      <button class="btn wide" data-act="retry">승인됐는지 다시 확인</button>
+      <p class="fl-go"><a href="note.html${DEMO_LINK ? '?demo' : ''}">기다리는 동안 노트 쓰기 ›</a></p>
+      <p class="fl-foot"><button data-act="logout">로그아웃</button></p>`
+      : `<h1>잠시 문제가 생겼어요</h1><p class="hint">${esc(S.err && S.err.message)}</p><button class="btn" data-act="retry">다시 불러오기</button>`,
     // 첫 화면(로그인 전): 시작 화면의 매듭이 이어지는 머리, 카카오로 시작하기, 짧은 소개 세 줄, 다른 방법, 이름의 뜻
     login: () => `<div class="welcome">
       <section class="wl-hero">
@@ -2115,7 +2126,8 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
           <button class="choice" data-act="login" data-v="한기쁨">데모: 한기쁨으로 들어가기 (청장년부 목사님)</button>
           <button class="choice" data-act="login" data-v="최운영">데모: 최운영으로 들어가기 (운영 지원 · 가정 없음)</button></div>`
         : `${CHURCHSB ? sbLoginButtons() : `<button class="kakao" data-act="login">${ICON.bubble}카카오로 시작하기</button>`}
-          ${frontDoor() && lsGet(DOOR) ? '<button class="link" data-act="tonote">‹ 코이데 노트로 시작하기</button>' : ''}${iosSafari() ? '<p class="hint">아이폰에서 \'접속 정보를 확인해 주세요\'가 나오면, 카톡 채팅방에서 이 링크를 눌러 열거나 비공개 릴레이를 꺼 주세요.</p>' : ''}`}
+          ${frontDoor() && lsGet(DOOR) ? '<button class="link" data-act="tonote">‹ 코이데 노트로 시작하기</button>' : ''}${iosSafari() ? '<p class="hint">아이폰에서 \'접속 정보를 확인해 주세요\'가 나오면, 카톡 채팅방에서 이 링크를 눌러 열거나 비공개 릴레이를 꺼 주세요.</p>' : ''}
+          <p class="hint wl-once">처음 한 번만 로그인하면 돼요.<br>초대 링크를 받았다면 그 링크로 열어 주세요.</p>`}
         ${INTRO_VIDEO_ON ? '<button class="btn ghost wl-play" data-act="ividw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>코이데 소개 영상</button>' : ''}
       </section>
       <ul class="wl-feat">
@@ -5251,13 +5263,13 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
         <div class="actions"><button class="btn small ghost" data-act="acctdelback">돌아가기</button></div></section>`;
     }
     const L = A.res.lines || [];
-    const exp = [CHURCHSB ? `<button class="link quiet" data-act="myexport">${solo() ? '내' : '우리 가정'} 기록 내려받기</button>` : '',
+    const exp = [CHURCHSB ? `<button class="link quiet" data-act="myexport">${solo() ? '내' : '우리 가정'} 기록 저장하기</button>` : '',
       KOINONIA ? '<button class="link quiet" data-act="acctdelcomm">공동체 내 기도제목 내려받기</button>' : '',
-      '<a class="link quiet" href="note.html">코이데 노트 열기</a>'].filter(Boolean).map(x => `<span style="display:block">${x}</span>`).join('');
+      '<a class="link quiet" href="note.html">코이데 노트에서 기록 저장하기</a>'].filter(Boolean).map(x => `<span style="display:block">${x}</span>`).join('');
     return `${head}<div class="erase-ask"><p class="erase-warn"><b>되돌릴 수 없어요.</b> 탈퇴하면 계정과 아래 기록이 모두 삭제돼요.</p>
       <div class="tip-line"><p class="label">삭제되는 것</p>${KoideTip.btn('공동체의 모임장은 가장 먼저 들어온 분께 넘어가고, 마지막 사람이면 공동체도 지워져요. 관리자 화면의 변경 기록에는 탈퇴 한 줄이 13개월 남아요(기도제목 내용은 없어요).', '삭제되는 것')}</div>
       <ul class="erase-steps">${L.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-      <p class="hint" style="margin-bottom:.2em">지우기 전에 기록을 내려받아 둘 수 있어요.</p><p class="fam-rec" style="margin:0 0 1em">${exp}</p>
+      <p class="hint" style="margin-bottom:.2em">지우기 전에 기록을 파일로 저장해 둘 수 있어요.</p><p class="ad-rec">${exp}</p>
       <div class="tip-line"><label class="label" for="ad-why">${D.whyLabel}</label>${KoideTip.btn(D.whyTip, D.whyLabel)}</div>
       <select id="ad-why" class="field">${D.whyOptions(A.why)}</select>
       <label class="label" for="ad-t">확인하려면 "탈퇴"라고 써 주세요</label>
