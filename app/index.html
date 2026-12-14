@@ -2150,11 +2150,11 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
     cintro: () => {
       const I = S.cin || {}, TRIAL = '지금은 시범 운영 중이에요. 신청을 받아 두고, 준비되는 대로 열어 드려요.';
       const role = (title, img, alt, h, items) => `<div class="ci-role"><div><h3 class="ci-h3">${title}</h3><ul class="ci-list">${items.map(t => `<li>${t}</li>`).join('')}</ul></div><img class="ci-shot" src="intro/${img}.webp" alt="${alt}" width="420" height="${h}" loading="lazy"></div>`;
-      // 고른 바로 아래에 붙는 다음 걸음(2026-12-14, ux-common 103번): 안내 한 줄과 넓은 단추. 신청 스위치가 꺼져 있으면 단추 없이 한 줄만
-      const next = (p, btn) => `<div class="fl-next"><p>${p}</p>${btn || ''}</div>`;
+      // 고른 바로 아래에 붙는 다음 걸음(2026-12-14, ux-common 103번): 카드 틀 없이 넓은 단추만(교역자는 글도 없이). 신청 스위치가 꺼져 있으면 단추 없이 한 줄만
+      const next = (p, btn) => `<div class="fl-next">${p ? `<p>${p}</p>` : ''}${btn || ''}</div>`;
       const apBox = I.pick !== 'staff' || !I.open ? null : I.mine ? ''
-        : !I.auth ? next('신청서는 로그인한 뒤에 써요.', '<button class="btn" data-act="capplylogin">로그인하고 신청하기</button>')
-        : next('신청서는 5분이면 써요. 코이데가 확인한 뒤 연락드려요.', '<button class="btn" data-act="capplyform">신청서 쓰기</button>');
+        : !I.auth ? next('', '<button class="btn" data-act="capplylogin">로그인하고 신청하기</button>')
+        : next('', '<button class="btn" data-act="capplyform">신청서 쓰기</button>');
       const M = I.mine, mineCard = !M ? '' : M.status === '대기'
         ? `<section class="card ci-card"><h2 class="ci-h2">신청을 받았어요</h2><p style="margin:0;word-break:keep-all">${esc(M.name)}, ${esc(M.at)}에 신청했어요. 코이데가 확인한 뒤 적어 주신 연락처로 연락드려요.</p>
           ${I.cancelAsk ? `<p style="margin:0;word-break:keep-all">신청서를 취소하면 적어 주신 내용이 바로 지워져요.</p><div class="actions"><button class="btn small ghost" data-act="capplycancel" ${S.busy ? 'disabled' : ''}>취소하기</button><button class="link" data-act="capplycancelno">아니요</button></div>`
