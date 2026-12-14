@@ -402,8 +402,6 @@ body.wbig-open { overflow: hidden; }
 .edit-foot { display: flex; justify-content: space-between; align-items: center; margin-top: .4em; font-size: .78em; color: var(--ink-2); }
 .wait { display: flex; align-items: center; gap: .6em; background: var(--accent-soft); border-radius: 12px; padding: .9em 1em; font-weight: 600; margin: 12px 0; }
 .wait small { display: block; font-weight: 400; color: var(--ink-2); font-size: .875em; margin-top: .15em; }
-.wait-links { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .3em 1.2em; margin: 1.2em 0 0; font-size: .92em; }
-.wait-links .link { display: inline-flex; align-items: center; align-self: center; min-height: 36px; padding: 0 .1em; font-size: .88em; line-height: 1.3; text-decoration: none; }
 .tabs button { background: none; border: 0; color: var(--ink-2); display: grid; place-items: center; padding: .55em 0; min-height: 56px; cursor: pointer; position: relative; }
 /* 기도하기 시작 화면 */
 .seg { display: grid; grid-template-columns: repeat(var(--n, 3), 1fr); gap: 3px; padding: 3px; background: var(--surface-2); border-radius: 12px; margin-top: 6px; }
@@ -1174,13 +1172,7 @@ details[open] > :not(summary) { animation: reveal .22s ease-out; }
 .ci-shot { display: block; width: 100%; max-width: 240px; height: auto; margin: 0 auto; border: 1px solid var(--line); border-radius: 14px; }
 @media (min-width: 600px) { .ci-role { flex-direction: row; align-items: flex-start; justify-content: space-between; } .ci-shot { flex: none; width: 200px; margin: 0; } }
 .ci-note { margin: .6em 0 0; font-size: .92em; word-break: keep-all; }
-.ci-trial { margin: 14px 0 0; word-break: keep-all; }
-.ci-box { margin: 0 0 12px; }
-.ci-box p { margin: 0; word-break: keep-all; }
-.ci-box .link { margin-top: .4em; }
 .cc-nocode { margin: 1.2em 0 0; text-align: center; }
-.cc-foot { margin-top: 2em; }
-.ci-foot { margin: 8px 0 0; text-align: center; font-size: .88em; color: var(--ink-2); }
 /* 작은 글씨 안에 또 작은 글씨가 들어가 겹쳐 작아지는 곳 */
 .chip-btn small, .edit-foot .state, .edit-foot .link { font-size: .93em; }
 .ps-list li span:last-child { font-size: .85em; }
@@ -1388,7 +1380,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
   }
   async function peekCode(v) {
     S.busy = true; render();
-    try { S.cc.peek = await (CHURCHSB ? api('churchPeek', { code: v }) : hubApi('peek', { code: v })); } catch (e) { if (e.code !== 'login') toast(e.message); }
+    try { S.cc.peek = await (CHURCHSB ? api('churchPeek', { code: v }) : hubApi('peek', { code: v })); } catch (e) { if (e.code !== 'login') S.cc.err = e.message; }   // 틀린 코드는 칸 아래에 남긴다(디다코와 같다, 2026-12-14)
     S.busy = false; render();
   }
   // 그 교회 서버로: 서버 주소를 적고, 확인증으로 로그인한 뒤 평소처럼 연다
@@ -1633,6 +1625,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
   }
   // quiet: 기억해 둔 화면을 보여 주는 중이라 "불러오는 중"이나 오류 화면으로 바꾸지 않는다
   async function refreshMe(quiet) {
+    const fromWait = S.fromWait; S.fromWait = false;   // 기다림 화면의 [승인됐는지 다시 확인]에서 왔는지(승인됐으면 '함께하게 되었어요'를 한 번 보인다)
     try {
       let r;
       // start가 없는 예전 서버 코드여도 열리게 예전 방식(me → month)으로 이어 간다
@@ -1676,7 +1669,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
       if (!S.me.link) {
         // 초대 링크(소그룹·부서)나 '공동체에 연결하기'로 오지 않았으면 혼자 시작한 사람: 기도 노트가 첫 화면이다
         //  (2026-10-27) 교회 코드로 막 들어온 사람은 공동체로 시작할지, 기도 노트만 쓸지 먼저 고른다(startpick). 한 번만 묻는다
-        if (!CHURCHSB && !r.join && !connecting() && S.pickStart) { S.pickStart = false; S.view = 'startpick'; }
+        if (!r.join && !connecting() && S.pickStart) { S.pickStart = false; S.view = 'startpick'; }   // 교회 길(Supabase)에서도 묻는다(2026-12-14, 디다코와 같다)
         else if (!CHURCHSB && !r.join && !connecting()) { if (window.koideSpace) window.koideSpace.going('note'); location.replace('note.html' + (SC ? location.search : DEMO_LINK ? '?demo' : '')); return; }
         else {
           // 부서를 모르는 예전 서버면 사랑방 목록을 부서 하나로 본다
@@ -1695,7 +1688,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
       }
       else if (S.me.link.status === '요청') S.view = 'wait';
       else if (S.grp) { /* 모임 화면을 보는 중이면 내 소그룹 화면은 돌아갈 때 쓴다 */ S.home = r.month || S.home; }
-      else { const m = r.month || await api('month'); if (!waiting) S.month = m; S.view = 'app'; trackOpen(); }
+      else { const m = r.month || await api('month'); if (!waiting) S.month = m; if (fromWait) S.view = 'linked'; else { S.view = 'app'; trackOpen(); } }
     } catch (e) {
       if (e.code === 'login') return;
       if (quiet) return oops(e);
@@ -1985,6 +1978,11 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
     candle: "<span class=\"h-ic\" aria-hidden=\"true\"><svg viewBox=\"0 0 64 64\"><path d=\"M32 3C24 13 20 19 20 25a12 12 0 0 0 24 0c0-6-4-12-12-22Z\" fill=\"#EDC47C\" stroke=\"currentColor\" stroke-width=\"3.5\" stroke-linejoin=\"round\"/><path d=\"M32 15c-4 5-6 8-6 12a6 6 0 0 0 12 0c0-4-2-7-6-12Z\" fill=\"#FFF1CF\"/><path d=\"M32 32v7\" stroke=\"currentColor\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><path d=\"M17 40c0-4 4-6 8-6h14c4 0 8 2 8 6v17c0 3-3 5-7 5H24c-4 0-7-2-7-5V40Z\" fill=\"currentColor\" fill-opacity=\".10\" stroke=\"currentColor\" stroke-width=\"3.7\" stroke-linejoin=\"round\"/><path d=\"M17 41c4-2 6 0 8 4 2 5 6 5 8 0 2-4 5-5 8-3 2 1 4 1 6-1\" stroke=\"currentColor\" stroke-width=\"3.1\" stroke-linecap=\"round\"/></svg></span>",
     bible: "<span class=\"h-ic\" aria-hidden=\"true\"><svg viewBox=\"0 0 64 64\"><path d=\"M4 14c11-5 21-5 28 2 7-7 17-7 28-2v39c-11-4-21-4-28 3-7-7-17-7-28-3V14Z\" fill=\"currentColor\" fill-opacity=\".24\" stroke=\"currentColor\" stroke-width=\"3.7\" stroke-linejoin=\"round\"/><path d=\"M7 9c9-4 18-3 25 4 7-7 16-8 25-4v39c-9-3-18-2-25 5-7-7-16-8-25-5V9Z\" fill=\"currentColor\" fill-opacity=\".08\" stroke=\"currentColor\" stroke-width=\"3.7\" stroke-linejoin=\"round\"/><path d=\"M32 13v40\" stroke=\"currentColor\" stroke-width=\"3.1\" stroke-linecap=\"round\"/><path d=\"M13 20c5-1 9 0 13 2M13 29c5-1 9 0 13 2M13 38c5-1 9 0 13 2M38 22c4-2 8-3 13-2M38 31c4-2 8-3 13-2M38 40c4-2 8-3 13-2\" stroke=\"currentColor\" stroke-opacity=\".65\" stroke-width=\"2.8\" stroke-linecap=\"round\"/></svg></span>"
   };
+  // 첫 접속 걸음의 그림(공용 .fl-wait-ic·.fl-done-mark·.fl-ok 안에 넣는다, 2026-12-14)
+  const FL_CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
+  const FL_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg>';
+  const flFoot = () => `<p class="fl-foot">${connecting() || CHURCHSB ? '<button data-act="tonote">코이데 노트로 돌아가기</button>' : ''}<button data-act="logout">로그아웃</button></p>`;
+  const flBack = (act, v, label) => `<button class="fl-back" data-act="${act}"${v ? ` data-v="${v}"` : ''}>${ICON.chevL}${label || '뒤로'}</button>`;
   const ICON = {
     bubble: '<svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M9 2.2c-4.1 0-7.4 2.6-7.4 5.8 0 2.1 1.4 3.9 3.5 4.9l-.8 2.9c-.1.3.2.5.4.3l3.4-2.3h.9c4.1 0 7.4-2.6 7.4-5.8S13.1 2.2 9 2.2z"/></svg>',
     home: svg('<path d="M2.5 7.5L8 3l5.5 4.5V13a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/><path d="M6.5 14V10h3v4"/>'),
@@ -2097,8 +2095,8 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
   const VIEWS = {
     loading: () => '<p class="loading">불러오는 중…</p>',
     // 계정 탈퇴를 마친 뒤: 앱 화면(탭·내 기록)은 이미 내렸다. 여기서 처음 화면으로 나간다
-    acctdone: () => `<section class="card" style="margin-top:24px"><h1>탈퇴했어요</h1><p class="plain">함께해 주셔서 고마워요.</p>
-      <div class="actions"><button class="btn" data-act="acctdelhome">처음 화면으로</button></div></section>`,
+    acctdone: () => `<div class="fl-done"><span class="fl-done-mark">${FL_CHECK}</span><h1>탈퇴했어요</h1><p>함께해 주셔서 고마워요.</p>
+      <button class="btn" data-act="acctdelhome">처음 화면으로</button></div>`,
     error: () => `<h1>${S.err && /편성에서 우리 가정을 찾지 못했어요/.test(S.err.message || '') ? '지금은 사랑방 편성에 없어요' : '잠시 문제가 생겼어요'}</h1><p class="hint">${esc(S.err && S.err.message)}</p><button class="btn" data-act="retry">다시 불러오기</button>`,
     // 첫 화면(로그인 전): 시작 화면의 매듭이 이어지는 머리, 카카오로 시작하기, 짧은 소개 세 줄, 다른 방법, 이름의 뜻
     login: () => `<div class="welcome">
@@ -2152,28 +2150,31 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
     cintro: () => {
       const I = S.cin || {}, TRIAL = '지금은 시범 운영 중이에요. 신청을 받아 두고, 준비되는 대로 열어 드려요.';
       const role = (title, img, alt, h, items) => `<div class="ci-role"><div><h3 class="ci-h3">${title}</h3><ul class="ci-list">${items.map(t => `<li>${t}</li>`).join('')}</ul></div><img class="ci-shot" src="intro/${img}.webp" alt="${alt}" width="420" height="${h}" loading="lazy"></div>`;
-      // 신청 스위치가 켜져 있을 때만(I.open) 새 갈래. 꺼져 있고 내 신청도 없으면 아래 옛 글 그대로(A단계와 글자 하나 다르지 않다)
+      // 고른 바로 아래에 붙는 다음 걸음(2026-12-14, ux-common 103번): 안내 한 줄과 넓은 단추. 신청 스위치가 꺼져 있으면 단추 없이 한 줄만
+      const next = (p, btn) => `<div class="fl-next"><p>${p}</p>${btn || ''}</div>`;
       const apBox = I.pick !== 'staff' || !I.open ? null : I.mine ? ''
-        : !I.auth ? '<div class="notice ci-box"><p>신청서는 로그인한 뒤에 써요. 구글이나 카카오로 로그인하면 이 화면으로 돌아와요.</p><div class="ci-note"><button class="btn small" data-act="capplylogin">로그인하고 신청하기</button></div></div>'
-        : '<div class="notice ci-box"><p>신청서는 5분이면 써요. 코이데가 확인한 뒤 적어 주신 연락처로 연락해요.</p><div class="ci-note"><button class="btn small" data-act="capplyform">신청서 쓰기</button></div></div>';
+        : !I.auth ? next('신청서는 로그인한 뒤에 써요.', '<button class="btn" data-act="capplylogin">로그인하고 신청하기</button>')
+        : next('신청서는 5분이면 써요. 코이데가 확인한 뒤 연락드려요.', '<button class="btn" data-act="capplyform">신청서 쓰기</button>');
       const M = I.mine, mineCard = !M ? '' : M.status === '대기'
-        ? `<section class="card ci-card"><h2 class="ci-h2">신청을 받았어요</h2><p style="margin:0;word-break:keep-all">${esc(M.name)} · ${esc(M.at)}에 신청했어요. 코이데가 확인한 뒤 적어 주신 연락처로 연락드려요.</p>
+        ? `<section class="card ci-card"><h2 class="ci-h2">신청을 받았어요</h2><p style="margin:0;word-break:keep-all">${esc(M.name)}, ${esc(M.at)}에 신청했어요. 코이데가 확인한 뒤 적어 주신 연락처로 연락드려요.</p>
           ${I.cancelAsk ? `<p style="margin:0;word-break:keep-all">신청서를 취소하면 적어 주신 내용이 바로 지워져요.</p><div class="actions"><button class="btn small ghost" data-act="capplycancel" ${S.busy ? 'disabled' : ''}>취소하기</button><button class="link" data-act="capplycancelno">아니요</button></div>`
           : '<div class="actions"><button class="link" data-act="capplycancelask">신청 취소</button></div>'}</section>`
-        : M.status === '만듦' && M.app === 'didako'
-          ? `<section class="card ci-card"><h2 class="ci-h2">교회가 만들어졌어요</h2><p style="margin:0;word-break:keep-all">${esc(M.churchName)}는 디다코 앱에서 신청한 교회예요. 디다코 앱에서 첫 관리자로 시작해 주세요.</p></section>`
-        : M.status === '만듦'
-          ? `<section class="card ci-card"><h2 class="ci-h2">교회가 만들어졌어요</h2>${I.closed
-            ? `<p style="margin:0;word-break:keep-all">${esc(M.churchName)}가 만들어졌어요. 지금은 시범 운영 중이라 문이 닫혀 있어요. 문이 열리면 이 화면에서 첫 관리자로 시작할 수 있어요.</p>`
-            : `<p style="margin:0;word-break:keep-all">${esc(M.churchName)}의 첫 교회 관리자로 시작할 수 있어요. 시작하면 부서와 사랑방을 만들고 초대 링크나 교회 코드를 나눠 줘요.</p><div class="actions"><button class="btn wide" data-act="capplyclaim" ${S.busy ? 'disabled' : ''}>첫 관리자로 시작하기</button></div>`}</section>`
+        // 교회가 만들어졌어요(10): 눈에 띄는 카드 하나, 글은 한 줄. 무엇을 하게 되는지는 ⓘ에
+        : M.status === '만듦' ? `<section class="fl-hero"><h2><span class="fl-ok">${FL_CHECK}</span>교회가 만들어졌어요${KoideTip.btn('시작하면 부서와 사랑방을 만들고 초대 링크나 교회 코드를 나눠 줘요.', '교회가 만들어졌어요')}</h2>${M.app === 'didako'
+            ? `<p>${esc(M.churchName)}는 디다코 앱에서 신청한 교회예요. 디다코 앱에서 첫 관리자로 시작해 주세요.</p>`
+            : I.closed ? `<p>${esc(M.churchName)}의 첫 관리자로 시작해요. 문이 열리면 여기서 시작할 수 있어요.</p>`
+            : `<p>${esc(M.churchName)}의 첫 관리자로 시작해요.</p><button class="btn" data-act="capplyclaim" ${S.busy ? 'disabled' : ''}>첫 관리자로 시작하기</button>`}</section>`
           : `<section class="card ci-card"><h2 class="ci-h2">이번에는 열어 드리지 못했어요</h2>${M.reason ? `<p style="margin:0;word-break:keep-all">사유: ${esc(M.reason)}</p>` : ''}<p style="margin:0;word-break:keep-all">궁금한 점은 koinobia.admin@gmail.com 으로 물어봐 주세요.</p>${I.open && I.auth ? '<div class="actions"><button class="btn small" data-act="capplyform">다시 신청하기</button></div>' : ''}</section>`;
-      const box = apBox != null ? apBox : I.pick === 'staff' ? '<div class="notice ci-box"><p>신청서는 곧 이 앱에서 받을 수 있어요.</p></div>'
-        : I.pick === 'member' ? `<div class="notice ci-box"><p>코이데 교회는 교역자가 신청해요. 아래 링크를 우리 교회 교역자에게 보내 주세요.</p><button class="link" data-act="cinfocopy">링크 복사</button>${copyNote('cinfo', cinfoText())}</div>` : '';
-      return `<div class="ci">${I.closed ? `<div class="notice ci-band" role="status">${TRIAL}</div>` : ''}
+      const box = apBox != null ? apBox : I.pick === 'staff' ? next('신청서는 곧 이 앱에서 받을 수 있어요.')
+        : I.pick === 'member' ? next('코이데 교회는 교역자가 신청해요. 이 링크를 우리 교회 교역자에게 보내 주세요.', `<button class="btn ghost" data-act="cinfocopy">링크 복사</button>${copyNote('cinfo', cinfoText())}`) : '';
+      const pick = (v, b, sub) => `<button class="choice" data-act="cintropick" data-v="${v}" aria-pressed="${I.pick === v}"><b>${b}</b><small class="choice-sub">${sub}</small></button>`;
+      return `<div class="ci">${I.closed ? `<div class="notice ci-band" role="status">${TRIAL}</div>` : I.auth ? flBack('cintroccode', '', '교회 코드') : ''}
       <p class="eyebrow">코이데 교회</p><h1>코이데 교회</h1>
       <p class="ci-sub">부서와 사랑방 단위로 가정의 기도제목을 매달 모으고, 함께 기도하는 교회용 공간</p>${mineCard}
+      <div class="choices start-pick">${pick('staff', '교역자예요', '신청하기')}${pick('member', '성도예요', '교역자에게 알리기')}</div>
+      ${box}
       <section class="card ci-card"><h2 class="ci-h2">역할별로 하는 일</h2>
-        ${role('회원(가정)', 'member', '회원 홈 화면: 지금 함께 기도할 가정과 기도했어요 단추', 420, ['매달 우리 가정 기도제목 쓰기. 항목마다 공개 범위 고르기(사랑방 공개 · 부서 공개 · 리더·목사님 · 우리 가정만)', '사랑방 가정을 한 집씩 넘기며 기도하고 <b>기도했어요</b>', '지난 기록 돌아보기, 내 기록 내려받기'])}
+        ${role('회원(가정)', 'member', '회원 홈 화면: 지금 함께 기도할 가정과 기도했어요 단추', 420, ['매달 우리 가정 기도제목 쓰기. 항목마다 공개 범위 고르기(사랑방 공개, 부서 공개, 리더·목사님, 우리 가정만)', '사랑방 가정을 한 집씩 넘기며 기도하고 <b>기도했어요</b>', '지난 기록 돌아보기, 내 기록 내려받기'])}
         ${role('리더', 'leader', '리더의 사랑방 현황 화면: 이번 달 손본 가정 수와 월별 추이', 909, ['이번 달에 기도제목을 손본 가정과 지난달 그대로인 가정 보기, 안부 문구 복사', '사랑방 연결 신청 승인'])}
         ${role('목사님·교역자', 'pastor', '목사님 홈 화면: 사랑방과 가정 수, 사랑방별 이번 달 현황', 909, ['부서 전체와 사랑방별 이번 달 현황', '돌봄이 필요한 가정 신호, 기도 주제 흐름', "'리더·목사님'으로 쓴 기도제목 보기"])}
         ${role('관리자', 'admin', '관리 화면: 사랑방·가정 수, 할 일, 사랑방과 가정 편성', 909, ['부서·사랑방 편성, 연도 개편, 결혼한 가정 합치기, 다른 부서로 옮기기', '변경 기록(13개월 보관), 의견함, 개인정보 요청 처리, 엑셀 내려받기'])}
@@ -2184,23 +2185,16 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
         <ol class="ci-steps"><li>교역자가 신청해요: 지역, 교회 이름, 교단, 대표 목사님, 연락처, 대략 인원, 교회 소개 주소(선택)</li><li>코이데가 확인한 뒤 연락해요. 교회가 만들어지면 신청한 분이 첫 교회 관리자가 돼요</li><li>관리자가 부서와 사랑방을 만들고 초대 링크나 교회 코드를 나눠 줘요</li></ol>
         <p class="ci-note">성도는 직접 신청할 수 없어요. 이 안내의 링크를 교역자에게 전해 주세요.</p></section>
       <section class="card ci-card"><h2 class="ci-h2">이용료</h2>
-        <ul class="ci-list"><li>시범 기간: 무료</li><li>정식 출시 뒤: 50명이 넘는 교회는 유료. 금액은 시범 교회 의견을 듣고 정해요</li></ul></section>
-      ${I.closed ? '' : `<p class="ci-trial"><b>지금은 시범 운영 중이에요.</b> 신청을 받아 두고, 준비되는 대로 열어 드려요.</p>`}
-      <div class="choices start-pick">
-        <button class="choice" data-act="cintropick" data-v="staff"><b>교역자예요</b><small class="choice-sub">신청하기</small></button>
-        <button class="choice" data-act="cintropick" data-v="member"><b>성도예요</b><small class="choice-sub">교역자에게 알리기</small></button>
-      </div>
-      ${box}
-      <p class="ci-foot">${I.closed ? '<button class="link" data-act="logout">다른 계정으로 로그인</button>'
-        : I.auth ? '<button class="link" data-act="cintroccode">교회 코드 넣기</button>'
-        : '이미 교회 코드나 초대 링크가 있어요 · <button class="link" data-act="cintrologin">로그인</button>'}</p></div>`;
+        <p style="margin:0;word-break:keep-all">현재는 시범 기간이라 모두 무료입니다. 시범 기간이 끝나면 교회 규모에 따라 이용료가 책정될 수 있습니다.</p></section>
+      ${I.closed ? '<p class="fl-foot"><button data-act="logout">다른 계정으로 로그인</button></p>'
+        : I.auth ? '' : '<p class="fl-foot"><button data-act="cintrologin">교회 코드나 초대 링크가 있으면 로그인</button></p>'}</div>`;
     },
     // 교회 신청서(capply, 035): 교역자가 안내 화면에서 눌러 온다. 입력값은 S.capply.draft에 담아 오류가 나도 지워지지 않는다
     capply: () => {
       const D = (S.capply && S.capply.draft) || {}, v = k => esc(D[k] || ''), sizes = ['30명 이하', '31~50명', '51~100명', '101~300명', '301명 이상'];
-      return `<p class="eyebrow">코이데 교회 신청</p><h1>교회 신청서</h1>
+      return `${flBack('capplyback', '', '교회 안내')}<p class="eyebrow">코이데 교회 신청</p><h1>교회 신청서</h1>
       <p class="hint">교역자가 써 주세요. 코이데가 확인한 뒤 연락드려요.</p>
-      <form class="plain-form" data-form="capply">
+      <form data-form="capply">
         <label class="f" for="ca-region">지역</label><input id="ca-region" class="field" name="region" required maxlength="20" placeholder="예) 서울 강동구" autocomplete="off" value="${v('region')}">
         <label class="f" for="ca-name">교회 이름</label><input id="ca-name" class="field" name="name" required maxlength="40" autocomplete="off" value="${v('name')}">
         <div class="tip-line"><label class="f" for="ca-denom">교단</label>${KoideTip.btn("교단이 없으면 '독립'이라고 써 주세요.", '교단')}</div><input id="ca-denom" class="field" name="denom" required maxlength="20" list="capply-denoms" autocomplete="off" value="${v('denom')}">
@@ -2208,85 +2202,95 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
         <label class="f" for="ca-pastor">대표 목사님</label><input id="ca-pastor" class="field" name="pastor" required maxlength="20" autocomplete="off" value="${v('pastor')}">
         <label class="f" for="ca-contact">연락처 (전화번호 또는 이메일)</label><input id="ca-contact" class="field" name="contact" required maxlength="60" autocomplete="off" value="${v('contact')}">
         <label class="f" for="ca-size">대략 인원</label><select id="ca-size" class="field" name="size" required><option value="">고르기</option>${sizes.map(x => `<option value="${x}"${D.size === x ? ' selected' : ''}>${x}</option>`).join('')}</select>
-        <label class="f" for="ca-site">교회 소개 주소 · 선택</label><input id="ca-site" class="field" name="site" type="url" inputmode="url" maxlength="200" placeholder="https://" autocomplete="off" value="${v('site')}">
+        <label class="f" for="ca-site">교회 소개 주소 (선택)</label><input id="ca-site" class="field" name="site" type="url" inputmode="url" maxlength="200" placeholder="https://" autocomplete="off" value="${v('site')}">
         ${FamilyAdminNav.use.html(D.use)}
-        <label class="check grp-ren" style="margin:16px 0;word-break:keep-all"><input type="checkbox" name="agree" required${D.agree ? ' checked' : ''}><span>신청서의 개인정보(교회 이름·대표 목사님·연락처 등)를 신청 확인과 연락에 쓰는 데 동의해요 (필수)<a class="link quiet" href="${PRIVACY_URL}" target="_blank" rel="noopener" style="display:block;margin-top:4px;font-size:.88em">개인정보 처리방침 전체 보기</a></span></label>
+        <label class="check grp-ren" style="margin:16px 0;word-break:keep-all"><input type="checkbox" name="agree" required${D.agree ? ' checked' : ''}><span>신청서의 개인정보(교회 이름·대표 목사님·연락처 등)를 신청 확인과 연락에 쓰고, 교회 이름·지역·교단·대표 목사님은 교회 코드로 들어오는 분께 보여 주는 데 동의해요 (필수)<a class="link quiet" href="${PRIVACY_URL}" target="_blank" rel="noopener" style="display:block;margin-top:4px;font-size:.88em">개인정보 처리방침 전체 보기</a></span></label>
         <button class="btn wide" type="submit" ${S.busy ? 'disabled' : ''}>신청하기</button>
-      </form>
-      <button class="link" data-act="capplyback">뒤로</button>`;
+      </form>`;
     },
     // 교회 코드(카카오 로그인 뒤, 처음 한 번): 코드가 없으면 코이데를 쓸 수 없다. 맞는 코드면 교회 이름을 보여 주고 묻는다
     ccode: () => {
       const C = S.cc || {}, P = C.peek;
-      if (P) return `<p class="eyebrow">교회 코드 ${esc(C.code.toUpperCase())}</p><h1>${esc(P.name)}${P.kind === '테스트' ? ' <span class="own-tag">테스트</span>' : ''}</h1>
-        <p>${P.kind === '테스트' ? '코이데를 미리 써 보는 테스트 공간이에요. 교회의 진짜 기도제목과는 따로예요.' : '이 교회가 맞나요? 들어가면 다음부터는 코드 없이 열려요.'}</p>
+      // 맞는 코드(4): 교회 카드(첫 글자 표, 이름, 대표 목사님·지역·교단)와 들어가기. 교회 정보는 그 교회를 만든 신청서에서 온다(SQL 063, 없으면 줄을 빼요)
+      if (P) {
+        const info = [['대표 목사님', P.pastor], ['지역', P.region], ['교단', P.denom]].filter(x => x[1]);
+        return `${steps(1)}<p class="eyebrow">교회 코드 ${esc(C.code.toUpperCase())}</p><h1>이 교회가 맞나요?${KoideTip.btn('들어가면 다음부터는 코드 없이 열려요.', '이 교회가 맞나요')}</h1>
+        <section class="card fl-church"><span class="fl-church-mark" aria-hidden="true">${esc(Array.from(P.name || '?')[0])}</span><h2>${esc(P.name)}${P.kind === '테스트' ? ' <span class="own-tag">테스트</span>' : ''}</h2>
+          ${P.kind === '테스트' ? '<p class="hint" style="margin:.5em 0 0">코이데를 미리 써 보는 테스트 공간이에요. 교회의 진짜 기도제목과는 따로예요.</p>' : ''}
+          ${info.length ? `<dl class="fl-info">${info.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}</section>
         <button class="btn wide" data-act="ccjoin" ${S.busy ? 'disabled' : ''}>맞아요, 들어가기</button>
-        <button class="link" data-act="ccagain">코드 다시 넣기</button>`;
-      return `<p class="eyebrow">처음 한 번만</p><h1>교회 코드를 넣어 주세요${KoideTip.btn('코드는 교회나 코이데를 소개해 준 분에게 받아요.', '교회 코드')}</h1>
+        <p class="fl-foot"><button data-act="ccagain">코드 다시 넣기</button></p>`;
+      }
+      return `${steps(1)}<p class="eyebrow fl-ok">${FL_CHECK}로그인했어요</p><h1>교회 코드를 넣어 주세요${KoideTip.btn('교회 관리자에게 받은 코드예요.', '교회 코드')}</h1>
         <p>${frontDoor() ? '코이데 교회는 교회 코드가 있어야 들어갈 수 있어요.' : '코이데는 교회 코드가 있어야 쓸 수 있어요.'}</p>
-        <form data-form="churchcode"><input id="cc-a" class="field" required maxlength="20" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="교회 코드" value="${esc(C.code || '')}">
-          <button class="btn wide" type="submit" style="margin-top:12px" ${S.busy ? 'disabled' : ''}>다음</button></form>
+        <form data-form="churchcode"><input id="cc-a" class="field" required maxlength="20" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="교회 코드" aria-label="교회 코드" value="${esc(C.code || '')}">
+          <button class="btn wide" type="submit" style="margin-top:12px" ${S.busy || !(C.code || '').trim() ? 'disabled' : ''}>다음</button>
+          <p class="fl-msg" role="alert">${esc(C.err || '')}</p></form>
         ${CHURCHSB ? '<p class="hint cc-nocode">교회 코드가 없나요? <button class="link" data-act="cintro">코이데 교회 안내 보기</button></p>' : ''}
-        <p class="wait-links cc-foot">${frontDoor() ? '<button class="link quiet" data-act="tonote">코이데 노트로 돌아가기</button>' : ''}<button class="link quiet" data-act="logout">${CHURCHSB ? '다른 계정으로 로그인' : '다른 카카오 계정으로 로그인'}</button></p>`;
+        <p class="fl-foot">${frontDoor() ? '<button data-act="tonote">코이데 노트로 돌아가기</button>' : ''}<button data-act="logout">${CHURCHSB ? '다른 계정으로 로그인' : '다른 카카오 계정으로 로그인'}</button></p>`;
     },
     // 교회에는 들어왔는데 고를 부서·사랑방이 아직 없을 때(코이데 교회 Supabase 길): 교회 관리자가 소그룹을 만들면 이어서 연결한다
     churchjoined: () => `<p class="eyebrow">${esc((S.me && S.me.church && S.me.church.name) || '')}</p><h1>교회에 들어왔어요</h1>
       <p>아직 고를 수 있는 소그룹이 없어요. 교회 관리자가 소그룹을 만들면 이어서 연결할 수 있어요.</p>
       <button class="btn wide" data-act="retry">다시 확인하기</button>
-      <div><button class="link" data-act="tonote">코이데 노트로 가기</button></div>
-      <button class="link" data-act="logout">로그아웃</button>`,
+      <p class="fl-foot"><button data-act="tonote">코이데 노트로 돌아가기</button><button data-act="logout">로그아웃</button></p>`,
     // 어떻게 시작할까요(교회 코드로 막 들어왔고 초대 링크가 없을 때 한 번): 공동체로(부서·소그룹을 골라 연결 신청) 또는 기도 노트만
-    startpick: () => `<p class="eyebrow">${esc(lsGet('koide-church-name') || '처음 한 번만')}</p><h1>어떻게 시작할까요?</h1>
+    startpick: () => `<p class="eyebrow">${esc((S.me && S.me.church && S.me.church.name) || lsGet('koide-church-name') || '처음 한 번만')}</p><h1>어떻게 시작할까요?</h1>
       <div class="choices start-pick">
         <button class="choice" data-act="pickstart" data-v="community"><b>코이데 교회로 시작</b><small class="choice-sub">소그룹 사람들과 기도제목을 나누고 함께 기도해요.</small></button>
         <button class="choice" data-act="pickstart" data-v="note"><b>코이데 노트만 쓰기</b><small class="choice-sub">나만 보는 코이데 노트예요. 코이데 교회에는 나중에 들어갈 수 있어요.</small></button>
-      </div>`,
+      </div>
+      <p class="fl-foot"><button data-act="logout">로그아웃</button></p>`,
     dept: () => `${steps(1)}<p class="eyebrow">처음 한 번만 확인할게요</p><h1>어느 부서인가요?</h1>
       <div class="choices">${(S.depts || []).map(d => `<button class="choice" data-act="pickdept" data-v="${esc(d.id)}">${esc(d.name)}</button>`).join('')}</div>
-      ${connecting() || CHURCHSB ? '<button class="link" data-act="tonote">코이데 노트로 돌아가기</button>' : ''}`,
-    room: () => `${steps(1)}<p class="eyebrow">${dept().name ? esc(dept().name) : '처음 한 번만 확인할게요'}</p><h1>어느 ${esc(grp())}인가요?</h1>
-      <div class="choices">${(S.rooms || []).map(r => `<button class="choice" data-act="pickroom" data-v="${esc(r.id)}">${esc(r.name)}</button>`).join('')}${dept().hasStaff || (dept().staff || []).length ? '<button class="choice new" data-act="staffstart">목사님·장로님으로 들어가기</button>' : ''}</div>
-      ${S.depts && S.depts.length > 1 ? '<button class="link" data-act="back" data-v="dept">뒤로</button>' : connecting() || CHURCHSB ? '<button class="link" data-act="tonote">코이데 노트로 돌아가기</button>' : ''}`,
-    staffpick: () => `${steps(2)}<p class="eyebrow">${esc(dept().name || '')}</p><h1>어느 분이세요?</h1>
+      ${flFoot()}`,
+    room: () => `${S.depts && S.depts.length > 1 ? flBack('back', 'dept') : ''}${steps(1)}<p class="eyebrow">${dept().name ? esc(dept().name) : '처음 한 번만 확인할게요'}</p><h1>어느 ${esc(grp())}인가요?</h1>
+      <div class="choices">${(S.rooms || []).map(r => `<button class="choice" data-act="pickroom" data-v="${esc(r.id)}">${esc(r.name)}</button>`).join('')}${dept().hasStaff || (dept().staff || []).length ? '<button class="choice new" data-act="staffstart">목사님·전도사님·장로님으로 들어가기</button>' : ''}</div>
+      ${flFoot()}`,
+    staffpick: () => `${flBack('back', 'room')}${steps(2)}<p class="eyebrow">${esc(dept().name || '')}</p><h1>어느 분이세요?</h1>
       <div class="choices">${(dept().staff || []).map(s => `<button class="choice" data-act="pickstaff" data-v="${esc(s.id)}">${esc(s.label)}<small class="choice-sub">${esc(s.name)}</small></button>`).join('')}</div>
-      <p class="hint">목록에 없으면 부서 관리자에게 더해 달라고 해 주세요.</p>
-      <button class="link" data-act="back" data-v="room">뒤로</button>`,
+      <p class="hint">목록에 없으면 부서 관리자에게 더해 달라고 해 주세요.</p>`,
     // 이름 쓰기: 소그룹 초대 링크 없이 들어오면 가정 목록 대신 내 이름을 써서 찾는다(교인 명단을 보여 주지 않는다)
     typename: () => { const r = S.rooms.find(x => x.id === S.pick.roomId) || {};
-      return `${steps(2)}<p class="eyebrow">${S.pick.staff ? esc(dept().name || '') + ' · 목사님·장로님' : esc(r.name || '')}</p><h1>내 이름을 써 주세요${KoideTip.btn(S.pick.staff ? '교역자 목록에 있는 이름과 같게 써요. 다른 분들의 이름은 보이지 않아요.' : `${grp()} 명단에 있는 이름과 같게 써요.${solo() ? '' : ' 가정이면 남편이나 아내 중 내 이름이에요.'} 다른 분들의 이름은 보이지 않아요.`, '내 이름')}</h1>
-      <form data-form="typename"><input id="tn-a" class="field" required maxlength="10" autocomplete="name" aria-label="내 이름" value="${esc(S.pick.person || '')}">        <button class="btn wide" type="submit" style="margin-top:12px">다음</button></form>
-      ${S.pick.staff ? '' : `<div class="choices"><button class="choice new" data-act="newfam">${solo() ? '처음 왔어요(새로 신청)' : '새로 온 가정이에요(새 가정 신청)'}</button></div>`}
-      <button class="link" data-act="back" data-v="room">뒤로</button>`; },
+      return `${flBack('back', 'room')}${steps(2)}<p class="eyebrow">${S.pick.staff ? esc(dept().name || '') + ' (목사님·전도사님·장로님)' : esc(r.name || '')}</p><h1>내 이름을 써 주세요${KoideTip.btn(S.pick.staff ? '교역자 목록에 있는 이름과 같게 써요. 다른 분들의 이름은 보이지 않아요.' : `${grp()} 명단에 있는 이름과 같게 써요.${solo() ? '' : ' 가정이면 남편이나 아내 중 내 이름이에요.'} 다른 분들의 이름은 보이지 않아요.`, '내 이름')}</h1>
+      <form data-form="typename"><input id="tn-a" class="field" required maxlength="10" autocomplete="name" aria-label="내 이름" placeholder="예) 김하늘" value="${esc(S.pick.person || '')}">
+        <button class="btn wide" type="submit">다음</button></form>
+      ${S.pick.staff ? '' : `<div class="choices"><button class="choice new" data-act="newfam">${solo() ? '처음 왔어요(새로 신청)' : '새로 온 가정이에요(새 가정 신청)'}</button></div>`}`; },
     family: () => { const r = S.rooms.find(x => x.id === S.pick.roomId);
-      return `${steps(2)}<p class="eyebrow">${esc(r.name)}</p><h1>${solo() ? '내 이름을 골라 주세요' : '우리 가정을 골라 주세요'}</h1>
+      return `${flBack('back', 'room')}${steps(2)}<p class="eyebrow">${esc(r.name)}</p><h1>${solo() ? '내 이름을 골라 주세요' : '우리 가정을 골라 주세요'}</h1>
       <div class="choices">${r.families.map(f => `<button class="choice" data-act="pickfam" data-v="${esc(f.id)}">${esc(f.name)}</button>`).join('')}
-        <button class="choice new" data-act="newfam">${solo() ? '목록에 내 이름이 없어요 · 새로 왔어요' : '목록에 우리 가정이 없어요 · 새로 왔어요'}</button></div>
-      <button class="link" data-act="back" data-v="room">뒤로</button>`; },
+        <button class="choice new" data-act="newfam">${solo() ? '목록에 내 이름이 없어요(새로 왔어요)' : '목록에 우리 가정이 없어요(새로 왔어요)'}</button></div>`; },
     who: () => { const f = famPicked();
-      return `${steps(3)}<p class="eyebrow">${esc(f.name)} 가정</p><h1>누구세요?${KoideTip.btn('우리 가정 안에서 누가 고쳤는지 보여 줄 때 써요.', '누구세요')}</h1>
-      <div class="choices">${f.name.split(' · ').map(n => `<button class="choice" data-act="pickwho" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div>      <button class="link" data-act="back" data-v="${S.pick.staff ? 'staffpick' : 'family'}">뒤로</button>`; },
-    consent: () => `${steps(4)}<p class="eyebrow">${S.pick.newFamily ? (solo() ? '새로 왔어요' : '새 가정 신청') : S.pick.byName || solo() ? esc(S.pick.person) : famWho(famPicked().name, S.pick.person)}</p><h1>기도제목은 이렇게 지켜요</h1>
+      return `${flBack('back', S.pick.staff ? 'staffpick' : 'family')}${steps(2)}<p class="eyebrow">${esc(f.name)} 가정</p><h1>누구세요?${KoideTip.btn('우리 가정 안에서 누가 고쳤는지 보여 줄 때 써요.', '누구세요')}</h1>
+      <div class="choices">${f.name.split(' · ').map(n => `<button class="choice" data-act="pickwho" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div>`; },
+    consent: () => `${flBack('back', S.pick.newFamily ? 'newfam' : S.pick.byName ? 'typename' : 'who')}${steps(3)}<p class="eyebrow">${S.pick.newFamily ? (solo() ? '새로 왔어요' : '새 가정 신청') : S.pick.byName || solo() ? esc(S.pick.person) : famWho(famPicked().name, S.pick.person)}</p><h1>기도제목은 이렇게 지켜요</h1>
       ${consentList()}
       ${agreeBox(!!S.pick.agree)}
-      <button class="btn wide" data-act="request" data-agree-go ${S.busy || !S.pick.agree ? 'disabled' : ''}>동의하고 연결 요청</button>
-      <button class="link" data-act="back" data-v="${S.pick.newFamily ? 'newfam' : S.pick.byName ? 'typename' : 'who'}">뒤로</button>`,
-    newfam: () => solo() ? `${steps(2)}<p class="eyebrow">새로 왔어요</p><h1>이름을 알려 주세요${KoideTip.btn('신청하면 리더가 확인한 뒤 승인해요.', '이름')}</h1>
+      <button class="btn wide" data-act="request" data-agree-go ${S.busy || !S.pick.agree ? 'disabled' : ''}>동의하고 연결 요청</button>`,
+    newfam: () => solo() ? `${flBack('back', roomListed() ? 'family' : 'typename')}${steps(2)}<p class="eyebrow">새로 왔어요</p><h1>이름을 알려 주세요${KoideTip.btn('신청하면 리더가 확인한 뒤 승인해요.', '이름')}</h1>
       <form data-form="newfam">
         <label class="f" for="nf-a">이름</label><input id="nf-a" class="field" required maxlength="10" value="${esc((S.pick.newFamily || {}).a || '')}">
-        <button class="btn wide" type="submit" style="margin-top:12px">다음</button></form>
-      <button class="link" data-act="back" data-v="${roomListed() ? 'family' : 'typename'}">뒤로</button>`
-      : `${steps(2)}<p class="eyebrow">새 가정 신청</p><h1>우리 가정을 알려 주세요${KoideTip.btn('신청하면 리더가 확인한 뒤 승인해요. ' + (CHURCHSB ? '배우자는 나중에 각자 로그인해서 연결하면 돼요.' : '배우자는 나중에 각자 카카오로 연결하면 돼요.'), '우리 가정')}</h1>
+        <button class="btn wide" type="submit">다음</button></form>`
+      : `${flBack('back', roomListed() ? 'family' : 'typename')}${steps(2)}<p class="eyebrow">새 가정 신청</p><h1>우리 가정을 알려 주세요${KoideTip.btn('신청하면 리더가 확인한 뒤 승인해요. ' + (CHURCHSB ? '배우자는 나중에 각자 로그인해서 연결하면 돼요.' : '배우자는 나중에 각자 카카오로 연결하면 돼요.'), '우리 가정')}</h1>
       <form data-form="newfam">
         <label class="f" for="nf-a">남편 또는 본인 이름</label><input id="nf-a" class="field" required maxlength="10" value="${esc((S.pick.newFamily || {}).a || '')}">
-        <label class="f" for="nf-b">아내 이름 · 1인 가정이면 비워 두세요</label><input id="nf-b" class="field" maxlength="10" value="${esc((S.pick.newFamily || {}).b || '')}">
-        <label class="f" for="nf-k">자녀 이름 · 선택, 쉼표로 구분</label><input id="nf-k" class="field" maxlength="40" value="${esc((S.pick.newFamily || {}).kids || '')}">        <button class="btn wide" type="submit" style="margin-top:12px">다음</button></form>
-      <button class="link" data-act="back" data-v="${roomListed() ? 'family' : 'typename'}">뒤로</button>`,
-    wait: () => `${steps(4)}<p class="eyebrow">${esc(S.me.familyName || '')}</p><h1>연결을 요청했어요</h1>
-      <p>${S.me.familyName && S.me.familyName !== S.me.link.person ? `${esc(S.me.link.person)} 님의 ${KK} 계정을 <b>${esc(S.me.familyName)}</b>에 연결해 달라고` : `${esc(S.me.link.person)} 님의 ${KK} 계정을 연결해 달라고`} ${S.me.staff ? '부서 관리자' : '리더'}에게 보냈어요. 승인되면 바로 열려요.</p>
-      <div class="wait"><span>${S.me.staff ? '관리자' : '리더'}가 확인하고 있어요<small>보통 하루 안에 끝나요.</small></span></div>
-      <button class="btn wide" data-act="retry">승인됐는지 다시 확인</button>
+        <label class="f" for="nf-b">아내 이름 (1인 가정이면 비워 두세요)</label><input id="nf-b" class="field" maxlength="10" value="${esc((S.pick.newFamily || {}).b || '')}">
+        <label class="f" for="nf-k">자녀 이름 (선택, 쉼표로 구분)</label><input id="nf-k" class="field" maxlength="40" value="${esc((S.pick.newFamily || {}).kids || '')}">
+        <button class="btn wide" type="submit">다음</button></form>`,
+    // 기다림(20, 2026-12-14 두 앱 같은 모양): 상태 카드 하나, 큰 단추 하나, 노트로 가는 한 줄, 아래 가운데 링크 둘
+    wait: () => { const who = S.me.staff ? '부서 관리자' : '리더';
+      return `${steps(4)}<p class="eyebrow">${esc(S.me.familyName || '')}</p><h1>연결을 요청했어요</h1>
+      <p>${esc(S.me.link.person)} 님의 연결 요청을 ${who}에게 보냈어요.</p>
+      <div class="fl-wait"><span class="fl-wait-ic">${FL_CLOCK}</span><div><b>${who}가 확인하고 있어요</b><small>보통 하루 안에 끝나요. 승인되면 바로 열려요.</small></div></div>
+      <button class="btn wide" data-act="retry" data-v="wait">승인됐는지 다시 확인</button>
       ${DEMO ? '<p class="hint">데모: 로그아웃하고 그 부서의 리더(청장년부는 김도윤, 청년부는 윤하람)로 들어가 더보기에서 승인해 보세요.</p>' : ''}
-      <p class="wait-links"><a class="link" href="note.html${DEMO_LINK ? '?demo' : ''}">기다리는 동안 노트 쓰기 ›</a>${CHURCHSB ? '<button class="link" data-act="cancellink">신청 취소</button>' : ''}<button class="link" data-act="logout">로그아웃</button></p>`,
+      <p class="fl-go"><a href="note.html${DEMO_LINK ? '?demo' : ''}">기다리는 동안 노트 쓰기 ›</a></p>
+      <p class="fl-foot">${CHURCHSB ? '<button data-act="cancellink">요청 취소하고 다시 고르기</button>' : ''}<button data-act="logout">로그아웃</button></p>`; },
+    // 함께하게 되었어요(22): 기다림 화면에서 승인된 것을 처음 알았을 때 한 번(디다코와 같은 글)
+    linked: () => { const M = S.month || {}, place = (M.room && M.room.name) || (M.dept && M.dept.name) || '코이데';
+      return `<div class="fl-done"><span class="fl-done-mark">${FL_CHECK}</span><h1>함께하게 되었어요</h1>
+      <p>${esc((S.me && S.me.link && S.me.link.person) || '')} 님, ${esc(place)}에 오신 것을 환영해요.</p>
+      <button class="btn" data-act="linkedgo">이번 달로</button></div>`; },
     app: () => KOINONIA && S.month && S.month.closed
       ? '<section class="card"><h1>이 공동체는 닫혔어요</h1><a class="btn" href="note.html' + (KOINONIA_DEMO ? '?demo' : '') + '#my-groups">코이데 노트로</a></section>'
       : ({ home: homeView, mine: mineView, pray: prayView, history: historyView, more: moreView, about: aboutView, support: supportView, help: helpView, praytext: prayTextView, feedback: feedbackView, acctdel: acctDelView, account: accountView, church: churchView, status: statusView, admin: adminView, import: importView, reorg: () => `<div class="rg-wiz">${reorgView()}</div>` })[S.tab]() + (KOINONIA ? careSheet() : '') + mvGroupSheet()
@@ -3799,15 +3803,17 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
     return `<div class="page-top"><div><h1>더보기</h1></div></div>
       ${FamilySupport.card('코이데')}
       <div class="more-grid" style="margin-top:12px;row-gap:12px">
-        <div class="col">${SV_ON && !S.grp ? `<div data-sv-row hidden><p class="more-h">교회</p><section class="card mrows"><button class="mrow" type="button" data-sv="pick"><span><b>교회 설문</b><small class="sv-row-sub"></small></span>${ICON.chevR}</button></section></div>` : ''}${KOINONIA ? `<p class="more-h">이 공동체</p>${groupMoreCard()}
+        <div class="col">${KOINONIA ? `<p class="more-h">이 공동체</p>${groupMoreCard()}
           <p class="more-h">함께하는 곳</p>
           <section class="card mrows">${row('note', '', '코이데 노트', '')}</section>
           ${kcCirclesCard()}
-          <section class="card mrows"><a class="mrow" style="text-decoration:none;color:inherit" href="index.html${KOINONIA_DEMO ? '?demo' : ''}"><span><b>코이데 교회</b></span>${ICON.chevR}</a></section>` : `<p class="more-h">나</p>
-          <section class="card mrows">${row('note', '', '코이데 노트', noteSyncOn() ? '암호화해서 다른 기기와 동기화해요' : '이 기기에 저장돼요')}</section>`}
+          <section class="card mrows"><a class="mrow" style="text-decoration:none;color:inherit" href="index.html${KOINONIA_DEMO ? '?demo' : ''}"><span><b>코이데 교회</b></span>${ICON.chevR}</a></section>` : `<p class="more-h">나</p>`}
           ${KOINONIA ? '' : S.grp ? groupMoreCard() : famInfoCard()}
           ${me.staff && !S.grp ? `<section class="card">${(serveOn => `<p class="label">섬기는 곳${serveOn ? KoideTip.btn('회원의 이번 달 화면 맨 아래 "섬기는 분들"과 기도하기 마지막 장에 나와요. ' + (S.month.dept && S.month.dept.name || '부서') + ' 공개로 쓴 기도제목만 보여요.', '섬기는 곳') : ''}</p><h3>${esc(S.month.dept && S.month.dept.name || '')} · ${esc(me.label || me.role)}</h3>
             ${serveOn && !me.admin ? '' : `<p class="hint">${serveOn ? '' : '섬기는 분들 카드에는 나오지 않아요(관리자가 정해요).'}${me.admin ? (serveOn ? '' : ' ') + '관리자도 함께 맡고 있어요.' : ''}</p>`}`)((S.month.serve || []).some(s => s.familyId === me.familyId))}</section>` : ''}
+          ${KOINONIA ? '' : `${SV_ON && !S.grp ? `<div data-sv-row hidden><p class="more-h">교회</p><section class="card mrows"><button class="mrow" type="button" data-sv="pick"><span><b>교회 설문</b><small class="sv-row-sub"></small></span>${ICON.chevR}</button></section></div>` : ''}
+          <p class="more-h">함께하는 곳</p>
+          <section class="card mrows">${row('note', '', '코이데 노트', noteSyncOn() ? '암호화해서 다른 기기와 동기화해요' : '이 기기에 저장돼요')}</section>`}
         </div>
         <div class="col">
           ${roles ? `<p class="more-h">맡은 일</p><section class="card mrows">${roles}</section>` : ''}
@@ -4393,7 +4399,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
     return `${aHead(where, '더보기')}
       <div class="two-col"><div class="col">${aSec('관리', [
         fold('chgall', '변경 기록', '모든 부서', changesCard(true)),
-        dp ? fold('dept', '부서 만들기 · 닫기', `부서 ${live.length}곳${nClosed ? ` · 닫은 부서 ${nClosed}곳` : ''}`, dp) : '',
+        dp ? fold('dept', '부서 만들기와 닫기', `부서 ${live.length}곳${nClosed ? `, 닫은 부서 ${nClosed}곳` : ''}`, dp) : '',
         CHURCHSB ? '' : groupCloseFold(),
         manualRow()
       ])}</div><div class="col side">${aMoreCommon()}</div></div>`;
@@ -5231,18 +5237,16 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
     window.KoideSb.session().then(se => done(se && se.user ? idsOf(se.user) : []), () => done(S.acctIds || []));
   }
   function accountView() {
-    const L = S.acctIds === undefined ? null : S.acctIds;
-    const card = L === null ? '<section class="card"><p class="label">로그인 계정</p><p class="hint">불러오는 중…</p></section>'
-      : L.length ? `<section class="card"><p class="label">로그인 계정</p>${L.map(k => `<div class="acct-li"><span class="acct-logo">${window.KoideSb.logos[k] || ''}</span><b>${esc(SB_NAME[k] || k)}</b></div>`).join('')}</section>` : '';
+    // 로그인 계정은 위 '이 기기의 계정' 카드(FamilyAccounts)가 보여 준다. 따로 겹쳐 두지 않는다(2026-12-14, 디다코와 같다)
     return `<button class="link back" data-act="tab" data-v="more">${ICON.chevL}더보기</button>
       <div class="page-top"><div><h1>계정과 동기화</h1></div></div>
-      <div class="acct-page">${window.FamilyAccounts && (sbLogin() || DEMO) ? FamilyAccounts.card() : ''}${card}
+      <div class="acct-page">${window.FamilyAccounts && (sbLogin() || DEMO) ? FamilyAccounts.card() : ''}
         <section class="card"><p class="label">동기화</p><p class="plain"><b>${noteSyncOn() ? '연결됨' : '꺼짐'}</b>${esc(noteSyncAt())}</p>
           <p class="hint">${noteSyncOn() ? '기록은 암호화되기 때문에 운영자도 볼 수 없어요.' : '켜면 기기를 바꿔도 기록이 이어져요.'}</p>
-          <p style="margin:.4em 0 0"><a class="link quiet" href="note.html${DEMO_LINK ? '?demo' : ''}">코이데 노트에서 켜고 끄기 ›</a></p></section>
+          <a class="btn ghost wide" style="margin-top:14px;text-decoration:none" href="note.html${DEMO_LINK ? '?demo' : ''}">코이데 노트에서 켜고 끄기 ›</a></section>
         ${window.FamilyCare && (sbLogin() || DEMO) ? FamilyCare.card() : ''}
         <button class="link quiet more-out" data-act="${KOINONIA ? 'kclogout' : 'logout'}">이 기기에서 로그아웃</button>
-        ${(CHURCHSB && !S.grp) || (KOINONIA && !DEMO) ? '<button class="link quiet danger more-out" data-act="acctdel">계정 탈퇴</button>' : ''}</div>`;
+        ${(CHURCHSB && !S.grp) || (KOINONIA && !DEMO) ? '<button class="link danger more-out" data-act="acctdel">계정 탈퇴</button>' : ''}</div>`;
   }
   // ── 계정 탈퇴(더보기 › 앱 설정 › 계정과 동기화 › 계정 탈퇴, 새 길 교회와 공동체만): 문구와 서버 부르기는 account-delete.js. 단계 S.ad.step = check(확인 중) · block(막힘·불러오기 실패) · ask(확인 글) ──
   function acctDelView() {
@@ -5259,7 +5263,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
     const L = A.res.lines || [];
     const exp = [CHURCHSB ? `<button class="link quiet" data-act="myexport">${solo() ? '내' : '우리 가정'} 기록 내려받기</button>` : '',
       KOINONIA ? '<button class="link quiet" data-act="acctdelcomm">공동체 내 기도제목 내려받기</button>' : '',
-      '<a class="link quiet" href="note.html">코이데 노트 열기</a>'].filter(Boolean).join(' · ');
+      '<a class="link quiet" href="note.html">코이데 노트 열기</a>'].filter(Boolean).map(x => `<span style="display:block">${x}</span>`).join('');
     return `${head}<div class="erase-ask"><p class="erase-warn"><b>되돌릴 수 없어요.</b> 탈퇴하면 계정과 아래 기록이 모두 삭제돼요.</p>
       <div class="tip-line"><p class="label">삭제되는 것</p>${KoideTip.btn('공동체의 모임장은 가장 먼저 들어온 분께 넘어가고, 마지막 사람이면 공동체도 지워져요. 관리자 화면의 변경 기록에는 탈퇴 한 줄이 13개월 남아요(기도제목 내용은 없어요).', '삭제되는 것')}</div>
       <ul class="erase-steps">${L.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
@@ -5644,7 +5648,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
   function trackView(v) {
     if (v === lastView) return;
     if (ONBOARD.indexOf(v) >= 0) track('첫접속 단계', { step: v, done: false });
-    else if (v === 'app' && ONBOARD.indexOf(lastView) > 0) track('첫접속 단계', { step: 'app', done: true });
+    else if ((v === 'app' || v === 'linked') && ONBOARD.indexOf(lastView) > 0) track('첫접속 단계', { step: 'app', done: true });
     lastView = v;
   }
   // 부드럽게 넘어가기(시안과 같은 움직임): 그리기 전에 지난 화면과 비교해 어떤 바뀜인지 정하고, 새로 그린 쪽이 들어오게 한다.
@@ -5962,7 +5966,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
         if (CHURCHSB) {
           try { await api('churchJoin', { code: S.cc.code }); }
           catch (err) { S.busy = false; if (err.code !== 'login') { toast(err.message); render(); } return; }
-          lsSet(CODE_IN, null); S.busy = false; S.cc = null; S.view = 'loading'; render(); return refreshMe();
+          lsSet(CODE_IN, null); S.busy = false; S.cc = null; S.pickStart = true; S.view = 'loading'; render(); return refreshMe();
         }
         let w; try { w = await hubApi('join', { code: S.cc.code }); } catch (err) { S.busy = false; if (err.code !== 'login') { toast(err.message); render(); } return; }
         lsSet(CHURCH_CODE, S.cc.code.trim().toUpperCase()); S.busy = false; S.cc = null;
@@ -5994,7 +5998,8 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
       case 'pickstart':
         if (v === 'note') { if (window.koideSpace) window.koideSpace.going('note'); location.replace('note.html'); return; }
         lsSet(CONNECT, '1'); S.view = 'loading'; render(); return refreshMe();
-      case 'retry': S.view = 'loading'; render(); return refreshMe();
+      case 'retry': S.fromWait = v === 'wait'; S.view = 'loading'; render(); return refreshMe();
+      case 'linkedgo': S.view = 'app'; trackOpen(); render(); window.scrollTo(0, 0); return;
       case 'cancellink': {
         if (!await KoideAsk.ok('신청을 취소할까요? 취소하면 가정을 다시 골라 신청할 수 있어요.')) return;
         S.busy = true; render();
@@ -6621,6 +6626,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
   // 글을 쓰는 칸은 글 길이에 맞춰 높이가 늘어난다(길게 써도 칸 안에서 스크롤하지 않게)
   function autosize(t) { t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; }
   document.addEventListener('input', e => {
+    if (e.target.id === 'cc-a') { const b = e.target.form && e.target.form.querySelector('[type="submit"]'); if (b) b.disabled = !!S.busy || !e.target.value.trim(); }
     // 기도 문장 고치기: 다시 그리지 않고 고치는 중인 목록에만 적어 둔다
     if (e.target.dataset.pt != null && S.pt) { S.pt.rows[e.target.dataset.pt].text = e.target.value; S.pt.dirty = true; }
     if (e.target.dataset.ptref != null && S.pt) { S.pt.rows[e.target.dataset.ptref].ref = e.target.value; S.pt.dirty = true; }
@@ -6756,7 +6762,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
     }
     if (f.dataset.form === 'churchcode') {
       const v = ($('#cc-a').value || '').trim(); if (!v) return;
-      S.cc = { code: v }; return peekCode(v);
+      S.cc = { code: v, err: '' }; return peekCode(v);
     }
     if (f.dataset.form === 'typename') {
       const n = ($('#tn-a') || {}).value.trim(); if (!n) return;

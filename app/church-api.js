@@ -319,7 +319,9 @@ window.koideChurchApi = (() => {
         const r = await rpc(peek ? 'church_peek' : 'church_join', { p_code: body.code || '' });
         // 못 찾은 코드는 예외가 아니라 값으로 온다(예외면 서버가 틀린 횟수를 되돌린다). 여기서 오류로 바꿔 던진다
         if (!r || r.ok === false) throw err((r && r.code) || 'bad', (r && r.message) || '맞는 교회 코드가 없어요. 받은 코드를 다시 확인해 주세요.');
-        return peek ? { name: r.church.name, kind: r.church.kind, member: !!r.member } : { church: r.church, joined: !!r.joined };
+        // 교회 정보(063): 그 교회를 만든 신청서의 대표 목사님·지역·교단. 063 전 서버거나 신청서 없이 만든 교회면 빈 글
+        const c = r.church || {};
+        return peek ? { name: c.name, kind: c.kind, member: !!r.member, pastor: c.pastor || '', region: c.region || '', denom: c.denom || '' } : { church: c, joined: !!r.joined };
       }
       case 'churchLeave': return rpc('church_leave');
       // 교회 신청(035). applyState는 던지지 않는다(안내 화면은 이 값이 없어도 지금 모양 그대로 그려진다): 로그인 없이도 스위치(open)를 묻고, 로그인했으면 내 신청(mine)도 받는다
