@@ -2254,7 +2254,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
     typename: () => { const r = S.rooms.find(x => x.id === S.pick.roomId) || {};
       return `${flBack('back', 'room')}${steps(2)}<p class="eyebrow">${S.pick.staff ? esc(dept().name || '') + ' (목사님·전도사님·장로님)' : esc(r.name || '')}</p><h1>내 이름을 써 주세요${KoideTip.btn(S.pick.staff ? '교역자 목록에 있는 이름과 같게 써요. 다른 분들의 이름은 보이지 않아요.' : `${grp()} 명단에 있는 이름과 같게 써요.${solo() ? '' : ' 가정이면 남편이나 아내 중 내 이름이에요.'} 다른 분들의 이름은 보이지 않아요.`, '내 이름')}</h1>
       <form data-form="typename"><input id="tn-a" class="field" required maxlength="10" autocomplete="name" aria-label="내 이름" placeholder="예) 김하늘" value="${esc(S.pick.person || '')}">
-        <button class="btn wide" type="submit">다음</button></form>
+        <button class="btn wide" type="submit" style="margin-top:12px">다음</button></form>
       ${S.pick.staff ? '' : `<div class="choices"><button class="choice new" data-act="newfam">${solo() ? '처음 왔어요(새로 신청)' : '새로 온 가정이에요(새 가정 신청)'}</button></div>`}`; },
     family: () => { const r = S.rooms.find(x => x.id === S.pick.roomId);
       return `${flBack('back', 'room')}${steps(2)}<p class="eyebrow">${esc(r.name)}</p><h1>${solo() ? '내 이름을 골라 주세요' : '우리 가정을 골라 주세요'}</h1>
