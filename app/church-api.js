@@ -78,6 +78,7 @@ window.koideChurchApi = (() => {
     const me = { nick: id.nick, uid: id.uid, groups: [], church: r.church || null, ops: r.ops || null,
       link: L ? { status: L.status, familyId: L.familyId, person: L.person, since: L.since } : null };
     if (L && L.status === '요청') { me.familyName = L.familyName || ''; me.staff = !!L.staff; }   // 기다리는 화면이 읽는다
+    if (L && L.status === '연결' && !me.familyName) me.familyName = L.familyName || '';   // 아직 열리지 않았어요 화면이 읽는다(편성에 없거나 부서가 닫혔을 때)
     if (L && L.status === '연결') Object.assign(me, { person: L.person, familyId: L.familyId, roomId: L.roomId || '', deptId: L.deptId || '',
       dept: L.dept || null, role: L.role || '회원', admin: !!L.admin });                       // 옛 memberFrom_ 모양(화면이 S.me.person 등을 쓴다)
     if (L && L.status === '연결' && L.staff) Object.assign(me, { staff: true, label: L.label || '' });
