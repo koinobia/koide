@@ -1007,6 +1007,9 @@ details[open] > :not(summary) { animation: reveal .22s ease-out; }
 .mrow[aria-expanded="true"] .ops-chev { transform: rotate(180deg); }
 .help-page, .acct-page { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
 .acct-page > .card { margin: 0; }
+.room-card h3 { margin: .3em 0 .2em; }
+.room-card .rc-sub { margin: .8em 0 .4em; }
+.room-card .hint { margin: .8em 0 0; }
 .ad-rec { margin: 0 0 1em; font-size: .9em; }   /* 탈퇴 화면 기록 저장 줄: 디다코처럼 한 줄에 하나, 밑줄 있는 조용한 링크 */
 .ad-rec .link { font-size: 1em; text-decoration: underline; text-underline-offset: 2px; min-height: 0; padding: 2px 0; }
 .acct-page .more-out { margin: 8px auto 0; min-height: 44px; padding: 0 16px; font-size: .9375em; font-weight: 500; }   /* 로그아웃·탈퇴 줄: 디다코 .logout과 같은 크기·간격 */   /* 카드 사이 12px, 제목과 첫 카드 사이 12px(디다코 계정과 동기화와 같다, 2026-12-14) */
@@ -3746,6 +3749,15 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
           : '<p class="hint">확인할 신청이 없어요.</p>'}
         ${S.op ? '' : `<ul class="fam-manage">${P.families.map(f => `<li><span class="fm-name">${esc(f.name)}</span><span class="fm-links">${f.linked.length ? f.linked.map(l => `<span>${esc(l.person)}${l.kakaoId !== '' && l.person !== me.person ? `<button class="link danger" data-act="unlink" data-v="${esc(l.kakaoId)}">해제</button>` : ''}</span>`).join('') : '<span class="fm-none">아직 연결 없음</span>'}</span></li>`).join('')}</ul>`}`}</section>`;
   }
+  // 우리 사랑방(더보기 '나' 맨 위, 디다코 더보기의 우리 사랑방 카드와 같은 모양, 2026-12-14 사용자 결정): 사랑방 이름과 함께하는 가정 이름. 이번 달 화면에 이미 보이는 이름만 쓴다
+  function roomCard() {
+    const M = S.month, g = (M.dept && M.dept.group) || '사랑방';
+    if (!M.room || !M.room.name || (M.me && M.me.staff)) return '';
+    const names = (M.families || []).filter(f => f.name).map(f => f.name + (f.own ? '(나)' : ''));   // 디다코처럼 내 가정에 (나)
+    return `<section class="card room-card"><p class="label">우리 ${esc(g)}${KoideTip.btn(g + '이 바뀌면 리더나 관리자에게 알려 주세요.', '우리 ' + g)}</p><h3>${esc(M.room.name)}</h3>
+      ${names.length ? `<p class="label rc-sub">${solo() ? '함께하는 사람' : '함께하는 가정'}</p><div class="kids">${names.map(n => `<span class="kid">${esc(n)}</span>`).join('')}</div>` : ''}
+      <p class="hint">이름만 보여요. 서로 얼마나 썼는지는 보이지 않아요.</p></section>`;
+  }
   // 우리 가정 정보: 이름과 자녀(태어난 순서). 자녀 이름을 넣어 두면 기도제목의 대상이 이름으로 붙는다
   function famInfoCard() {
     const mine = mineFam(), [a, b = ''] = solo() ? [mine.name, ''] : mine.name.split(' · '), E = S.famEdit;
@@ -3820,7 +3832,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
           <section class="card mrows">${row('note', '', '코이데 노트', '')}</section>
           ${kcCirclesCard()}
           <section class="card mrows"><a class="mrow" style="text-decoration:none;color:inherit" href="index.html${KOINONIA_DEMO ? '?demo' : ''}"><span><b>코이데 교회</b></span>${ICON.chevR}</a></section>` : `<p class="more-h">나</p>`}
-          ${KOINONIA ? '' : S.grp ? groupMoreCard() : famInfoCard()}
+          ${KOINONIA ? '' : S.grp ? groupMoreCard() : roomCard() + famInfoCard()}
           ${me.staff && !S.grp ? `<section class="card">${(serveOn => `<p class="label">섬기는 곳${serveOn ? KoideTip.btn('회원의 이번 달 화면 맨 아래 "섬기는 분들"과 기도하기 마지막 장에 나와요. ' + (S.month.dept && S.month.dept.name || '부서') + ' 공개로 쓴 기도제목만 보여요.', '섬기는 곳') : ''}</p><h3>${esc(S.month.dept && S.month.dept.name || '')} · ${esc(me.label || me.role)}</h3>
             ${serveOn && !me.admin ? '' : `<p class="hint">${serveOn ? '' : '섬기는 분들 카드에는 나오지 않아요(관리자가 정해요).'}${me.admin ? (serveOn ? '' : ' ') + '관리자도 함께 맡고 있어요.' : ''}</p>`}`)((S.month.serve || []).some(s => s.familyId === me.familyId))}</section>` : ''}
           ${KOINONIA ? '' : `${SV_ON && !S.grp ? `<div data-sv-row hidden><p class="more-h">교회</p><section class="card mrows"><button class="mrow" type="button" data-sv="pick"><span><b>교회 설문</b><small class="sv-row-sub"></small></span>${ICON.chevR}</button></section></div>` : ''}
