@@ -1,0 +1,68 @@
+/* 따라 하기(family-guide.js): 비출 곳만 밝고 나머지는 어둡게 눌리지 않는 안내. 코이노비아 유리 방울이 화면 아래 한 자리에서 말한다(2026-12-15)
+   가족 앱 공용 부품. 원본은 디다코 저장소 shared/family-ui/에만 두고 sync.sh로 복사한다. 색은 앱 변수(--accent, --surface …)를 쓰고, 방울만 코이노비아 남색(소개 사이트의 --navy)으로 두 앱이 같다 */
+.kg { position: fixed; z-index: 100; pointer-events: none; overflow: hidden; --kg-navy: #142230; --kg-navy-2: #22384D; --kg-navy-3: #3B5670; --kg-cream: #F4EFE4; }
+.kg-safe { position: absolute; left: 0; bottom: 0; width: 1px; height: env(safe-area-inset-bottom, 0px); visibility: hidden; }
+@property --kg-a { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+@keyframes kg-spin { to { --kg-a: 360deg; } }
+
+/* 구멍 둘레: 어둡게 하는 일은 구멍의 그림자가 맡고(모서리가 둥글게 뚫린다), 아래 막이 판들이 눌림만 막는다. 테두리는 앱 색 빛이 천천히 돈다 */
+.kg-ring { position: absolute; border-radius: var(--r-lg); pointer-events: none; box-shadow: 0 0 0 9999px rgb(0 0 0 / .52); }
+.kg-ring::before, .kg-ring::after { content: ''; position: absolute; inset: -3px; border-radius: calc(var(--r-lg) + 3px); padding: 3px; background: conic-gradient(from var(--kg-a), var(--accent), var(--accent-mid), var(--accent-soft), var(--accent-mid), var(--accent)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: kg-spin 4s linear infinite; }
+.kg-ring::after { inset: -6px; padding: 6px; border-radius: calc(var(--r-lg) + 6px); filter: blur(8px); opacity: .85; }
+.kg-ring[hidden] { display: none; }
+.kg-anim .kg-ring { transition: left .4s cubic-bezier(.3, .8, .3, 1), top .4s cubic-bezier(.3, .8, .3, 1), width .4s cubic-bezier(.3, .8, .3, 1), height .4s cubic-bezier(.3, .8, .3, 1); }
+.kg-b, .kg-shield, .kg-full { position: absolute; pointer-events: auto; touch-action: none; }
+.kg-full { inset: 0; background: rgb(0 0 0 / .4); }
+.kg-full[hidden], .kg-shield[hidden] { display: none; }
+.kg-full.kg-clear { background: transparent; }
+.kg-inert { background: transparent; }
+
+/* 화면 가장자리 빛: 안내 중이라는 표시. 앱 색이 은은하게 돈다 */
+.kg-edge { position: absolute; inset: 0; padding: 3px; pointer-events: none; background: conic-gradient(from var(--kg-a), var(--accent), var(--accent-mid), var(--accent-soft), var(--accent-mid), var(--accent)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: kg-spin 6s linear infinite, kg-wake 1.4s ease-out; opacity: .6; }
+.kg-edge-b { padding: 10px; filter: blur(14px); opacity: .5; }
+@keyframes kg-wake { 0% { opacity: 0; } 35% { opacity: 1; } }
+
+/* 방울(말하는 자리): 아래 한 곳에 떠 있는 유리 판. 위 가운데에 코이노비아 방울이 걸쳐 있다 */
+.kg-bubble { position: absolute; pointer-events: auto; box-sizing: border-box; max-height: calc(100% - 24px); overflow: visible; color: var(--ink); border-radius: 26px; padding: 30px var(--sp-4) var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-2); outline: none;
+  background: color-mix(in srgb, var(--surface) 84%, transparent); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6);
+  border: 1px solid color-mix(in srgb, var(--surface) 60%, #fff); box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), 0 18px 40px rgb(0 0 0 / .28); }
+.kg-anim .kg-bubble { transition: top .3s ease; }
+.kg-in { display: flex; flex-direction: column; gap: var(--sp-2); }
+.kg-bar-p { position: absolute; left: 22px; right: 22px; top: 12px; height: 3px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 10%, transparent); overflow: hidden; }
+.kg-bar-p i { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 3px; background: var(--accent); transition: width .45s ease; }
+.kg-orb { position: absolute; left: 50%; top: -32px; width: 60px; height: 60px; margin-left: -30px; border-radius: 50%; }
+.kg-orb > i { position: absolute; border-radius: 50%; }
+.kg-orb-halo { inset: -9px; background: conic-gradient(from var(--kg-a), var(--kg-navy), var(--kg-navy-3), var(--accent-mid), var(--kg-navy-2), var(--kg-navy)); filter: blur(12px); opacity: .45; animation: kg-spin 5s linear infinite; }
+.kg-orb-liq { inset: 0; background: radial-gradient(circle, var(--kg-navy) 0 38%, transparent 72%), conic-gradient(from var(--kg-a), var(--kg-navy), var(--kg-navy-2), var(--kg-navy-3), var(--kg-navy-2), var(--kg-navy)); filter: blur(4px); animation: kg-spin 5s linear infinite; }
+.kg-orb-glass { inset: 0; background: radial-gradient(ellipse 34% 22% at 36% 20%, rgb(255 255 255 / .8), rgb(255 255 255 / 0)), radial-gradient(circle at 50% 100%, rgb(255 255 255 / .3), rgb(255 255 255 / 0) 45%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .55), inset 0 -6px 12px rgb(0 0 0 / .25), 0 8px 18px rgb(0 0 0 / .25); }
+.kg-mark { position: absolute; inset: 11px; width: 38px; height: 38px; fill: var(--kg-cream); filter: drop-shadow(0 1px 1px rgb(0 0 0 / .3)); animation: kg-float 6s ease-in-out infinite; }
+.kg-orb.kg-talk .kg-orb-liq, .kg-orb.kg-talk .kg-orb-halo { animation-duration: 1.6s; }
+.kg-orb.kg-talk { animation: kg-breathe .9s ease-in-out 2; }
+@keyframes kg-float { 50% { transform: translateY(-1.5px) rotate(-4deg); } }
+@keyframes kg-breathe { 50% { transform: scale(1.07); } }
+
+.kg-head { display: flex; align-items: center; min-height: 28px; gap: var(--sp-2); }
+.kg-sec { flex: 1; min-width: 0; font-size: var(--fs-label); font-weight: 700; color: var(--accent); }
+.kg-count { font-size: var(--fs-label); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.kg-quit { background: none; border: 0; padding: 0 0 0 var(--sp-2); min-height: 36px; color: var(--ink-2); font: inherit; font-size: var(--fs-label); cursor: pointer; }
+.kg-text { margin: 0; font-size: 1.125em; line-height: 1.6; word-break: keep-all; min-height: 3.2em; }
+.kg-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.kg-act { display: flex; gap: var(--sp-2); align-items: center; }
+.kg-prev { flex: none; width: 56px; min-height: 56px; border-radius: var(--r-lg); border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 70%, transparent); color: var(--ink-2); font: inherit; font-size: 1.4em; line-height: 1; cursor: pointer; }
+.kg-prev:disabled { opacity: .35; cursor: default; }
+.kg-go { flex: 1; min-height: 56px; border-radius: var(--r-lg); border: 0; background: var(--accent); color: var(--on-accent); font: inherit; font-size: 1.125em; font-weight: 700; cursor: pointer; }
+.kg-go.kg-soft { background: none; color: var(--ink-2); font-weight: 500; flex: none; padding: 0 var(--sp-3); }
+.kg-bubble button:focus-visible { outline: 3px solid var(--accent-mid); outline-offset: 2px; }
+/* 방울이 대신 누를 때 비춘 단추 위에 톡 번지는 동그라미 */
+.kg-tap { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: rgb(255 255 255 / .9); box-shadow: 0 0 0 2px rgb(255 255 255 / .6), 0 0 22px 6px var(--accent-mid); pointer-events: none; animation: kg-tap .6s ease-out forwards; }
+@keyframes kg-tap { 0% { transform: scale(.4); opacity: 0; } 25% { opacity: 1; } 100% { transform: scale(3.2); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .kg *, .kg *::before, .kg *::after, .kg-ring::before, .kg-ring::after { animation: none !important; transition: none !important; } }
+
+/* 쓰는 중 알약(지금은 두 앱 모두 쓰지 않는다): 막과 판을 걷고, 보이는 화면 맨 위 얇은 띠만. 방울은 감춘다 */
+.kg.kg-typing { left: 0 !important; top: 0 !important; width: 100% !important; height: 0 !important; overflow: visible; }
+.kg-bubble.kg-bar { left: 8px !important; top: calc(env(safe-area-inset-top, 0px) + 8px) !important; width: calc(100% - 16px) !important; min-height: 54px; flex-direction: row; align-items: center; gap: 10px; padding: 6px 8px 6px 14px; border-radius: 14px; max-height: none; will-change: transform; }
+.kg-bubble.kg-bar .kg-orb, .kg-bubble.kg-bar .kg-bar-p, .kg.kg-typing .kg-edge { display: none; }
+.kg-bubble.kg-bar .kg-in { flex-direction: row; align-items: center; flex: 1; }
+.kg-bubble.kg-bar .kg-text { flex: 1; min-width: 0; min-height: 0; font-size: .95em; line-height: 1.4; }
+.kg-bubble.kg-bar .kg-act .kg-go { min-height: 40px; padding: 0 1.1em; white-space: nowrap; }
+.kg-arrow { display: none; }
