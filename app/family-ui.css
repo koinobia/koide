@@ -244,3 +244,56 @@ label.f { display: block; font-size: .85em; font-weight: 600; margin: 12px 0 4px
 .fa-step-n { display: inline-grid; place-items: center; flex: none; width: 1.6em; height: 1.6em; margin-right: var(--sp-2); border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: .8em; font-weight: 700; }
 .fa-step-done { opacity: .6; }
 .fa-step-done .fa-step-n { background: var(--accent); color: var(--on-accent); }
+/* ── 교회 첫 접속 걸음(교회 코드·안내·신청·고르기·기다림, 2026-12-14): 두 앱이 같은 부품을 쓴다(ux-common 103번) ── */
+/* 위 왼쪽 뒤로 가기. 걸음 화면의 "뒤로"는 맨 아래가 아니라 여기에 둔다 */
+.fl-back { display: inline-flex; align-items: center; gap: .2em; min-height: var(--touch); margin: 0 0 0 -4px; padding: 0 4px; background: none; border: 0; color: var(--accent); font: inherit; font-size: var(--fs-label); font-weight: 600; text-decoration: none; cursor: pointer; }
+.fl-back .ic { width: 1.1em; height: 1.1em; }
+/* 제목 위 "로그인했어요" */
+.fl-ok { display: flex; align-items: center; gap: .35em; color: var(--accent); }
+.fl-ok svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+/* 화면 맨 아래 가운데 링크 줄(노트로 돌아가기, 로그아웃 등). 밑줄 없이 흐린 글 */
+.fl-foot { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 var(--sp-4); margin: var(--sp-5) 0 0; }
+.fl-foot :is(a, button) { display: inline-flex; align-items: center; min-height: var(--touch); padding: 0 var(--sp-1); background: none; border: 0; font: inherit; font-size: var(--fs-hint); color: var(--ink-2); text-decoration: none; cursor: pointer; }
+/* 큰 단추 아래 한 줄로 가는 다음 갈래(강조색 글) */
+.fl-go { display: flex; justify-content: center; margin: var(--sp-2) 0 0; }
+.fl-go :is(a, button) { display: inline-flex; align-items: center; min-height: var(--touch); padding: 0 var(--sp-2); background: none; border: 0; font: inherit; font-size: var(--fs-label); font-weight: 600; color: var(--accent); text-decoration: none; cursor: pointer; }
+/* 칸 아래 잘못 넣었을 때 글(사라지지 않는다) */
+.fl-msg { color: var(--warn); font-size: var(--fs-hint); margin: var(--sp-2) 0 0; min-height: 1.4em; }
+.fl-msg:empty { min-height: 0; margin: 0; }
+/* 고르는 단추의 고른 표시 */
+.choice[aria-pressed="true"] { position: relative; border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); padding-right: 44px; }
+.choice[aria-pressed="true"]::after { content: ''; position: absolute; right: 16px; top: 50%; width: 18px; height: 18px; margin-top: -9px; border-radius: 50%; background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.6 2.6L12 5.6' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat; }
+/* 고른 뒤 바로 아래에 붙는 다음 걸음(안내 한 줄 + 큰 단추) */
+.fl-next { margin: var(--sp-3) 0 0; padding: var(--sp-4); border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--line); }
+.fl-next p { margin: 0 0 var(--sp-3); font-size: var(--fs-label); color: var(--ink-2); word-break: keep-all; }
+.fl-next .btn { width: 100%; }
+/* 교회 코드가 맞을 때 보여 주는 교회 카드 */
+.card.fl-church { gap: 0; }   /* 코이데 .card의 줄 간격(gap)을 쓰지 않고 아래 여백만 쓴다(두 앱이 같게) */
+.fl-church { display: flex; flex-direction: column; align-items: center; text-align: center; padding: var(--sp-5) var(--sp-4); margin: var(--sp-4) 0 0; }
+.fl-church-mark { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-family: var(--f-display); font-size: 1.5em; font-weight: 700; }
+.fl-church h2 { margin: var(--sp-3) 0 0; font-family: var(--f-display); font-size: var(--fs-title); line-height: 1.25; word-break: keep-all; }
+.fl-church .own-tag { vertical-align: middle; }
+.fl-info { width: 100%; margin: var(--sp-4) 0 0; padding: var(--sp-3) 0 0; border-top: 1px solid var(--line); display: grid; gap: var(--sp-2); }
+.fl-info div { display: flex; justify-content: space-between; gap: var(--sp-3); font-size: var(--fs-label); }
+.fl-info dt { color: var(--ink-2); }
+.fl-info dd { margin: 0; font-weight: 600; text-align: right; word-break: keep-all; }
+/* 기다리는 동안의 상태 카드: 시계 그림과 두 줄 */
+.fl-wait { display: flex; align-items: center; gap: var(--sp-3); margin: var(--sp-4) 0 0; padding: var(--sp-4); border-radius: var(--r-lg); background: var(--accent-soft); }
+.fl-wait-ic { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--accent); }
+.fl-wait-ic svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.fl-wait b { display: block; }
+.fl-wait small { display: block; margin-top: .15em; color: var(--ink-2); font-size: var(--fs-hint); }
+.fl-wait + .btn { margin-top: var(--sp-4); }
+/* 다 됐을 때(함께하게 되었어요, 탈퇴했어요): 가운데 동그라미 표시와 제목 */
+.fl-done { display: flex; flex-direction: column; align-items: center; text-align: center; padding: var(--sp-5) 0 0; }
+.fl-done-mark { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); }
+.fl-done-mark svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.fl-done h1 { margin: var(--sp-4) 0 0; }
+.fl-done p { margin: var(--sp-2) 0 0; color: var(--ink-2); }
+.fl-done .btn { width: 100%; margin-top: var(--sp-5); }
+/* 눈에 띄어야 하는 소식 카드(교회가 만들어졌어요) */
+.fl-hero { margin: var(--sp-4) 0 0; padding: var(--sp-4); border-radius: var(--r-lg); background: var(--accent-soft); border: 1px solid var(--accent); }
+.fl-hero h2 { display: flex; align-items: center; gap: .4em; margin: 0; font-size: var(--fs-section); }
+.fl-hero p { margin: var(--sp-2) 0 0; word-break: keep-all; }
+.fl-hero .btn { width: 100%; margin-top: var(--sp-3); }
+.fl-hero .field { margin-top: var(--sp-1); }
