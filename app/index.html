@@ -5811,8 +5811,8 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
     if (app) {
       const tabsEl = $('#tabs'), A = inAdmin(), L = A ? FamilyAdminNav.tabs('koide') : TABS, key = b => A ? b.dataset.a : b.dataset.v;
       if (tabsEl.children.length !== L.length || [...tabsEl.children].some((b, i) => key(b) !== L[i][0])) {
-        tabsEl.innerHTML = A ? L.map(([k, l]) => `<button data-act="atab" data-a="${k}" aria-label="${l}" title="${l}">${FamilyAdminNav.icon(k)}</button>`).join('')
-          : TABS.map(([k, l, ic]) => `<button class="${k === 'pray' ? 'pray-tab' : ''}" data-act="tab" data-v="${k}" aria-label="${l}" title="${l}">${ic}</button>`).join('');
+        tabsEl.innerHTML = A ? L.map(([k, l]) => `<button data-act="atab" data-a="${k}" aria-label="${l}" title="${l}">${FamilyAdminNav.icon(k)}<span class="tab-lb" aria-hidden="true">${l}</span></button>`).join('')
+          : TABS.map(([k, l, ic]) => `<button class="${k === 'pray' ? 'pray-tab' : ''}" data-act="tab" data-v="${k}" aria-label="${l}" title="${l}">${ic}<span class="tab-lb" aria-hidden="true">${l}</span></button>`).join('');
         tabsEl.setAttribute('aria-label', A ? '관리 메뉴' : '메뉴');
       }
       const cur = A ? atab() : on;
