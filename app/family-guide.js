@@ -1,11 +1,18 @@
-// 따라 하기(안내): 화면의 한 곳만 밝게 비추고, 말풍선이 한 걸음씩 이끈다. 공동체 앱(index.html)과 기도 노트(note.html)가 함께 쓴다. 모양은 guide.css
+// 따라 하기(안내): 화면의 한 곳만 밝게 비추고, 코이노비아 유리 방울이 화면 아래 한 자리에서 한 걸음씩 말해 준다(family-guide.js, 2026-12-15).
+//  가족 앱 공용 부품이다. 원본은 디다코 저장소 shared/family-ui/에만 두고 sync.sh로 디다코 노트(note/, 교회·공동체 화면도 ../note/에서 읽는다)와 코이데 앱(app/, 공동체 앱·기도 노트)에 복사한다. 모양은 family-guide.css
+//  2026-12-15 바뀐 것(사용자: 말풍선이 옮겨 다니고, 어디선 단추를 누르고 어디선 [다음]을 눌러 헷갈린다):
+//   ① 말하는 자리는 한 곳: 말풍선이 비출 곳을 따라 다니지 않고, 화면 아래(아래 메뉴 바로 위)에 늘 떠 있다. 비출 곳은 그 위로 끌어올린다(아래 창은 들어 올린다)
+//   ② 넘어가는 방법은 [다음] 하나: 누르는 단계(tap)도 [다음]이 있고, 누르면 방울이 비춘 단추를 대신 눌러 보여 준다(press). 빛나는 곳을 직접 눌러도 똑같이 넘어간다
+//   ③ 그만하기는 어느 걸음에서나(첫 걸음은 "이미 써 봤어요"). 걸음 수는 위쪽 가는 막대로
+//  예전 이름(KoideGuide, DidakoGuide)은 그대로 쓸 수 있다(맨 아래에서 같은 것을 가리킨다)
 //  이 파일은 앱 안쪽을 모른다. 앱이 단계(steps)를 넘기면 그대로 그리고, 끝나거나 건너뛰면 앱이 넘긴 함수를 부른다
 //  KoideGuide.run(steps, { onDone, onSkipFirst, onStep })
 //   noStuck?: true  오래 걸려도 [넘어가기]를 보여 주지 않는다(갇힐 일이 없는 연습 페이지에서 쓴다. 비출 곳이 안 나타났을 때의 [다음]은 그대로 있다)
 //   단계 하나 = {
 //     target: () => 요소 | 요소들 | 선택자   비출 곳(없으면 화면 가운데 말풍선만). 다시 그려져도 늘 새로 찾는다
 //     text, title?                        말풍선 글
-//     mode: 'tap' | 'next'                tap: 비춘 곳만 눌리고, 누르면(또는 done이 참이 되면) 넘어간다 / next: 비추기만 하고 [다음]으로 넘어간다
+//     mode: 'tap' | 'next'                tap: 비춘 곳만 눌리고, 누르면(또는 done이 참이 되면) 넘어간다. [다음]을 누르면 방울이 대신 누른다 / next: 비추기만 하고 [다음]으로 넘어간다
+//     press?: () => 요소                   tap에서 [다음]이 대신 누를 단추(없으면 비춘 곳 가운데 눌리는 칸 중 마지막: 단추·링크, 아니면 그 안의 첫 단추)
 //     done?: () => 참/거짓                 tap에서 "다 했다"의 기준. 없으면 비춘 곳을 누른 것
 //     ready?: () => 참/거짓, readyLabel?   tap에서 이 조건이 참일 때만 말풍선에 [다음] 같은 단추를 더한다(글을 다 쓴 뒤 등)
 //     wait?: () => 참/거짓                 참이 될 때까지 기다린다(다음 화면이 그려질 때까지). waitText: 기다리는 동안 보여 줄 글
@@ -29,10 +36,12 @@
 //  둘러보기(mode 'next', then 없음) 단계는 [‹ 이전] [다음 ›]. 앞 단계도 둘러보기일 때만 [이전]이 있고, 마지막 단계에는 없다. 누르는 단계(tap)는 머리 줄의 [‹ 이전]이
 //  앞 단계 설명만 읽어 보게 하고(읽기만: 한 일을 되돌리거나 다시 시키지 않는다) [돌아가기]로 이 단계에 돌아온다
 //  첫 단계에만 "이미 써 봤어요"(skipLabel)가 있다. Esc로는 닫히지 않는다. 비출 곳이 없거나 막혀도 영영 갇히지 않게 안전장치가 있다(timeout, 한참 걸리면 [넘어가기]. 쓰기 단계 제외)
-window.KoideGuide = (() => {
+window.FamilyGuide = (() => {
   const calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const PAD = 6, STUCK = 30000;
+  // 코이노비아 세 고리(2026-12-15에 바뀐 로고). 방울 안에 크림색으로 그린다
+  const MARK = '<svg class="kg-mark" viewBox="190 190 700 700" aria-hidden="true"><path d="M683.7 833.0C581.9 825.4 479.3 746.8 423.7 633.8C412.1 610.4 400.7 580.8 402.5 579.2C403.7 578.2 443.4 562.0 444.8 562.0C445.3 562.0 447.0 565.5 448.5 569.8C461.4 606.3 482.8 642.4 509.2 672.1C576.6 747.6 676.9 780.7 741.5 748.8C774.6 732.4 790.1 700.6 783.5 662.4C781.4 650.4 778.0 640.5 771.4 627.5C763.5 611.6 754.4 599.4 738.9 583.9L725.3 570.2L729.1 542.4C731.2 527.0 733.0 514.4 733.0 514.2C733.1 513.4 751.4 525.7 762.7 534.2C829.8 584.3 863.5 655.4 851.0 720.0C842.8 762.4 814.2 798.5 774.0 817.4C747.1 829.9 715.6 835.4 683.7 833.0ZM357.0 826.0C304.6 818.8 263.3 791.8 242.2 751.1C214.8 698.4 223.3 635.7 265.3 579.0C275.0 565.9 299.9 541.4 314.5 530.4C349.0 504.6 390.2 485.2 434.5 474.1C472.1 464.7 502.7 461.4 544.0 462.3C570.0 462.9 583.6 464.2 606.2 468.1C617.0 469.9 619.0 470.6 619.0 472.1C619.0 474.3 613.1 517.2 612.8 517.6C612.6 517.7 609.2 517.2 605.1 516.4C523.2 500.8 434.9 520.6 371.6 568.8C359.1 578.3 340.5 596.7 332.2 607.8C300.9 649.6 293.7 693.7 312.9 726.0C317.4 733.5 327.0 743.8 334.0 748.7C345.4 756.5 361.4 762.8 376.8 765.5C388.2 767.5 413.5 767.5 426.0 765.5C436.0 763.9 456.1 758.8 461.5 756.6L464.7 755.2L486.6 772.2C498.6 781.5 508.9 789.5 509.3 789.9C510.2 790.8 495.8 798.5 481.1 805.0C461.8 813.4 436.7 821.0 416.0 824.6C405.0 826.5 367.2 827.4 357.0 826.0ZM585.7 699.3L567.0 684.8L570.0 681.1C588.6 659.0 602.5 637.9 614.0 614.5C627.1 588.0 634.6 566.1 640.0 539.0C644.3 517.5 645.3 506.7 645.4 484.5C645.4 446.5 639.1 416.4 625.0 387.5C617.3 371.7 610.4 361.6 599.8 350.4C580.8 330.6 560.7 321.0 538.0 321.0C516.0 321.0 495.9 330.2 477.8 348.5C457.0 369.5 443.3 397.6 435.5 435.6C435.1 437.3 430.1 439.7 409.1 448.4C394.8 454.2 382.8 459.0 382.4 459.0C381.5 459.0 382.7 439.8 384.6 424.2C394.7 339.6 439.7 274.8 503.2 253.5C516.8 249.0 529.6 247.0 545.6 247.0C582.0 247.0 615.3 260.9 643.4 288.0C660.4 304.4 671.1 319.1 681.9 340.7C725.9 429.0 712.4 552.9 647.5 656.5C635.6 675.5 622.0 693.7 606.5 711.6L604.5 713.9L585.7 699.3Z"/></svg>';
   let G = null, ran = false;   // ran: 이 앱을 연 뒤 안내가 한 번이라도 돌았는지(설문 팝업이 안내 직후에는 뜨지 않게)
 
   const shown = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
@@ -62,10 +71,11 @@ window.KoideGuide = (() => {
     const root = document.createElement('div');
     root.className = 'kg';
     root.innerHTML = '<div class="kg-full" hidden></div><div class="kg-b"></div><div class="kg-b"></div><div class="kg-b"></div><div class="kg-b"></div><div class="kg-shield" hidden></div><div class="kg-ring" hidden></div>' +
-      '<section class="kg-bubble" role="dialog" aria-modal="true" aria-label="따라 하기" tabindex="-1"></section><i class="kg-arrow" hidden></i>';
+      '<i class="kg-safe" aria-hidden="true"></i><i class="kg-edge kg-edge-b" aria-hidden="true"></i><i class="kg-edge" aria-hidden="true"></i>' +
+      '<section class="kg-bubble" role="dialog" aria-modal="true" aria-label="따라 하기" tabindex="-1"><span class="kg-orb" aria-hidden="true"><i class="kg-orb-halo"></i><i class="kg-orb-liq"></i><i class="kg-orb-glass"></i>' + MARK + '</span><span class="kg-bar-p" aria-hidden="true"><i></i></span><div class="kg-in"></div></section><i class="kg-arrow" hidden></i>';
     G = { steps, opts: opts || {}, root, i: -1, raf: 0, paused: false, sig: '', bsig: '', inerts: [], isig: null };
     const q = s => root.querySelector(s);
-    Object.assign(G, { full: q('.kg-full'), blocks: [...root.querySelectorAll('.kg-b')], shield: q('.kg-shield'), ring: q('.kg-ring'), bubble: q('.kg-bubble'), arrow: q('.kg-arrow') });
+    Object.assign(G, { full: q('.kg-full'), blocks: [...root.querySelectorAll('.kg-b')], shield: q('.kg-shield'), ring: q('.kg-ring'), bubble: q('.kg-bubble'), arrow: q('.kg-arrow'), inner: q('.kg-in'), orb: q('.kg-orb'), prog: q('.kg-bar-p i') });
     document.body.appendChild(root);
     document.documentElement.classList.add('kg-on');
     document.addEventListener('click', onClick, true);
@@ -91,7 +101,8 @@ window.KoideGuide = (() => {
     if (G.s && G.s.typing && document.activeElement && document.activeElement.matches('textarea, input')) document.activeElement.blur(); // 쓰기를 마치면 키보드를 접는다
     if (n >= G.steps.length) return finish(false);
     const s = G.steps[n];
-    Object.assign(G, { i: n, s, paused: false, clicked: false, born: Date.now(), act: Date.now(), miss: 0, seen: false, focused: false, els: [], hole: null, bsig: '', isig: null, lastState: null, peek: false, notice: '', typing: false, te: null, keepT: 0, psig: '', rsig: '', vis: '', pt: '' });
+    unlift();
+    Object.assign(G, { i: n, s, paused: false, clicked: false, pressing: 0, state: '', dock: null, born: Date.now(), act: Date.now(), miss: 0, seen: false, focused: false, els: [], hole: null, bsig: '', isig: null, lastState: null, peek: false, notice: '', typing: false, te: null, keepT: 0, psig: '', rsig: '', vis: '', pt: '' });
     G.root.classList.remove('kg-typing'); G.bubble.classList.remove('kg-bar'); G.bubble.style.transform = ''; G.bubble.style.left = ''; G.bubble.style.top = '';
     G.root.hidden = false;
     G.root.classList.toggle('kg-anim', !calm());
@@ -110,6 +121,8 @@ window.KoideGuide = (() => {
     ['pointerdown', 'keydown', 'input', 'focusin'].forEach(t => document.removeEventListener(t, onAct, true));
     document.removeEventListener('focusout', onOut, true);
     if (window.visualViewport) ['resize', 'scroll'].forEach(t => visualViewport.removeEventListener(t, onView));
+    clearTimeout(g.pressT); clearInterval(g.typer);
+    if (g.lifted) { g.lifted.el.style.translate = g.lifted.was; g.lifted = null; }
     g.root.remove();
     if (g.spacer) g.spacer.remove();
     document.documentElement.classList.remove('kg-on');
@@ -145,7 +158,7 @@ window.KoideGuide = (() => {
   function onBubble(e) {
     const b = e.target.closest('button'); if (!b || !G) return;
     const s = G.s;
-    if (b.classList.contains('kg-skip')) return finish(true);
+    if (b.classList.contains('kg-skip') || b.classList.contains('kg-quit')) return finish(true);
     // 둘러보기: 앞 둘러보기 단계로. 누르는 단계: 앞 단계 설명만 읽어 본다(한 일은 그대로)
     if (b.classList.contains('kg-prev')) {
       if (s.mode === 'next') return go(G.i - 1, -1);
@@ -155,8 +168,30 @@ window.KoideGuide = (() => {
     if (b.classList.contains('kg-go')) {
       // then: 단추를 누르면 안내를 접어 두고 조건이 될 때까지 기다렸다 이어 간다
       if (s.then && !G.paused) { G.paused = true; G.root.hidden = true; document.documentElement.classList.remove('kg-on'); return; }
+      // 누르는 단계: 방울이 비춘 단추를 대신 눌러 보여 준다(비출 곳을 못 찾았을 때만 그냥 넘어간다)
+      if (s.mode === 'tap' && G.state === 'on' && !G.peek) return press();
       return go(G.i + 1);
     }
+  }
+
+  // [다음]으로 대신 누르기: 누를 칸을 고르고, 그 자리에 톡 하는 동그라미를 띄운 뒤 진짜로 누른다(앱이 평소처럼 처리한다)
+  function pressEl() {
+    const s = G.s; if (s.press) return elsOf(s.press)[0] || null;
+    const inert = inertEls(), ok = x => !inert.some(i => i === x || i.contains(x));
+    const els = G.els.filter(ok);
+    for (let k = els.length - 1; k >= 0; k--) { const x = els[k]; if (x.matches('button, a[href], [role="button"], label, summary, input[type="checkbox"], input[type="radio"]')) return x; }
+    for (const x of els) { const y = [...x.querySelectorAll('button, a[href], [role="button"]')].find(z => shown(z) && ok(z)); if (y) return y; }
+    return els[els.length - 1] || null;
+  }
+  function press() {
+    if (G.pressing && Date.now() - G.pressing < 1500) return;
+    const el = pressEl(); if (!el) return go(G.i + 1);
+    G.pressing = Date.now();
+    const q = el.getBoundingClientRect(), V = view(), dot = document.createElement('i');
+    dot.className = 'kg-tap'; dot.style.left = Math.round(q.left - V.x + q.width / 2) + 'px'; dot.style.top = Math.round(q.top - V.y + q.height / 2) + 'px';
+    G.root.appendChild(dot); setTimeout(() => dot.remove(), 700);
+    const i = G.i;
+    G.pressT = setTimeout(() => { if (!G || G.i !== i) return; if (!G.els.some(x => x.contains(el))) G.clicked = true; el.click(); }, calm() ? 0 : 380);
   }
 
   function onKey(e) {
@@ -269,10 +304,10 @@ window.KoideGuide = (() => {
   // 비출 곳이 화면 밖이거나 위·아래 막대에 가리면 막대 사이로 보이게 끌어온다. 단계에 들어올 때 딱 한 번(이미 막대 사이에 다 보이면 그대로)
   function reveal(els) {
     const V = view();
-    if (els.every(fixedIn)) return; // 막대 자신을 비추는 단계
+    if (els.every(fixedIn)) return lift(els, V); // 막대·떠 있는 창 안을 비추는 단계: 방울과 겹치면 창을 들어 올린다
     let t = 1e9, b = -1e9;
     els.forEach(e => { const q = e.getBoundingClientRect(); t = Math.min(t, q.top); b = Math.max(b, q.bottom); });
-    const B = bars(V), M = PAD + 10, lo = B.top + M, hi = B.bot - M, h = b - t;
+    const B = bars(V), M = PAD + 10, lo = B.top + M, hi = dockTop(V, B) - M, h = b - t;
     if (t >= lo && b <= hi) return;
     // 위로 올릴 만큼: 작은 것은 막대 사이 가운데로, 막대 사이보다 큰 것은 위쪽에 맞춘다
     let delta = h > (hi - lo) * .7 ? t - lo : (t + b) / 2 - (lo + hi) / 2;
@@ -296,8 +331,7 @@ window.KoideGuide = (() => {
   // 처음 눌러야 할 단추가 있으면 거기로, 아니면 말풍선으로(글 칸은 건드리지 않는다: 키보드가 갑자기 올라오지 않게)
   function focusStart(state, els) {
     const go = G.bubble.querySelector(G.peek ? '.kg-ret' : '.kg-go');
-    const t = !G.peek && G.s.mode === 'tap' && els.find(x => x.matches('button, a[href]')) || null;
-    (t || go || G.bubble).focus({ preventScroll: true });
+    (go || G.bubble).focus({ preventScroll: true });
   }
 
   function layout(state, els, V) {
@@ -342,70 +376,91 @@ window.KoideGuide = (() => {
     });
   }
 
-  // 말풍선: 구멍 아래에 들어가면 아래, 아니면 위. 화면 밖으로 나가지 않게 가둔다
+  // 방울 자리: 화면 아래, 아래 메뉴 막대 바로 위 한 곳(PC처럼 막대가 없으면 화면 아래). 비춘 곳과 겹치면(막대 위의 창 등) 그 걸음만 위로 피한다
+  function dockBox(V, B) {
+    const w = Math.min(440, V.w - 24), h = Math.max(G.bubble.offsetHeight || 0, 150);
+    const bot = Math.min(B.bot, V.h - safeB()) - 12;
+    return { left: (V.w - w) / 2, w, top: bot - h, bot, h };
+  }
+  const safeB = () => { const p = G.root.querySelector('.kg-safe'); return p ? p.offsetHeight : 0; };   // 아이폰 아래 둥근 모서리 여백(env)
+  // 방울 윗변(방울 그림이 걸친 만큼 더 위). reveal이 비출 곳을 이보다 위로 끌어온다
+  function dockTop(V, B) { const d = dockBox(V, B || bars(V)); return d.top - 30; }
+  // 떠 있는 창(아래에서 올라온 창 등) 안을 비추는데 방울과 겹치면 그 창을 방울 위로 들어 올린다(걸음을 옮기면 되돌린다)
+  function lift(els, V) {
+    let t = 1e9, b = -1e9; els.forEach(e => { const q = e.getBoundingClientRect(); t = Math.min(t, q.top - V.y); b = Math.max(b, q.bottom - V.y); });
+    const B = bars(V), top = dockTop(V, B) - PAD - 8;
+    if (b <= top || t >= dockBox(V, B).bot) return;   // 겹치지 않거나, 아래 메뉴 막대처럼 방울 밑에 있다
+    let el = els[0]; while (el && el !== document.body && getComputedStyle(el).position !== 'fixed') el = el.parentElement;
+    if (!el || el === document.body) return;
+    const up = Math.min(b - top, Math.max(0, t - B.top - PAD - 8));
+    if (up <= 0) return;
+    G.lifted = { el, was: el.style.translate };
+    el.style.transition = 'translate .3s ease'; el.style.translate = '0 ' + (-Math.round(up)) + 'px';
+  }
+  function unlift() { if (G && G.lifted) { G.lifted.el.style.translate = G.lifted.was; G.lifted = null; } }
   function place(h, V) {
-    const psig = [h ? [h.left, h.top, h.width, h.height].map(Math.round).join() : '-', Math.round(V.w), Math.round(V.h), G.bsig].join('|');
+    const psig = [h ? [h.left, h.top, h.width, h.height].map(Math.round).join() : '-', Math.round(V.w), Math.round(V.h), G.bsig, G.bubble.offsetHeight].join('|');
     if (psig === G.psig) return;
     G.psig = psig;
-    const b = G.bubble, a = G.arrow, M = 12, gap = 14;
-    // 위·아래 어느 쪽에도 안 들어가면(키보드가 올라온 작은 화면) 말풍선을 작게 줄여서 구멍을 덜 가린다
-    b.classList.remove('kg-tight');
-    let bw = b.offsetWidth, bh = b.offsetHeight;
-    const room = h ? Math.max(V.h - h.bottom, h.top) - gap - M : V.h - 2 * M;
-    if (bh > room) { b.classList.add('kg-tight'); bw = b.offsetWidth; bh = b.offsetHeight; }
-    let left, top, dir = '';
-    if (!h) { left = (V.w - bw) / 2; top = (V.h - bh) / 2; }
-    else {
-      const below = V.h - h.bottom - gap - M, above = h.top - gap - M;
-      dir = below >= bh ? 'down' : above >= bh ? 'up' : below >= above ? 'down' : 'up';
-      top = dir === 'down' ? h.bottom + gap : h.top - gap - bh;
-      left = h.left + h.width / 2 - bw / 2;
-    }
-    left = Math.min(Math.max(16, left), Math.max(16, V.w - bw - 16)); top = Math.min(Math.max(M, top), Math.max(M, V.h - bh - M));
-    b.style.left = Math.round(left) + 'px'; b.style.top = Math.round(top) + 'px';
-    // 말풍선이 구멍과 겹치게 눌려 들어갔으면 가리키는 마름모는 감춘다
-    const hit = h && top < h.bottom && top + bh > h.top;
-    a.hidden = !h || hit;
-    if (!a.hidden) {
-      const ax = Math.min(Math.max(h.left + h.width / 2, left + 24), left + bw - 24);
-      a.className = 'kg-arrow ' + (dir === 'down' ? 'up' : 'down');
-      a.style.left = Math.round(ax - 7) + 'px'; a.style.top = Math.round(dir === 'down' ? top - 7 : top + bh - 7) + 'px';
-    }
+    const b = G.bubble, B = G.dock || (G.dock = bars(V)), d = dockBox(V, B);
+    G.arrow.hidden = true;
+    let top = d.top;
+    // 비춘 곳이 방울 자리에서 시작하고 끌어올리지도 못했으면(맨 아래 떠 있는 것) 이 걸음만 위 막대 아래로
+    if (h && h.top > d.top - 90 && h.top < d.bot) top = Math.max(B.top + 12, 46);   // 큰 것(본문 묶음 등)이 방울 밑으로 이어지는 것은 그대로 둔다
+    b.style.left = Math.round(d.left) + 'px'; b.style.width = Math.round(d.w) + 'px';
+    b.style.top = Math.round(Math.max(12, top)) + 'px';
   }
 
-  // 말풍선 안: 단계 번호, 글, 단추. 바뀔 때만 다시 쓴다(읽는 중에 흔들리지 않게)
+  // 방울 안: 걸음 막대, 이 걸음이 속한 장 이름, 글, 단추. 바뀔 때만 다시 쓴다(읽는 중에 흔들리지 않게)
+  //  글은 말하듯 몇 글자씩 나타난다(움직임 줄이기면 한 번에). 읽어 주는 기능에는 숨은 줄로 한 번에 읽힌다
+  const secOf = i => { for (let k = i; k >= 0; k--) if (G.steps[k].title) return G.steps[k].title; return ''; };
+  function say(box, text, live) {
+    clearInterval(G.typer);
+    const vis = box.querySelector('.kg-say'), sr = box.querySelector('.kg-sr');
+    if (sr) sr.textContent = text;
+    if (!vis) return;
+    if (calm() || !live) { vis.textContent = text; return; }
+    const ch = [...text]; let k = 0;
+    G.orb.classList.remove('kg-talk'); void G.orb.offsetWidth; G.orb.classList.add('kg-talk');
+    vis.textContent = '';
+    G.typer = setInterval(() => { k += 2; vis.textContent = ch.slice(0, k).join(''); if (k >= ch.length) clearInterval(G.typer); }, 26);
+  }
   function paintBubble(state, stuck, typing) {
     const s = G.s, n = G.steps.length, last = G.i === n - 1, ready = s.mode === 'tap' && s.ready && safe(s.ready);
     const lost = state === 'lost', waiting = state === 'wait';
-    // 글: 되돌림 안내 > 단계 글. 앞 설명 보기 중에는 앞 단계 글
+    G.state = state;
     let text = waiting ? (s.waitText || '잠시만 기다려 주세요…') : G.notice || s.text;
     if (G.peek) text = G.steps[G.i - 1].text;
     const look = lookOnly(s), canPrev = G.i > 0 && !last && (look ? lookOnly(G.steps[G.i - 1]) : s.mode === 'tap');
     const pill = waiting && s.waitStyle === 'pill';
-    const goLabel = s.mode === 'next' ? (s.nextLabel || (last ? '시작하기' : '다음 ›')) : lost ? '다음' : ready ? (s.readyLabel || '다음') : '';
+    // [다음]: 둘러보기는 늘, 누르는 단계도 비출 곳이 보이면(대신 누른다). 기다리는 중에는 없다
+    const goLabel = s.mode === 'next' ? (s.nextLabel || (last ? '시작하기' : '다음')) : (state === 'on' || lost) ? (ready ? (s.readyLabel || '다음') : '다음') : '';
     const key = [G.i, state, text, goLabel, stuck, canPrev, G.peek, typing, ready, pill].join('|');
     if (key === G.bsig) return;
-    G.bsig = key;
-    const skip = G.i === 0 && G.opts.skipLabel !== '';
+    const sameText = G.btext === text; G.bsig = key; G.btext = text;
+    G.prog.style.width = (n > 1 ? G.i / (n - 1) * 100 : 100) + '%';
+    const textHtml = '<p class="kg-text"><span class="kg-say" aria-hidden="true"></span><span class="kg-sr" role="status" aria-live="polite"></span></p>';
+    const B = G.inner;
     if (G.peek) {
-      G.bubble.innerHTML = `<div class="kg-head"><span class="kg-count">이전 설명 · ${G.i} / ${n}</span></div>
-        <p class="kg-text" role="status" aria-live="polite">${esc(text)}</p>
-        <div class="kg-act"><button class="btn kg-ret" aria-label="현재 단계로 돌아가기">돌아가기</button></div>`;
-      return;
+      B.innerHTML = `<div class="kg-head"><span class="kg-sec">앞 설명</span></div>${textHtml}
+        <div class="kg-act"><button class="kg-go kg-ret" type="button" aria-label="지금 걸음으로 돌아가기">돌아가기</button></div>`;
+      return say(B, text, false);
     }
     if (typing) {
-      // 쓰는 중 띠: 한 줄 안내와 [다 썼어요]. 다 쓰기 전에는 단추가 없다
       const bt = ready ? (s.typingReady || '') : (s.typingText || '');
-      G.bubble.innerHTML = `<p class="kg-text" role="status" aria-live="polite">${esc(bt || text)}</p>${goLabel ? `<div class="kg-act"><button class="btn kg-go">${esc(goLabel)}</button></div>` : ''}`;
-      return;
+      B.innerHTML = `${textHtml}${goLabel ? `<div class="kg-act"><button class="kg-go" type="button">${esc(goLabel)}</button></div>` : ''}`;
+      return say(B, bt || text, false);
     }
-    if (pill) { G.bubble.innerHTML = `<p class="kg-text" role="status" aria-live="polite">${esc(text)}</p>`; return; }
-    const prevBtn = canPrev ? (look ? '<button class="btn ghost kg-prev" aria-label="이전 단계">‹ 이전</button>' : '<button class="link quiet kg-prev" aria-label="이전 단계">‹ 이전</button>') : '';
-    const nextAria = s.mode === 'next' && !s.nextLabel && !last ? ' aria-label="다음 단계"' : '';
-    G.bubble.innerHTML = `<div class="kg-head"><span class="kg-count">${G.i + 1} / ${n}</span>${skip ? `<button class="link quiet kg-skip">${esc(G.opts.skipLabel || '이미 써 봤어요')}</button>` : ''}${!look && prevBtn ? prevBtn : ''}</div>
-      ${s.title && !waiting ? `<h2 class="kg-title">${esc(s.title)}</h2>` : ''}<p class="kg-text" role="status" aria-live="polite">${esc(text)}</p>
-      <div class="kg-act${last && s.mode === 'next' && goLabel ? ' kg-final' : ''}">${look ? prevBtn : ''}${stuck && !goLabel ? '<button class="link quiet kg-go">넘어가기</button>' : ''}${goLabel ? `<button class="btn kg-go"${nextAria}>${esc(goLabel)}</button>` : ''}</div>`;
+    if (pill) { B.innerHTML = textHtml; return say(B, text, false); }
+    const first = G.i === 0 && G.opts.skipLabel !== '';
+    const quit = first ? `<button class="kg-quit kg-skip" type="button">${esc(G.opts.skipLabel || '이미 써 봤어요')}</button>` : last ? '' : '<button class="kg-quit" type="button">그만하기</button>';
+    const prev = canPrev ? '<button class="kg-prev" type="button" aria-label="앞 걸음">‹</button>' : (last || G.i === 0 ? '' : '<button class="kg-prev" type="button" aria-label="앞 걸음" disabled>‹</button>');
+    B.innerHTML = `<div class="kg-head"><span class="kg-sec">${esc(secOf(G.i))}</span><span class="kg-count" aria-label="${G.i + 1}번째 걸음, 모두 ${n}걸음">${G.i + 1} / ${n}</span>${quit}</div>
+      ${textHtml}
+      <div class="kg-act${last ? ' kg-final' : ''}">${prev}${stuck && !goLabel ? '<button class="kg-go kg-soft" type="button">넘어가기</button>' : ''}${goLabel ? `<button class="kg-go" type="button">${esc(goLabel)}</button>` : ''}</div>`;
+    say(B, text, !sameText);
   }
 
   return { run, stop: () => finish(null), running: () => !!G, ran: () => ran };
 })();
+window.KoideGuide = window.DidakoGuide = window.FamilyGuide;   // 두 앱이 예전부터 부르던 이름

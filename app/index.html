@@ -1221,7 +1221,7 @@ details[open] > :not(summary) { animation: reveal .22s ease-out; }
 <link rel="stylesheet" href="pray-dim.css">
 <link rel="stylesheet" href="beatitudes.css">
 <link rel="stylesheet" href="design-styles.css">
-<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="family-guide.css">
 <script>
 /* 화면 모드·색 테마·큰 글씨는 이 기기에만 기억한다. 화면이 그려지기 전에 먼저 입힌다 */
 try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = document.documentElement;
@@ -1255,7 +1255,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
 <script src="intro-video.js"></script>
 <script src="pray-open.js"></script>
 <script src="pray-dim.js"></script>
-<script src="guide.js"></script>
+<script src="family-guide.js"></script>
 <script src="info-tip.js"></script>
 <script src="ask.js"></script>
 <script src="beatitudes.js"></script>
@@ -1848,24 +1848,24 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
       const w = words(), onMine = () => S.tab === 'mine' && $('#add-t');
       return [
         // ① 써 보기: 글 칸은 비추지 않는다(직접 쓰지 않으니 키보드가 열리지 않는다)
-        { mode: 'tap', target: () => tabBtn('mine'), text: '여기서 기도제목을 써요. 내 기도를 눌러 보세요.' },
+        { mode: 'tap', target: () => tabBtn('mine'), text: '여기서 기도제목을 써요. 내 기도로 가 볼게요.' },
         { mode: 'tap', target: () => [$('#add-t'), $('[data-act=split]')], inert: () => $('#add-t'), wait: onMine,
           before: () => { if (TUT && ev && !ev.sample) { S.draft = tutorialSampleText(); S.preview = null; ev.sample = true; render(); } },
           skip: () => !!S.preview, done: () => !!S.preview,
-          text: '예시를 넣어 두었어요. 대상별로 정리하기를 눌러요.' },
-        { mode: 'tap', target: () => $('.preview'), wait: () => S.tab === 'mine' && S.preview, done: () => ev.added, back: () => !S.preview && !ev.added,
-          text: '대상별로 정리됐네요. 추가하기를 눌러 보세요.' },
+          text: '예시를 넣어 두었어요. 대상별로 정리해 볼게요.' },
+        { mode: 'tap', target: () => $('.preview'), press: () => $('.preview [data-act=addparts]'), wait: () => S.tab === 'mine' && S.preview, done: () => ev.added, back: () => !S.preview && !ev.added,
+          text: '대상별로 정리됐네요. 추가해 볼게요.' },
         // 추가한 뒤 어떻게 들어갔는지 먼저 보여 준다(목록 전체를 비춘다)
         { mode: 'next', target: () => $('.edit-list'), wait: () => S.tab === 'mine' && added().length > 0 && added().every(i => !i.pending),
           text: '대상별로 기도제목 카드가 하나씩 들어갔어요. 카드마다 수정할 수 있어요.' },
         { mode: 'tap', target: scopeBtn, wait: () => S.tab === 'mine' && added().length > 0 && added().every(i => !i.pending), done: () => ev.scoped, timeout: 40000,
-          text: '공개 범위를 바꿀 수 있어요. 한번 눌러 보세요.' },
+          text: '공개 범위를 바꿀 수 있어요. 한번 바꿔 볼게요.' },
         // ② 기도해 보기
-        { mode: 'tap', target: () => tabBtn('pray'), text: '함께 기도해 볼까요? 기도하기를 눌러 보세요.' },
+        { mode: 'tap', target: () => tabBtn('pray'), text: '함께 기도해 볼까요? 기도하기로 가 볼게요.' },
         { mode: 'tap', target: () => $('[data-act=psstart]'), wait: () => S.tab === 'pray' && !S.ps, skip: () => !!S.ps, done: () => !!S.ps,
-          text: '기도 시작을 누르면 한 장씩 넘기며 기도할 수 있어요.' },
+          text: '기도 시작을 누르면 한 장씩 넘기며 기도할 수 있어요. 시작해 볼게요.' },
         { mode: 'tap', target: () => $('.pss-pray:not([disabled])'), wait: () => S.ps && !S.ps.open && !S.ps.done, timeout: 20000, waitText: '기도를 여는 중이에요', waitStyle: 'pill',
-          done: () => !!S.ps && (S.ps.prayed.length > 0 || S.ps.extra.length > 0), text: '기도한 뒤, 기도했어요를 눌러 보세요.' },
+          done: () => !!S.ps && (S.ps.prayed.length > 0 || S.ps.extra.length > 0), text: '기도한 뒤 기도했어요를 눌러요. 눌러 볼게요.' },
         // 계속을 누르면 안내를 접어 두고, 기도하기를 마칠 때까지 기다렸다 이어 간다
         { mode: 'next', nextLabel: '계속', then: () => !S.ps, text: '기도했어요를 계속 눌러 기도하기를 마쳐 보세요.' },
         // ③ 둘러보기
