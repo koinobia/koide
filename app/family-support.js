@@ -110,7 +110,7 @@
     + '.fsov .fo-err{margin:var(--sp-3,12px) 0 0;font-size:.92em;color:var(--warn,var(--ink));text-align:center}'
     + '.fsov .fo-err:empty{display:none}';
   // 보내 주신 마음이 쓰이는 곳 네 가지. 두 번째 칸은 코이노비아가 두 앱을 이어 가는 데 드는 한 달 비용(2026-12-02, 사용자가 직접 정해 준 금액). 그림은 USE_SVG와 같은 차례
-  var USES = [['서버와 기록 보관', 25000], ['도메인과 사이트', 2000], ['개발 도구와 앱스토어 등록', 11000], ['교재와 그림 만들기', 55000]];
+  var USES = [['서버와 기록 보관', 25000], ['도메인과 사이트', 2000], ['앱 유지보수', 22000], ['앱스토어 등록', 11000]];
   function won(n) { return n.toLocaleString('ko-KR') + '원'; }
   function useTotal() { return USES.reduce(function (a, u) { return a + u[1]; }, 0); }
   var KEEPS = [
@@ -124,7 +124,7 @@
   var PREFIX = window.FAMILY_IAP_PREFIX || 'didako.support.';
   // 앱스토어 커넥트의 소비형 상품 3개(상품 ID = PREFIX + 숫자)와 매달 구독 3개(PREFIX + 'monthly.' + 숫자)와 같아야 한다.
   // 두 번째 칸: 금액마다 붙는 그림 이름, 세 번째·네 번째 칸: 매달·한 번 줄 때 붙는 한 줄
-  var TIERS = [['5000', '차 한 잔', '매달 차 한 잔 나누기', '차 한 잔 나누기'], ['15000', '따뜻한 밥 한 끼', '매달 따뜻한 밥 한 끼 나누기', '따뜻한 밥 한 끼 나누기'], ['30000', '교재 한 권', '매달 교재 한 권 보태기', '교재 한 권 보태기']];
+  var TIERS = [['5000', '차 한 잔', '매달 차 한 잔 나누기', '차 한 잔 나누기'], ['15000', '따뜻한 밥 한 끼', '매달 따뜻한 밥 한 끼 나누기', '따뜻한 밥 한 끼 나누기'], ['30000', '노트 한 권', '매달 노트 한 권 지키기', '노트 한 권 지키기']];
   var SUBKEY = 'family-support-sub';
   var TERMS = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
   var PRIVACY = 'https://koinobia.com/privacy/';
@@ -170,7 +170,7 @@
   function ym(ms) { var d = new Date(ms); return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월'; }
   function md(ms) { var d = new Date(ms); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; }
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  // 금액마다 그림 자리(나중에 Codex 그림 img/support/tea·meal·book.png를 두면 그 위에 덮인다). 그림 파일이 없으면 아래 선 그림이 보인다
+  // 금액마다 그림 자리(Codex 그림 img/support/tea·meal·book.png가 있으면 그 위에 덮인다. 세 번째 book은 '노트 한 권'으로 이름만 바뀌었다, 2026-12-14). 그림 파일이 없으면 아래 선 그림이 보인다
   var PIC_KEYS = ['tea', 'meal', 'book'];
   var S = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'; };
   var PIC_SVG = [
@@ -182,7 +182,7 @@
     S('M4 5h16v6H4zM4 13h16v6H4zM8 8h.01M8 16h.01'),
     S('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18'),
     S('M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.2-.6-.6-2.2z'),
-    S('M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4zM8 17h10')
+    S('M8 2.5h8a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2zM12 7v7M9 11l3 3 3-3M11 18.5h2')
   ];
   var HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5 15.5 3 12 3 9a4.5 4.5 0 0 1 9-1.3A4.5 4.5 0 0 1 21 9c0 3-2 6.5-9 11.5z"/></svg>';
   var IMG_BASE = window.FAMILY_SUPPORT_IMG || '/note/img/support/';
@@ -221,9 +221,11 @@
     '코이데': ['기도제목과 응답 기록', '기도할수록 자라는 그림', '10개의 길 245구간 순례길', '대림절, 사순절, 부활절 곁길'],
     '디다코': ['성경 66권을 질문으로 따라 걷는 묵상 길잡이', '본문 풀이 700여 편', '성경 읽기, 절기, 교회 역사 이야기까지 교재 여러 권', '모임을 위한 나눔, 설문, 이번 주 말씀 따라가기']
   };
+  // 앞으로 하려는 일(2026-12-14, 사용자): 콘텐츠(순례길, 기도 음악, 새 교재)는 빼고 서버, 기록 보관, 운영, 오류 찾기, 앱 개선만 적는다. 두 앱이 같다
+  var NEXT_ALL = ['서버를 안정적으로 유지하고, 맡겨 주신 기록을 안전하게 보관합니다.', '오류를 빨리 찾아 고치고, 앱이 매일 문제없이 열리도록 운영합니다.', '쓰시는 분들의 의견을 들으며 앱을 더 편하게 다듬어 갑니다.'];
   var NEXT = {
-    '코이데': ['순례길 그림을 더해 갑니다.', '기도 음악을 늘려 갑니다.', '아이폰 앱을 다듬고, 서버를 유지하고, 기록을 안전하게 보관합니다.'],
-    '디다코': ['새 교재를 계속 만듭니다.', '아이폰 앱을 다듬고, 서버를 유지하고, 기록을 안전하게 보관합니다.', '교회와 모임이 쓰는 도구를 더해 갑니다.']
+    '코이데': NEXT_ALL,
+    '디다코': NEXT_ALL
   };
   function aboutHtml(cls) {
     var P = function (t) { return '<p class="' + cls + '">' + t + '</p>'; };
