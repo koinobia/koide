@@ -859,7 +859,7 @@ function monthView_(c) {
   // 이번 달 사랑방의 다른 가정 중 몇 가정이 우리 가정을 위해 기도했는지(누가 했는지는 알리지 않는다)
   const by = {}; read_('prayers').forEach(p => { if (p.familyId === c.familyId && p.by !== c.familyId && periodOf_(p.at, c.deptId) === m) by[p.by] = true; });
   const received = { n: Object.keys(by).length, of: Math.max(0, families.length - 1) };
-  return { month: m, term: termNow_(c.deptId), shift: shift_(c), dept: c.dept, room: { id: room.id, name: room.name, pilot: yes_(room.pilot) }, me: { person: c.person, familyId: c.familyId, role: c.role, admin: c.admin, tourDone: c.tourDone, survey: c.survey }, families, received, serve: serveView_(c.deptId),
+  return { month: m, term: termNow_(c.deptId), shift: shift_(c), dept: c.dept, room: { id: room.id, name: room.name, pilot: yes_(room.pilot), leads: roomLeads_(c.roomId) }, me: { person: c.person, familyId: c.familyId, role: c.role, admin: c.admin, tourDone: c.tourDone, survey: c.survey }, families, received, serve: serveView_(c.deptId),
     art: artNums_(c, [month_()])[0], eraseReq: eraseAsked_(c.familyId), together: togetherItems_(c.deptId), news: newsOfFamily_(c.familyId) };
 }
 
@@ -895,6 +895,13 @@ function shift_(c) {
 }
 
 // 사랑방 가정들의 이번 달 카드. isLeader면 리더·목사님 항목까지, 기도했어요 횟수는 보는 사람 본인 것
+// 사랑방 리더·코리더 가정 이름(더보기 우리 사랑방 카드, 2026-12-14). 리더 먼저
+function roomLeads_(roomId) {
+  const fams = read_('families');
+  return read_('roster').filter(r => activeRow_(r) && r.roomId === roomId && (r.role === '리더' || r.role === '코리더'))
+    .map(r => ({ f: fams.find(f => f.id === r.familyId), role: r.role })).filter(x => x.f && x.f.status === '활동')
+    .sort((a, b) => (a.role === '리더' ? 0 : 1) - (b.role === '리더' ? 0 : 1)).map(x => ({ name: x.f.name, role: x.role }));
+}
 function roomFamilies_(c, roomId, m, isLeader) {
   ensureMonth_(roomId, m);
   const fams = read_('families'), roster = read_('roster').filter(r => activeRow_(r) && r.roomId === roomId);
