@@ -193,15 +193,26 @@
 
 /* ── 떠 있는 하단 메뉴 (2026-11-22, 사용자) ──
    화면 끝에 붙지 않고 살짝 떠 있는 짧은 둥근 막대. 모양(위치·폭·둥글기)은 모든 스타일이 같고, 겉모습(바탕·그림자)만 스타일을 따른다.
-   기본은 거의 불투명한 유리(뒤 글이 살짝만 비친다), new는 바탕색 막대 + 부드러운 그림자, glass는 지금보다 조금 진한 유리. 스큐어모피즘(skeu)만 예전 모양(화면 아래에 붙은 넓은 막대)을 그대로 둔다 */
-:root { --tabs-gap: 0px; }
+   기본은 거의 불투명한 유리(뒤 글이 살짝만 비친다), new는 바탕색 막대 + 부드러운 그림자, glass는 지금보다 조금 진한 유리. 스큐어모피즘(skeu)만 예전 모양(화면 아래에 붙은 넓은 막대)을 그대로 둔다
+   그림 아래 이름 + 살짝 리퀴드 글래스 (2026-12-14, 사용자, ux-common 66번): 칸마다 그림 아래에 작은 이름(.tab-lb)을 단다. 고른 칸은 아래 점 대신 테마색이 살짝 비치는 볼록한 렌즈,
+   막대는 윗가장자리에 얇은 빛만 더한다. 글자 읽기가 먼저라 막대 바탕은 여전히 거의 불투명하다. 가운데 동그라미는 이름이 들어가게 조금 작게 한다 */
+:root { --tabs-gap: 0px; --tb-hi: rgba(255,255,255,.65); --tb-lens: rgba(255,255,255,.55); }
+:root[data-mode="dark"] { --tb-hi: rgba(255,255,255,.14); --tb-lens: rgba(255,255,255,.07); }
+@media (prefers-color-scheme: dark) { :root:not([data-mode="light"]) { --tb-hi: rgba(255,255,255,.14); --tb-lens: rgba(255,255,255,.07); } }
 :root:not([data-style="skeu"]) { --tabs-gap: max(12px, calc(env(safe-area-inset-bottom, 0px) + 6px)); }
-:root:not([data-style="skeu"]) .tabs { left: 0; right: 0; bottom: var(--tabs-gap); margin: 0 auto; width: min(calc(100% - 40px), 340px); padding: 0 6px; border: 1px solid var(--line); border-radius: 32px;
-  background: color-mix(in srgb, var(--surface) 92%, transparent); -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%); box-shadow: 0 8px 22px -12px var(--shadow), 0 1px 3px -1px var(--shadow); }
-:root:not([data-style="skeu"]) .tabs :is(button, a) { min-height: 56px; padding: 0; border-radius: 28px; }
-:root:not([data-style="skeu"]) .tabs .ic { width: 26px; height: 26px; }
-:root:not([data-style="skeu"]) .tabs :is(button, a).pray-tab .ic { width: 42px; height: 42px; padding: 8px; }
-:root:not([data-style="skeu"]) .tabs :is(button, a).on::after { bottom: 7px; }
+:root:not([data-style="skeu"]) .tabs { left: 0; right: 0; bottom: var(--tabs-gap); margin: 0 auto; width: min(calc(100% - 28px), 362px); padding: 4px; border: 1px solid color-mix(in srgb, var(--line) 80%, transparent); border-radius: 34px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); box-shadow: inset 0 1px 0 var(--tb-hi), 0 10px 28px -12px var(--shadow), 0 1px 3px -1px var(--shadow); }
+:root:not([data-style="skeu"]) .tabs :is(button, a) { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 56px; padding: 0; border-radius: 30px; }
+:root:not([data-style="skeu"]) .tabs .ic { width: 25px; height: 25px; }
+/* 칸 이름: 화면 읽기 프로그램은 칸의 aria-label을 읽으므로 이름은 숨김(aria-hidden). 큰 글씨에서는 조금 커진다 */
+.tabs .tab-lb { font-size: 12px; font-weight: 600; line-height: 1.1; letter-spacing: -.02em; white-space: nowrap; color: inherit; }
+:root[data-big] .tabs .tab-lb { font-size: 13px; }
+:root[data-big="2"] .tabs .tab-lb { font-size: 14px; }
+:root:not([data-style="skeu"]) .tabs :is(button, a).on::after { content: none; }
+:root:not([data-style="skeu"]) .tabs :is(button, a).on:not(.pray-tab) { background: color-mix(in srgb, var(--accent) 13%, transparent); box-shadow: inset 0 1px 0 var(--tb-lens), inset 0 -1px 0 color-mix(in srgb, var(--accent) 10%, transparent); }
+:root:not([data-style="skeu"]) .tabs :is(button, a).pray-tab { gap: 2px; }
+:root:not([data-style="skeu"]) .tabs :is(button, a).pray-tab .ic { width: 34px; height: 34px; padding: 6px; margin: -5px 0 -4px; }
+:root:not([data-style="skeu"]) .tabs .fa-tab-n { top: 3px; }
 /* 아래로 스크롤하면 숨는 것도 떠 있는 높이만큼 더 내려가야 화면 밖으로 나간다. 따라 하기 중에는 늘 보인다 */
 :root:not([data-style="skeu"]) :is(body.hide-bars, body.tabs-off) .tabs { transform: translateY(calc(100% + var(--tabs-gap) + 8px)); }
 :root:not([data-style="skeu"]).kg-on :is(body.hide-bars, body.tabs-off) .tabs { transform: none; }
@@ -209,13 +220,15 @@
 :root[data-style="skeu"] :is(body.hide-bars, body.tabs-off) .tabs { transform: translateY(calc(100% + 16px)); }
 :root[data-style="skeu"].kg-on :is(body.hide-bars, body.tabs-off) .tabs { transform: none; }
 :root[data-style="neu"] .tabs { background: var(--page); border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--raise); }
-:root[data-style="neu"] .tabs :is(button, a).on:not(.pray-tab) { margin: 7px 3px; min-height: 42px; border-radius: 20px; }
+:root[data-style="neu"] .tabs :is(button, a).on:not(.pray-tab) { margin: 0; min-height: 56px; border-radius: 30px; background: transparent; box-shadow: var(--press); }
 :root[data-style="glass"] .tabs { background: color-mix(in srgb, var(--surface) 72%, transparent); border: var(--glass-edge); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-shadow); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { :root[data-style="glass"] .tabs { background: color-mix(in srgb, var(--surface) 92%, transparent); } }
 /* 메뉴 위에 붙거나 뜨는 것(안내 글·아래에 붙는 막대)도 떠 있는 높이만큼 올린다 */
 @media (max-width: 999px) {
-  :root:not([data-style="skeu"]) .toast { bottom: calc(var(--tabs-gap) + 74px); }
-  :root:not([data-style="skeu"]) .stickbar { bottom: calc(var(--tabs-gap) + 66px); }
+  :root:not([data-style="skeu"]) .toast { bottom: calc(var(--tabs-gap) + 82px); }
+  :root:not([data-style="skeu"]) .stickbar { bottom: calc(var(--tabs-gap) + 74px); }
+  /* 과 편집 저장 막대도 이름이 들어가 커진 메뉴 위에 뜬다(2026-12-14) */
+  :root:not([data-style="skeu"]) body:not(.hide-bars) .mg-dock { bottom: max(calc(84px + env(safe-area-inset-bottom, 0px)), calc(var(--tabs-gap) + 74px)); }
   :root:not([data-style="skeu"]):not(.kg-on) :is(body.hide-bars, body.tabs-off) .stickbar { bottom: env(safe-area-inset-bottom, 0px); }
   /* 스큐어모피즘은 하단 메뉴가 화면 끝에 붙은 선반이라 막대 자리를 따로 정한다(메뉴가 숨으면 같이 내려간다) */
   :root[data-style="skeu"]:not(.kg-on) :is(body.hide-bars, body.tabs-off) .stickbar { bottom: env(safe-area-inset-bottom, 0px); }
@@ -274,18 +287,19 @@
 :root[data-style="skeu"] .seg, :root[data-style="skeu"] .seg2 { background: linear-gradient(180deg, color-mix(in srgb, var(--surface-2) 80%, #000), color-mix(in srgb, var(--surface-2) 94%, #fff)); box-shadow: inset 0 2px 5px rgba(0,0,0,.35), 0 1px 0 rgba(255,255,255,.7); }
 :root[data-style="skeu"] .seg button.on, :root[data-style="skeu"] .seg2 button.on { background-image: var(--gloss); background-color: var(--accent); color: var(--on-accent); text-shadow: var(--btn-ts); box-shadow: var(--glass-rim), 0 1px 3px rgba(0,0,0,.45); }
 :root[data-style="skeu"] .switch > span { background: radial-gradient(circle at 50% 12%, #fff, #e9eceb 45%, #b9bfbd); border: 1px solid rgba(0,0,0,.25); box-shadow: 0 2px 4px rgba(0,0,0,.5), inset 0 1px 0 #fff; }
-/* 아래 메뉴(독): 곡선 반사가 있는 유리 선반 위에 반3D 물건. 고른 칸은 물건이 살짝 올라오고 아래에 하얀 점, 물건 그림자가 선반에 깔린다(아이폰 사파리에서 거울 반사 효과가 탭을 넘길 때 깜빡여 뺐다, 2026-11-23) */
+/* 아래 메뉴(독): 곡선 반사가 있는 유리 선반 위에 반3D 물건과 그 아래 흰 이름(2026-12-14). 고른 칸은 물건이 살짝 올라오고 이름이 밝아지며(예전 하얀 점은 이름으로 바꿈), 물건 그림자가 선반에 깔린다(아이폰 사파리에서 거울 반사 효과가 탭을 넘길 때 깜빡여 뺐다, 2026-11-23) */
 :root[data-style="skeu"] .tabs { background-image: radial-gradient(150% 100% at 50% -70%, rgba(255,255,255,.55) 0, rgba(255,255,255,.14) 62%, rgba(255,255,255,0) 63%), linear-gradient(180deg, var(--dock-a), var(--dock-b)); background-color: var(--dock-b); border-top: 1px solid rgba(255,255,255,.75); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 -3px 10px -3px rgba(0,0,0,.5); }
-:root[data-style="skeu"] .tabs :is(button, a) { color: #fff; filter: none; }
+:root[data-style="skeu"] .tabs :is(button, a) { color: #fff; filter: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 2px 0 4px; }
+:root[data-style="skeu"] .tabs .tab-lb { font-size: 11.5px; color: rgba(255,255,255,.82); text-shadow: 0 1px 1px rgba(0,0,0,.55); }
+:root[data-style="skeu"] .tabs :is(button, a).on .tab-lb { color: #fff; }
 :root[data-style="skeu"] .tabs .ic { display: none; }
-:root[data-style="skeu"] .tabs :is(button, a)::before { content: ""; width: 52px; height: 52px; background: var(--obj) center / contain no-repeat; opacity: .8; transform: translate3d(0, 0, 0); will-change: transform, opacity; transition: transform .15s, opacity .15s; }
+:root[data-style="skeu"] .tabs :is(button, a)::before { content: ""; width: 42px; height: 42px; background: var(--obj) center / contain no-repeat; opacity: .8; transform: translate3d(0, 0, 0); will-change: transform, opacity; transition: transform .15s, opacity .15s; }
 :root[data-style="skeu"] .tabs :is(button, a).on::before { opacity: 1; transform: translate3d(0, -4px, 0); }
 /* 처음 한 번 누를 때만 깜빡이던 것(아이폰): 고른 칸이 될 때 그림 크기를 바꾸면 그 그림을 그 자리에서 처음 새로 그려야 해서 한 번 깜빡였다. 그림은 크기를 바꾸지 않고 위로만 올리며, 층(will-change)을 미리 만들어 두고, 아래 하얀 점도 처음부터 투명하게 만들어 둔다. 물건 그림자(filter)는 그림 파일에 미리 구워 넣었다(필터는 아이폰에서 처음 그릴 때 깜빡였다) */
 /* 화면을 넘기는 동안(data-vt)에는 아래 메뉴가 사진처럼 얼려 보였다가 끝나면 진짜 메뉴로 바뀐다. 그때 물건이 올라오는 움직임이 아직 진행 중이면 한 번 깜빡이므로, 넘기는 동안은 움직임 없이 바로 최종 모양으로 둔다 */
 :root[data-style="skeu"][data-vt] .tabs :is(button, a)::before, :root[data-style="skeu"][data-vt] .tabs :is(button, a)::after { transition: none; }
-:root[data-style="skeu"] .tabs :is(button, a)::after { content: ""; position: absolute; bottom: 3px; width: 5px; height: 5px; border-radius: 50%; background: #fff; box-shadow: 0 0 5px 1px rgba(255,255,255,.8); opacity: 0; will-change: opacity; transition: opacity .15s; }
-:root[data-style="skeu"] .tabs :is(button, a).on::after, :root[data-style="skeu"] .tabs :is(button, a).pray-tab.on::after { content: ""; opacity: 1; }
-@media (prefers-reduced-motion: reduce) { :root[data-style="skeu"] .tabs :is(button, a)::before, :root[data-style="skeu"] .tabs :is(button, a)::after { transition: none; } }
+:root[data-style="skeu"] .tabs :is(button, a)::after, :root[data-style="skeu"] .tabs :is(button, a).pray-tab.on::after { content: none; }
+@media (prefers-reduced-motion: reduce) { :root[data-style="skeu"] .tabs :is(button, a)::before { transition: none; } }
 /* 메뉴 칸마다 그림 */
 :root[data-style="skeu"] .tabs [data-tab="week"] { --obj: var(--obj-lamp); }
 :root[data-style="skeu"] .tabs [data-tab="shelf"] { --obj: var(--obj-books); }
