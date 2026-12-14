@@ -4400,7 +4400,6 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
       <div class="two-col"><div class="col">${aSec('관리', [
         fold('chgall', '변경 기록', '모든 부서', changesCard(true)),
         dp ? fold('dept', '부서 만들기와 닫기', `부서 ${live.length}곳${nClosed ? `, 닫은 부서 ${nClosed}곳` : ''}`, dp) : '',
-        CHURCHSB ? '' : groupCloseFold(),
         manualRow()
       ])}</div><div class="col side">${aMoreCommon()}</div></div>`;
   }
@@ -4699,15 +4698,6 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
       ${list.length ? `<ul class="chg-list">${list.map(x => `<li><small>${opsWhen(x.at)}${all && x.dept ? ' · ' + esc(x.dept) : ''}</small>
         <span><b>${esc(x.kind)}</b>${x.target ? ' ' + esc(x.target) : ''}${x.extra ? ` <small>(${esc(x.extra)})</small>` : ''}</span><small>${esc(x.who)}${x.role ? ' · ' + esc(x.role) : ''}</small>${x.undo ? `<span class="foot-acts"><button class="link quiet" data-act="mvundo" data-v="${esc(x.undo)}|${esc(x.ref)}" data-n="${esc(x.target)}" ${S.busy ? 'disabled' : ''}>되돌리기</button></span>` : ''}</li>`).join('')}</ul>` : '<p class="hint">아직 기록이 없어요.</p>'}
       ${L.length > n ? `<button class="link" data-act="chgmore">${L.length - n}개 더 보기</button>` : ''}</section>`;
-  }
-  // 교회 관리자(교회 전체): 자율 모임은 교회가 꾸리지 않아 목록이 없다. 문제가 있다는 말을 들으면 그 모임의 초대 링크로 하나만 닫는다
-  //  교회 전체 › 앱과 요청 카드 안의 한 줄 메뉴로 들어간다
-  function groupCloseFold() {
-    const F = S.gaFound;
-    return `${fold('gaclose', '자율 모임 지우기', '', `<section class="card"><h2>자율 모임 지우기${KoideTip.btn('자율 모임은 교회가 꾸리지 않아서 목록이 없어요. 문제가 있다는 말을 들었을 때 그 모임의 초대 링크를 받아 넣으면, 그 모임 하나만 지울 수 있어요. 기도제목은 보이지 않고, 모임은 끝나는 날(최대 1년)에 저절로 지워져요.', '자율 모임 지우기')}</h2>
-      <div class="kid-form"><input id="ga-link" class="field" value="${esc(F ? F.t : '')}" placeholder="모임 초대 링크" aria-label="모임 초대 링크" autocomplete="off"><button class="btn small ghost" data-act="gafind" ${S.busy ? 'disabled' : ''}>찾기</button></div>
-      ${F ? `<p class="plain"><b>${esc(F.name)}</b> · ${F.n}명</p><div class="actions"><button class="btn small danger" data-act="gaclose" ${S.busy ? 'disabled' : ''}>이 모임 지우기</button></div>` : ''}
-      <p class="hint">여기서 지우면 모임 사람과 기도제목, 기도 기록이 바로 사라지고 되돌릴 수 없어요.</p></section>`)}`;
   }
   // ── 운영 관리자 (설계서 13장): 맡은 부서를 가정 없이 꾸린다. 운영 화면에서는 관리 탭만 열고, 서버는 기도제목 내용을 보내지 않는다 ──
   //  S.op: 지금 운영 화면으로 보는 부서ID. 운영 화면에 들어가면 내 이번 달(S.home)은 잠시 비켜 두었다가 돌아올 때 되살린다
@@ -6213,16 +6203,6 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
         return;
       case 'chgmore': S.chgN = (S.chgN || 20) + 40; return render();
       case 'rsunlink': if (!await KoideAsk.ok(b.dataset.n + ' 님의 ' + (CHURCHSB ? '연결을' : '카카오 연결을') + ' 해제할까요? 휴대폰을 잃어버렸거나 잘못 고른 경우에만 해제해요.')) return; return rosterDo({ op: 'unlink', familyId: S.rostSel, kakaoId: v }, '연결을 해제했어요.');
-      // 교회 관리자: 문제가 있는 자율 모임 하나를 초대 링크로 닫는다(모임 목록은 보지 않는다)
-      case 'gafind': case 'gaclose': {
-        const t = (($('#ga-link') || {}).value || '').trim(); if (!t) return toast('모임 초대 링크를 넣어 주세요.');
-        if (b.dataset.act === 'gaclose' && !await KoideAsk.ok(`"${S.gaFound.name}" 모임을 지울까요? 모임 사람과 기도제목, 기도 기록이 모두 지워지고 되돌릴 수 없어요.`)) return;
-        S.busy = true; render();
-        try { const r = await api('groupAdmin', { invite: t, op: b.dataset.act === 'gaclose' ? 'close' : '' });
-          if (r.closed) { S.gaFound = null; toast(`"${r.closed}" 모임을 지웠어요.`); } else S.gaFound = Object.assign(r, { t }); }
-        catch (err) { S.gaFound = null; oops(err); }
-        S.busy = false; return render();
-      }
       case 'gmove': return mvOpenGroup();
       case 'gmvclose': S.gmv = null; return render();
       case 'gmvtog': if (S.gmv && S.gmv.list) S.gmv.sel[v] = !S.gmv.sel[v]; return render();
