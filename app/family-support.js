@@ -7,6 +7,9 @@
  *   앱 안에서 후원을 권하는 알림·팝업은 없다. 후원해도 기능은 같고, 감사 카드는 나에게만 보인다(이 기기에만 기록).
  * 같은 화면에 "매달 함께하기"(자동 갱신 구독 3단계, 2026-12-01)도 있다. 구독 여부는 앱(StoreKit)이 이 기기에서 확인하고(서버 없음), 구독 중인 분께는 나에게만 보이는 감사 글을 보여 준다.
  *   구독 안내 문구(금액·기간·자동 갱신·해지 방법)와 개인정보·이용 약관 링크, 구매 복원·구독 관리 단추는 애플 심사 3.1.2 때문에 꼭 있어야 한다. 지우지 않는다.
+ * 홈페이지 후원 명단(2026-12-15, 사용자): 앱 안 후원이 끝나면 한 번만 "홈페이지 명단에 이름을 올릴까요?"(기본 안 올림)와 닉네임 하나만 묻는다(자유 요청 칸 없음).
+ *   올린 이름은 koinobia.com/support/에 금액·횟수 없이 가나다순, 두 묶음(매달 동참 중 / 그 밖)으로 나온다. 서버는 gbs supabase/045(로그인한 계정 하나에 닉네임 한 줄).
+ *   나중에 바꾸거나 빼는 길은 소개 화면의 감사 상자 안에 있다. 앱 안에서는 웹사이트 주소나 링크를 보여 주지 않는다(심사 3.1.1).
  * 고칠 때는 원본(gbs/shared/family-ui/)만 고치고 sync.sh로 복사한다. 앱 폴더의 복사본은 직접 고치지 않는다. */
 (function () {
   var URL = 'https://koinobia.com/support/';
@@ -108,7 +111,16 @@
     + '.fsov .fo-done{display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--sp-3,12px);padding-top:18vh}'
     + '.fsov .fo-done p{margin:0;line-height:1.7;word-break:keep-all}'
     + '.fsov .fo-err{margin:var(--sp-3,12px) 0 0;font-size:.92em;color:var(--warn,var(--ink));text-align:center}'
-    + '.fsov .fo-err:empty{display:none}';
+    + '.fsov .fo-err:empty{display:none}'
+    // 홈페이지 명단 화면(2026-12-15): 감사 머리, 질문 줄(ⓘ), 닉네임 칸. ⓘ 말풍선은 이 전체 화면 위에 떠야 한다
+    + '.fsov .fo-nhead{display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--sp-3,12px);padding-top:6vh}'
+    + '.fsov .fo-nhead p{margin:0;line-height:1.7;word-break:keep-all}'
+    + '.fsov .fo-nq{display:flex;align-items:center;margin:var(--sp-5,24px) 0 var(--sp-3,12px);font-size:1.2em;font-weight:800;line-height:1.4;word-break:keep-all}'
+    + '.fsov .fo-in{display:block;width:100%;box-sizing:border-box;min-height:56px;padding:0 var(--sp-4,16px);border:1px solid var(--line);border-radius:var(--r-lg,16px);background:var(--surface);color:var(--ink);font:inherit;font-size:1.1em;outline:0}'
+    + '.fsov .fo-in:focus{border-color:var(--accent)}'
+    + '.fsov .fo-in::placeholder{color:var(--ink-2);opacity:.6}'
+    + '.fsov .fo-thanks .fo-lb{display:block;margin-top:var(--sp-1,4px)}'
+    + 'body:has(.fsov) .info-tip{z-index:3001}';
   // 보내 주신 마음이 쓰이는 곳 네 가지. 두 번째 칸은 코이노비아가 두 앱을 이어 가는 데 드는 한 달 비용(2026-12-02, 사용자가 직접 정해 준 금액). 그림은 USE_SVG와 같은 차례
   var USES = [['서버와 기록 보관', 25000], ['도메인과 사이트', 2000], ['앱 유지보수', 22000], ['앱스토어 등록', 11000]];
   function won(n) { return n.toLocaleString('ko-KR') + '원'; }
@@ -134,7 +146,29 @@
   var iSeq = 0, iWait = {}, prices = null, busy = false;   // prices: 상품 ID → 현지 가격 글자(null이면 아직 불러오는 중, {}이면 상품이 없음)
   var ov = null, ui = { step: 'intro', tab: 'monthly', pick: null, text: '', st: '', err: '', sending: false }, curApp = '디다코', prevOverflow = '';
   var rpcFn = null, stats = null;   // rpcFn: 앱이 넘겨 주는 서버 함수 부르기(name, args). 없으면 DidakoSb.rpc. stats: 합계(null이면 아직, false이면 못 받음)
-  var JOINKEY = 'family-support-join';   // 내가 몇 번째로 함께하는지(이 기기에만 기록): {tx, rank}
+  var JOINKEY = 'family-support-join';
+  // 홈페이지 명단(이 기기의 기억): {asked: 한 번 물었나, name: 올린 닉네임('' = 안 올림), test: 시험 결제로 올렸나, kept: 매달 끝나는 때를 마지막으로 알린 날}
+  var NAMEKEY = 'family-support-name';
+  function nameSt() { try { return JSON.parse(localStorage.getItem(NAMEKEY) || 'null') || {}; } catch (e) { return {}; } }
+  function nameSave(o) { var n = Object.assign(nameSt(), o); try { localStorage.setItem(NAMEKEY, JSON.stringify(n)); } catch (e) { /* 저장 못 해도 괜찮다 */ } return n; }
+  // 시험 결제(Xcode·TestFlight·샌드박스)로 올린 이름은 서버가 홈페이지에 내지 않는다
+  function nameTest() {
+    if (typeof ui.ntest === 'boolean') return ui.ntest;
+    var n = nameSt(); if (typeof n.test === 'boolean') return n.test;
+    return !!(sub && sub.env !== 'production');
+  }
+  function untilIso() { return subNow() ? new Date(sub.until).toISOString() : null; }
+  // 소개 화면을 열 때: 전에 명단을 물었던 기기면 서버의 내 닉네임과 맞춘다(다른 기기에서 바꿨을 수 있다)
+  function nameSync() {
+    if (!nameSt().asked) return Promise.resolve();
+    return srv('didako_support_name_mine', {}).then(function (r) { nameSave({ name: r && r.name ? String(r.name) : '' }); }, function () { /* 못 맞춰도 괜찮다 */ }).then(refresh);
+  }
+  // 매달 동참이 이어지는 동안 하루 한 번 끝나는 때를 알린다. 안 알리면 끝나는 때가 지나 '마음을 보태 주신 분들'로 옮겨 간다
+  function nameKeep() {
+    var n = nameSt(), today = new Date().toDateString();
+    if (!n.name || !subNow() || n.kept === today) return;
+    srv('didako_support_name_keep', { p_monthly_until: untilIso() }).then(function () { nameSave({ kept: today }); }, function () { /* 다음에 다시 */ });
+  }   // 내가 몇 번째로 함께하는지(이 기기에만 기록): {tx, rank}
   function srv(name, args) {
     var f = rpcFn || (window.DidakoSb && window.DidakoSb.rpc);
     return f ? Promise.resolve().then(function () { return f(name, args || {}); }) : Promise.reject(new Error('no-server'));
@@ -193,7 +227,7 @@
     }, function () {
       // 앱에 물어보지 못했으면(오프라인 등) 마지막으로 알았던 상태를 쓴다. 끝나는 날이 지났으면 구독 아님으로 본다
       if (!subKnown) { try { sub = JSON.parse(localStorage.getItem(SUBKEY) || 'null'); } catch (e) { sub = null; } }
-    }).then(refresh).then(joinMine);
+    }).then(refresh).then(function () { nameKeep(); return joinMine(); });
   }
   function loadPrices() {
     return icall('products').then(function (r) {
@@ -242,14 +276,16 @@
     return story + L('지금까지 만든 것', MADE[k]) + L('앞으로 하려는 일', NEXT[k]);
   }
   function introView() {
-    var t = thanks(), line = '';
+    var t = thanks(), line = '', nm = nameSt().name;
+    // 감사 상자 끝에 홈페이지 명단 줄(바꾸기·올리기 단추). 글은 짧게, 설명은 명단 화면의 ⓘ에 둔다
+    var nl = '<p>' + (nm ? '홈페이지 명단에 "' + esc(nm) + '"(으)로 올라 있습니다.' : '') + '<button class="fo-lb" type="button" data-fs-name-open>' + (nm ? '명단 이름 바꾸기' : '홈페이지 명단에 이름 올리기') + '</button></p>';
     if (subNow()) {
       // 감사 상자(2026-12-01, 사용자가 정한 형태): 몇 번째인지는 서버가 알려 준 뒤에만 넣는다
       line = '<div class="fo-thanks"><b>함께해 주셔서 고맙습니다.</b>'
         + '<p>' + (sub.rank ? sub.rank + '번째로 ' : '') + '동참해 주셨습니다. 보내 주신 마음은 서버와 앱, 교재를 오래 이어 가는 데 쓰겠습니다.</p>'
-        + '<p>' + (sub.since ? ym(sub.since) + '부터 ' : '') + '매달 마음을 보태 주고 계십니다. 이번 동참은 ' + md(sub.until) + '까지 이어집니다. 해지는 아이폰 설정의 "구독"에서 언제든 할 수 있습니다.</p></div>';
+        + '<p>' + (sub.since ? ym(sub.since) + '부터 ' : '') + '매달 마음을 보태 주고 계십니다. 이번 동참은 ' + md(sub.until) + '까지 이어집니다. 해지는 아이폰 설정의 "구독"에서 언제든 할 수 있습니다.</p>' + nl + '</div>';
     } else if (t) {
-      line = '<div class="fo-thanks"><b>함께해 주셔서 고맙습니다.</b><p>' + t.y + '년 ' + t.m + '월에 마음을 보내 주셨습니다. 보내 주신 마음은 서버와 앱, 교재를 오래 이어 가는 데 쓰겠습니다.</p></div>';
+      line = '<div class="fo-thanks"><b>함께해 주셔서 고맙습니다.</b><p>' + t.y + '년 ' + t.m + '월에 마음을 보내 주셨습니다. 보내 주신 마음은 서버와 앱, 교재를 오래 이어 가는 데 쓰겠습니다.</p>' + nl + '</div>';
     }
     var uses = USES.map(function (u, i) { return '<div class="fo-use">' + USE_SVG[i] + '<span>' + u[0] + '<small>한 달 ' + won(u[1]) + '</small></span></div>'; }).join('');
     return '<div class="fo-top r"><button class="fo-ic" type="button" data-fs-close aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
@@ -277,6 +313,27 @@
     return '<div class="fo-top r"><button class="fo-ic" type="button" data-fs-close aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
       + '<div class="fo-done"><i class="fo-pic" style="width:56px;height:56px;border-radius:50%">' + HEART + '</i><h1 class="fo-title">고마워요</h1><p>응원이 잘 전해졌어요.<br>보내 주신 마음이 힘이 돼요.</p></div>'
       + '<div class="fo-bot"><div><button class="fo-btn" type="button" data-fs-go="intro">처음으로</button></div></div>';
+  }
+  // 홈페이지 명단 화면: 후원이 끝난 뒤 한 번(ui.nfrom 'pay'), 또는 소개 화면 감사 상자에서(ui.nfrom 'manage'). 기본은 안 올림
+  var NAME_TIP = '코이노비아 홈페이지의 후원 명단에 닉네임만 올라가요. 금액과 횟수는 보이지 않고 가나다순으로 놓여요. 매달 함께하시는 동안은 "함께하는 분들"에, 그 밖에는 "마음을 보태 주신 분들"에 보여요. 닉네임은 12자까지 쓸 수 있고, 언제든 소개 화면의 감사 글에서 바꾸거나 뺄 수 있어요.';
+  function nameView() {
+    var cur = nameSt().name || '', v = ui.name, T = window.DidakoTip || window.KoideTip;
+    var tip = T && T.btn ? T.btn(NAME_TIP, '홈페이지 명단') : '';
+    var same = !!cur && v.trim() === cur, can = !!v.trim() && !same && !ui.sending;
+    var head = ui.nfrom === 'pay'
+      ? '<div class="fo-nhead"><i class="fo-pic" style="width:56px;height:56px;border-radius:50%">' + HEART + '</i><h1 class="fo-title">고마워요</h1><p>마음이 잘 전해졌어요.</p></div>'
+      : '<h1 class="fo-title">홈페이지 명단</h1>';
+    var q = cur ? '명단에 보일 닉네임' : '홈페이지 명단에 이름을 올릴까요?';
+    return '<div class="fo-top r"><button class="fo-ic" type="button" data-fs-name-skip aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
+      + head
+      + '<h2 class="fo-nq">' + q + tip + '</h2>'
+      + '<input class="fo-in" type="text" data-fs-name maxlength="12" autocomplete="nickname" enterkeyhint="done" placeholder="보여 줄 닉네임" aria-label="보여 줄 닉네임" value="' + esc(v) + '">'
+      + (tip ? '' : '<p class="fo-note">' + esc(NAME_TIP) + '</p>')
+      + '<p class="fo-err" role="status">' + esc(ui.err) + '</p>'
+      + '<div class="fo-bot"><div>'
+      + (cur ? '<button class="fo-btn" type="button" data-fs-name-del' + (ui.sending ? ' disabled' : '') + '>명단에서 빼기</button>' : '<button class="fo-btn" type="button" data-fs-name-skip>올리지 않기</button>')
+      + '<button class="fo-btn p" type="button" data-fs-name-save' + (can ? '' : ' disabled') + '>' + (ui.sending ? '보내는 중…' : cur ? '바꾸기' : '명단에 올리기') + '</button>'
+      + '</div></div>';
   }
   function amountView() {
     var m = monthly(), cur = m && subNow() ? sub.id : '', rows = '', any = false;
@@ -313,18 +370,19 @@
       + '<div class="fo-bot"><div><button class="fo-btn p" type="button" data-fs-pay' + (can && !busy ? '' : ' disabled') + '>' + label + '</button></div></div>';
   }
   var animUntil = 0;   // 전환 움직임이 끝나는 때. 그 안에는 앱의 응답으로 다시 그리지 않는다(움직임이 끊기므로)
-  var ORDER = { intro: 0, cheer: 1, amount: 1, done: 2 };
+  var ORDER = { intro: 0, cheer: 1, amount: 1, done: 2, name: 2 };
   // anim: 'fwd'(앞으로) · 'back'(뒤로) · 'up'(처음 열 때) · 'fade'(매달/한 번만 바꿀 때). 없으면 움직임 없이 다시 그린다
   function render(keep, anim) {
     if (!ov) return;
     var y = keep ? ov.scrollTop : 0;
     if (anim) animUntil = Date.now() + 380;
-    ov.innerHTML = '<div class="fo-wrap' + (anim ? ' fo-in-' + anim : '') + '">' + (ui.step === 'cheer' ? cheerView() : ui.step === 'done' ? doneView() : ui.step === 'amount' ? amountView() : introView()) + '</div>';
+    if (window.DidakoTip && window.DidakoTip.close) window.DidakoTip.close(); else if (window.KoideTip && window.KoideTip.close) window.KoideTip.close();
+    ov.innerHTML = '<div class="fo-wrap' + (anim ? ' fo-in-' + anim : '') + '">' + (ui.step === 'cheer' ? cheerView() : ui.step === 'done' ? doneView() : ui.step === 'amount' ? amountView() : ui.step === 'name' ? nameView() : introView()) + '</div>';
     ov.scrollTop = y;
   }
   // 앱이 가격·구독 상태를 알려 줄 때마다 금액 화면과 소개 화면을 지금 상태에 맞춘다(글을 쓰는 중에는 다시 그리지 않는다)
   function refresh() {
-    if (!ov || ui.step === 'cheer' || ui.step === 'done') return;
+    if (!ov || ui.step === 'cheer' || ui.step === 'done' || ui.step === 'name') return;
     var wait = animUntil - Date.now();
     if (wait > 0) { setTimeout(refresh, wait + 20); return; }
     render(true);
@@ -342,6 +400,31 @@
     if (prices === null) loadPrices();
     loadSub();
     loadStats();
+    nameSync();
+  }
+  // 명단 화면 열기. from: 'pay'(후원이 끝난 뒤), 'manage'(감사 상자에서). test: 방금 결제가 시험 결제였나
+  function nameOpen(from, test) {
+    var n = nameSt();
+    ui.nfrom = from; ui.name = n.name || ''; ui.sending = false;
+    if (typeof test === 'boolean') ui.ntest = test;
+    go('name');
+  }
+  // 올리지 않기·닫기: 다시 묻지 않고 소개 화면으로(감사 상자에서 언제든 올릴 수 있다)
+  function nameSkip() { nameSave({ asked: true }); ui.ntest = undefined; go('intro'); }
+  function nameErr(e) {
+    if (e && e.code === 'login') return '명단에 올리려면 로그인이 필요해요. 더보기의 "계정과 동기화"에서 로그인한 뒤 다시 해 주세요.';
+    if (e && e.message === 'no-server') return '지금은 명단에 올릴 수 없어요.';
+    return (e && (e.code === 'bad' || e.code === 'busy' || e.code === 'net') && e.message) || '보내지 못했어요. 잠시 뒤 다시 해 주세요.';
+  }
+  function nameSend(del) {
+    var v = ui.name.trim(); if (ui.sending || (!del && !v)) return;
+    var test = nameTest();
+    ui.sending = true; ui.err = ''; render(true);
+    var p = del ? srv('didako_support_name_del', {}) : srv('didako_support_name_put', { p_name: v, p_monthly_until: untilIso(), p_app: appKey(), p_test: test });
+    p.then(function (r) {
+      nameSave(del ? { asked: true, name: '' } : { asked: true, name: r && r.name ? String(r.name) : v, test: test, kept: new Date().toDateString() });
+      ui.sending = false; ui.ntest = undefined; go('intro');
+    }, function (e) { ui.sending = false; ui.err = nameErr(e); render(true); });
   }
   function close() {
     if (!ov) return;
@@ -351,14 +434,21 @@
     var id = ui.pick; if (busy || !IAP || !id) return;
     var isSub = id.indexOf('.monthly.') > 0;
     busy = true; ui.st = ''; render(true);
+    var ask = null;   // 결제가 끝나고 명단을 물을 때: {test}
     icall('purchase', { productId: id }, 300000).then(function (r) {
       var res = r && r.result;
+      // 처음 후원이 끝나면 한 번만 명단을 묻는다. env가 없는 옛 앱은 시험 앱뿐이라 시험으로 본다
+      if (res === 'ok' && !nameSt().asked) ask = { test: (r.env || 'xcode') !== 'production' };
       if (res === 'ok' && isSub) { ui.st = '고마워요. 함께해 주셔서 힘이 돼요.'; ui.pick = null; return loadSub(); }
       if (res === 'ok') { markThanks(); ui.st = '고마워요. 마음이 잘 전해졌어요.'; ui.pick = null; }
       else if (res === 'pending') ui.st = '승인을 기다리고 있어요. 승인이 나면 자동으로 이어져요.';
       else if (res === 'cancel') ui.st = '';
       else ui.st = '결제하지 못했어요. 잠시 뒤 다시 해 주세요.';
-    }, function () { ui.st = '결제하지 못했어요. 잠시 뒤 다시 해 주세요.'; }).then(function () { busy = false; render(true); });
+    }, function () { ui.st = '결제하지 못했어요. 잠시 뒤 다시 해 주세요.'; }).then(function () {
+      busy = false;
+      if (ask && ov) { ui.st = ''; return nameOpen('pay', ask.test); }
+      render(true);
+    });
   }
   // 구매 복원(다른 아이폰에서 구독했거나 앱을 다시 깔았을 때)과 구독 관리(애플의 구독 화면)
   function subOp(op) {
@@ -401,9 +491,21 @@
       if ((b = q('[data-fs-pick]'))) { ui.pick = b.getAttribute('data-fs-pick'); return render(true); }
       if (q('[data-fs-pay]')) return pay();
       if (q('[data-fs-send]')) return send();
+      if (q('[data-fs-name-open]')) return nameOpen('manage');
+      if (q('[data-fs-name-skip]')) return nameSkip();
+      if (q('[data-fs-name-save]')) return nameSend(false);
+      if (q('[data-fs-name-del]')) return nameSend(true);
       if ((b = q('[data-fs-op]'))) subOp(b.getAttribute('data-fs-op'));
     });
     document.addEventListener('input', function (e) {
+      var nin = e.target && e.target.matches && e.target.matches('[data-fs-name]') ? e.target : null;
+      if (nin) {
+        ui.name = nin.value; ui.err = '';
+        var cur = nameSt().name || '', bt = ov && ov.querySelector('[data-fs-name-save]'), er = ov && ov.querySelector('.fo-err');
+        if (bt) bt.disabled = !ui.name.trim() || ui.name.trim() === cur || ui.sending;
+        if (er) er.textContent = '';
+        return;
+      }
       var ta = e.target && e.target.matches && e.target.matches('[data-fs-text]') ? e.target : null; if (!ta) return;
       ui.text = ta.value;
       var sb = ov && ov.querySelector('[data-fs-send]'); if (sb) sb.disabled = !ui.text.trim();
