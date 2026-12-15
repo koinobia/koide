@@ -1,8 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- 코이데 앱 아이콘: 상단 바 로고(매듭)를 테마색 위에. 휴대폰이 모서리를 둥글게 잘라도 매듭이 잘리지 않게 가운데 60% 안에 둔다 -->
-  <rect width="512" height="512" fill="#2B6A62"/>
-  <g transform="translate(96 113) scale(20)" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M.5 8.5h3.8c1.2 0 1.7-1.5 1.7-2.8C6 3.7 7.3 2.5 9 2.5s3 1.2 3 3.1-1.8 3.1-4 3.3"/>
-    <path d="M5.6 10.1C7.6 9 9.6 8.5 15.5 8.5"/>
+  <!-- 코이데 앱 아이콘(2026-12-15 다듬음): 상단 바 매듭을 크림색 굵은 선으로, 고리 끝이 아래 끈 밑으로 들어가게(겹치는 곳을 마스크로 비움). 바탕은 테마색 위아래 그러데이션과 위쪽 은은한 빛, 매듭 아래 옅은 그림자. 휴대폰이 모서리를 둥글게 잘라도 매듭이 잘리지 않게 가운데 60% 안에 둔다 -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#32776E"/><stop offset="1" stop-color="#22574F"/></linearGradient>
+    <radialGradient id="lt" cx=".5" cy=".3" r=".62"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".12"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
+    <mask id="u" maskUnits="userSpaceOnUse" x="-5" y="-5" width="30" height="30"><rect x="-5" y="-5" width="30" height="30" fill="#FFFFFF"/><path d="M5.6 10.1C7.6 9 9.6 8.5 15.5 8.5" fill="none" stroke="#000000" stroke-width="2.69" stroke-linecap="round"/></mask>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/><rect width="512" height="512" fill="url(#lt)"/>
+  <g transform="translate(96 124) scale(20)" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(0 .32)" stroke="#0A2824" opacity=".26"><path d="M.5 8.5h3.8c1.2 0 1.7-1.5 1.7-2.8C6 3.7 7.3 2.5 9 2.5s3 1.2 3 3.1C12 7.5 10.9 8.6 9.4 9.1" mask="url(#u)"/><path d="M5.6 10.1C7.6 9 9.6 8.5 15.5 8.5"/></g>
+    <path d="M.5 8.5h3.8c1.2 0 1.7-1.5 1.7-2.8C6 3.7 7.3 2.5 9 2.5s3 1.2 3 3.1C12 7.5 10.9 8.6 9.4 9.1" stroke="#F7F2E8" mask="url(#u)"/>
+    <path d="M5.6 10.1C7.6 9 9.6 8.5 15.5 8.5" stroke="#F7F2E8"/>
   </g>
 </svg>
