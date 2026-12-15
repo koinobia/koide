@@ -1,12 +1,11 @@
 /* 방울 안내 두 가지(2026-12-15, ux-common 105번): 따라 하기에 쓰는 코이노비아 방울(family-guide.js)을 다른 두 곳에 쓴다.
  *   ① 새로 생긴 것: 앱이 새로 바뀐 뒤 처음 열면 맨 위에 공지 띠와 같은 모양의 띠로 한 번 묻는다([나중에] [같이 보기]). [같이 보기]를 눌러야 방울이 두세 걸음으로 짚는다.
  *   ② 관리 둘러보기: 관리 화면을 처음 열면 방울이 관리 아래 메뉴 다섯 칸을 차례로 짚는다. 예전 "처음이세요?" 글 상자를 대신한다.
- * 두 가지 모두 한 번만(이 기기에 기억), 사용법의 "방울 안내"에서 다시 보고, 저절로 보여 주기를 끌 수 있다.
+ * 두 가지 모두 한 번만(이 기기에 기억) 나온다. 사용법의 "방울 안내" 카드(다시 보기·저절로 보여 주기 스위치)는 2026-12-15에 뺐다(사용자).
  * 디다코 교회 앱과 코이데 앱(관리 화면이 있는 두 앱)이 같이 쓴다. 원본은 gbs shared/family-ui/에만 두고 sync.sh로 복사한다.
  * 띠 모양은 공지 띠(family-notice.js의 .fn-band)를 그대로 쓰고, 이 파일은 왼쪽 위 작은 방울만 더한다.
  *
  * 쓰는 법(앱)
- *   FamilyTours.off(app) / FamilyTours.setOff(app, 참거짓)          저절로 보여 주기를 껐는지
  *   FamilyTours.seen(app, 종류, 사람) / FamilyTours.markSeen(...)   한 번 본 것 기억(종류: 'admin' 등)
  *   FamilyTours.news({ app, id, title, body, returning, ready, start })
  *       id: 이번 새로 생긴 것 묶음 이름(바뀌면 다시 묻는다). returning(): 예전부터 쓰던 사람인지(처음 쓰는 사람에게는 묻지 않고 본 것으로 적는다)
@@ -33,10 +32,8 @@ window.FamilyTours = (function () {
   function put(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) { /* 이번만 */ } }
   var today = function () { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 
-  // 저절로 보여 주기(사용법의 방울 안내 스위치). 꺼도 사용법에서 직접 누르면 보인다
-  var offKey = function (app) { return 'family-tours-off:' + app; };
-  function off(app) { return get(offKey(app)) === '1'; }
-  function setOff(app, v) { put(offKey(app), v ? '1' : ''); }
+  // 저절로 보여 주기 스위치는 사용법의 방울 안내 카드와 함께 뺐다(2026-12-15). 예전에 끈 기록(family-tours-off:앱)은 지운다
+  ['didako', 'koide'].forEach(function (a) { put('family-tours-off:' + a, ''); });
   // 한 번 본 것: 종류마다, 사람마다(관리 둘러보기는 계정마다 따로)
   var seenKey = function (app, kind, who) { return 'family-tour:' + app + ':' + kind + ':' + (who || ''); };
   function seen(app, kind, who) { return !!get(seenKey(app, kind, who)); }
@@ -74,8 +71,8 @@ window.FamilyTours = (function () {
       if (guide && guide.ran && guide.ran()) return;   // 이번에 다른 안내를 봤으면 오늘은 묻지 않는다
       var busy = document.querySelector('.fn-band, .fn-ov') || (guide && guide.running()) || !safe(o.ready);
       if (busy) { if (++tries < 40) setTimeout(wait, 1500); return; }
-      // 처음 쓰는 사람이거나 저절로 보여 주기를 껐으면 묻지 않고 본 것으로 적는다(사용법에서는 그대로 볼 수 있다)
-      if (!safe(o.returning) || off(o.app)) { put(NKEY(o.app), o.id); return; }
+      // 처음 쓰는 사람이면 묻지 않고 본 것으로 적는다
+      if (!safe(o.returning)) { put(NKEY(o.app), o.id); return; }
       showBand(o, function () { put(NKEY(o.app), o.id); });
     })();
   }
@@ -85,7 +82,7 @@ window.FamilyTours = (function () {
   //  o = {
   //    tab(k)  관리 아래 메뉴(휴대폰)나 위쪽 메뉴(PC)의 보이는 칸 단추. k: todo, dept, mid(코이데 pray, 디다코 book), stats, more
   //    at(k)   그 칸이 열렸는지        bar()  보이는 관리 메뉴 막대       sw()  [교회 이름 | 관리] 전환(교인이면서 관리자일 때만 보임)
-  //    todo(), first(), dept(), midEl(), stats(), more(), guide()   칸마다 비출 곳(first: 새 교회 첫 할 일 카드가 있으면)
+  //    todo(), first(), dept(), midEl(), stats(), more()   칸마다 비출 곳(first: 새 교회 첫 할 일 카드가 있으면)
   //    mid: 'book' | 'pray', church: 교회 전체를 맡았는지(아니면 한 부서), group: 소그룹 이름(사랑방 등), lock: 관리자도 못 보는 것
   //  }
   function adminSteps(o) {
@@ -110,18 +107,17 @@ window.FamilyTours = (function () {
       look('stats', o.stats, where + ' 전체 합계만 보여요. ' + (o.lock || '누가 무엇을 썼는지는') + ' 관리자도 볼 수 없어요.'),
       tabStep('more', '더보기', '마지막으로 더보기예요.'),
       look('more', o.more, '변경 기록과 사용 안내서처럼 관리에 쓰는 것이 여기에 모여 있어요.'),
-      { title: '끝', mode: 'next', target: o.guide, nextLabel: '시작하기', text: '이 안내는 사용법에서 언제든 다시 볼 수 있어요. ' + (isNew ? '이제 부서 만들기부터 시작해 볼까요?' : '이제 할 일부터 시작해 볼까요?') }
+      { title: '끝', mode: 'next', target: null, nextLabel: '시작하기', text: '다섯 칸을 다 둘러봤어요. ' + (isNew ? '이제 부서 만들기부터 시작해 볼까요?' : '이제 할 일부터 시작해 볼까요?') }
     ];
   }
   // ── 이번에 새로 생긴 것(2026-12-15 묶음): 아래 메뉴 이름, 공지와 문의. 다음 묶음은 NEWS_ID와 걸음 글을 바꾼다(두 앱 같은 글) ──
-  //  o = { bar() 보이는 메뉴 막대, moreTab() 더보기 칸, atMore() 더보기가 열렸는지, notice() 공지와 문의 줄, guide() 사용법 줄 }
+  //  o = { bar() 보이는 메뉴 막대, moreTab() 더보기 칸, atMore() 더보기가 열렸는지, notice() 공지와 문의 줄 }
   var NEWS_ID = '2026-12-15';
   function newsSteps(o) {
     return [
       { title: '새로 생긴 것 1', mode: 'next', target: o.bar, text: '메뉴 칸에 이름이 생겼어요. 그림만 보고 헷갈리지 않게 했어요.' },
       { title: '새로 생긴 것 2', mode: 'tap', target: o.moreTab, done: o.atMore, text: '두 번째는 더보기 안에 있어요. 가 볼게요.' },
-      { mode: 'next', target: o.notice, wait: o.atMore, text: '공지와 문의가 생겼어요. 궁금한 걸 보내면 운영자가 여기로 답해 드려요.' },
-      { title: '끝', mode: 'next', target: o.guide, nextLabel: '다 봤어요', text: '새로 생긴 것은 사용법에서 언제든 다시 볼 수 있어요.' }
+      { mode: 'next', target: o.notice, wait: o.atMore, nextLabel: '다 봤어요', text: '공지와 문의가 생겼어요. 궁금한 걸 보내면 운영자가 여기로 답해 드려요.' }
     ];
   }
   // 칸 안에서 비출 곳 찾기: 선택자 여럿 중 처음으로 보이는 것
@@ -136,7 +132,7 @@ window.FamilyTours = (function () {
   function visible(sel) { var l = document.querySelectorAll(sel); for (var i = 0; i < l.length; i++) { var q = l[i].getBoundingClientRect(); if (q.width > 0 && q.height > 0) return l[i]; } return null; }
 
   // ── ③ 알림 판 두 가지(2026-12-15, 두 노트, ux-common 107번): 동기화 권하기·위젯 알리기 ──
-  //  방울이 나오면 중요한 일이 되게 아껴 쓴다: 종류마다 이 기기에서 한 번, 앱을 연 동안 다른 방울 안내가 이미 돌았으면 다음에, 저절로 보여 주기를 껐으면 나오지 않는다
+  //  방울이 나오면 중요한 일이 되게 아껴 쓴다: 종류마다 이 기기에서 한 번, 앱을 연 동안 다른 방울 안내가 이미 돌았으면 다음에
   //  FamilyTours.nudge({ app, kind, due(), ready(), steps, onGo() })   due: 때가 됐는지(기록 열 개 등), ready: 지금 띄워도 되는지(화면이 그려졌고 창이 없을 때)
   //  FamilyTours.useDay(app) → 이 앱을 쓴 서로 다른 날 수(셋까지만 센다)     FamilyTours.ios() → 아이폰 앱 안인지(위젯은 아이폰 앱에만 있다)
   var DAYS = function (app) { return 'family-days:' + app; };
@@ -148,7 +144,7 @@ window.FamilyTours = (function () {
   }
   function ios() { try { var C = window.Capacitor; return !!(C && (C.getPlatform ? C.getPlatform() === 'ios' : C.isNativePlatform && C.isNativePlatform())); } catch (e) { return false; } }
   function nudge(o) {
-    if (!o || off(o.app) || seen(o.app, o.kind, '') || !safe(o.due)) return false;
+    if (!o || seen(o.app, o.kind, '') || !safe(o.due)) return false;
     var guide = window.FamilyGuide;
     if (!guide || guide.running() || guide.ran() || band || document.querySelector('.fn-band, .fn-ov') || !safe(o.ready)) return false;
     markSeen(o.app, o.kind, '');
@@ -176,5 +172,5 @@ window.FamilyTours = (function () {
     ];
   }
 
-  return { NEWS_ID: NEWS_ID, newsSteps: newsSteps, nudge: nudge, syncSteps: syncSteps, widgetSteps: widgetSteps, useDay: useDay, ios: ios, off: off, setOff: setOff, seen: seen, markSeen: markSeen, news: news, newsDue: newsDue, closeBand: closeBand, adminSteps: adminSteps, pick: pick, visible: visible };
+  return { NEWS_ID: NEWS_ID, newsSteps: newsSteps, nudge: nudge, syncSteps: syncSteps, widgetSteps: widgetSteps, useDay: useDay, ios: ios, seen: seen, markSeen: markSeen, news: news, newsDue: newsDue, closeBand: closeBand, adminSteps: adminSteps, pick: pick, visible: visible };
 })();
