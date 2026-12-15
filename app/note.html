@@ -744,6 +744,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
 <script src="family-native-auth.js"></script>
 <script src="family-accounts.js"></script>
 <script src="family-notice.js"></script>
+<script src="family-apps.js"></script>
 <script src="widget-bridge.js"></script>
 <script src="ask.js"></script>
 <script src="account-delete.js"></script>
@@ -3419,7 +3420,9 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
         ${INTRO_VIDEO_ON ? '<button class="mrow" data-a="ivid"><span><b>코이데 소개 영상</b></span></button>' : ''}
         <button class="mrow" data-a="tab" data-v="about"><span><b>코이데 소개</b></span><span aria-hidden="true">›</span></button>
         <button class="mrow" data-a="tab" data-v="help"><span><b>사용법</b></span><span aria-hidden="true">›</span></button>
-        <button class="mrow" data-a="fbopen"><span><b>의견 보내기</b></span><span aria-hidden="true">›</span></button><button class="mrow" data-fn-open><span><b>공지와 문의</b></span><span aria-hidden="true">›</span></button>${FamilySupport.hidden() ? '' : '<button class="mrow" data-a="tab" data-v="support"><span><b>후원 안내</b></span><span aria-hidden="true">›</span></button>'}</section><div class="legal-line"><a href="${PRIVACY_URL}" target="_blank" rel="noopener">개인정보 처리방침</a><a href="https://koinobia.com/terms/" target="_blank" rel="noopener">이용약관</a><a href="https://koinobia.com/credits/" target="_blank" rel="noopener">오픈소스와 자료 출처</a></div></div></div>`;
+        <button class="mrow" data-a="fbopen"><span><b>의견 보내기</b></span><span aria-hidden="true">›</span></button><button class="mrow" data-fn-open><span><b>공지와 문의</b></span><span aria-hidden="true">›</span></button>${FamilySupport.hidden() ? '' : '<button class="mrow" data-a="tab" data-v="support"><span><b>후원 안내</b></span><span aria-hidden="true">›</span></button>'}</section>
+      <p class="more-h">함께 쓰는 앱</p>
+      <section class="card mrows"><button class="mrow" data-fa-open="didako"><span><b>디다코로 이동</b></span><span aria-hidden="true">›</span></button></section><div class="legal-line"><a href="${PRIVACY_URL}" target="_blank" rel="noopener">개인정보 처리방침</a><a href="https://koinobia.com/terms/" target="_blank" rel="noopener">이용약관</a><a href="https://koinobia.com/credits/" target="_blank" rel="noopener">오픈소스와 자료 출처</a></div></div></div>`;
   }
   // 사용법(더보기 › 사용법): 위는 따라 하기 시작, 아래는 궁금한 것 찾아보기(질문을 누르면 풀이와 그 화면으로 가는 링크). 글은 실제 동작과 같게 쓴다
   const HELP = [
@@ -4578,7 +4581,9 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
   { const q = new URLSearchParams(location.search); if (q.has('tutdone')) { TUTDONE = q.get('tutdone') || 'done'; q.delete('tutdone'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q.toString().replace(/=(&|$)/g, '$1') : '')); if (TUTDONE === 'fail') setTimeout(() => toast('연습 페이지를 열지 못했어요. 더보기 › 사용법에서 다시 할 수 있어요.'), 300); else if (!QUIET) { S.tab = 'note'; if (getToken() || churchless()) NoteGuide.markDone(); } } }
   // 카카오 로그인이 기본: 로그인하지 않았으면 로그인 화면으로(노트는 이 휴대폰에 그대로 남아 있다)
   //  (앞문) 설정에서 새 길이 켜져 있으면 로그인하지 않은 사람도 이 화면에서 환영 화면(render)을 본다. 꺼져 있으면 지금처럼 로그인 화면으로
-  if (!QUIET && !getToken() && !sbReady()) { if (window.koideSpace) window.koideSpace.going('community'); location.replace('index.html' + QS); return; }
+  // 디다코에서 질문을 들고 왔는데(?ask) 아직 로그인 전이면, 로그인하고 노트를 다시 열 때 채울 수 있게 이 기기에 30분 맡겨 둔다
+  if (!QUIET && !getToken() && !sbReady()) { { const ask = new URLSearchParams(location.search).get('ask'); if (ask) try { localStorage.setItem('koide-ask-wait', JSON.stringify({ t: Date.now(), text: ask.slice(0, 500) })); } catch (e) { /* 못 맡기면 버린다 */ } }
+    if (window.koideSpace) window.koideSpace.going('community'); location.replace('index.html' + QS); return; }
   // 공동체의 '함께하는 곳' 메뉴에서 '+ 모임 만들기'로 오면(?new) 더보기 › 내 모임의 만들기 창을 바로 연다
   { const q = new URLSearchParams(location.search); if (q.has('new')) { location.replace('koinonia.html' + (DEMO ? '?demo&new' : '?new')); } }
   // 공동체에서 골라 전달한 제목은 노트에 바로 저장한다. 임시 자료가 없으면 옛 고르기 창을 연다.
@@ -4617,6 +4622,13 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
   if (SC && /^(pilgrim|wild|land|david)/.test(SC.at)) { if (['pilgrimbadge', 'wildbadge', 'landbadge', 'davidbadge'].includes(SC.at)) S.tab = 'badges'; else if (!['pilgrimtoday', 'pilgrimrest', 'wildtoday', 'wildrest', 'landtoday', 'landarrive', 'landrest', 'davidtoday'].includes(SC.at)) { S.pg = true; pgEnter(); pgLoad(); pgNext(); } }
   // 알림(family-push.js): 서버 설정(SUPABASE_URL·KEY·PUSH_KEY)이 있는 실제 앱에서만. 데모·장면·따라 하기에서는 켜지 않는다
   if (SB_CFG && CFG.PUSH_KEY && !DEMO && !SC && !TUT && window.FamilyPush) FamilyPush.init({ app: 'koide', url: CFG.SUPABASE_URL, key: CFG.SUPABASE_KEY, vapid: CFG.PUSH_KEY, render: () => render(), tip: (t, l) => KoideTip.btn(t, l), toast, a2hs: () => { S.a2hs = true; render(); } });
+  // 디다코에서 넘어온 길(?ask=질문, family-apps.js 2026-12-15): 질문을 기도 제목의 새 기도제목 칸에 채워 연다. 쓰던 글이 있으면 그 아래 줄에 붙이고, 주소의 표시는 지운다. 로그인하느라 맡겨 둔 질문(koide-ask-wait)도 여기서 꺼낸다
+  { const q = new URLSearchParams(location.search); let wait = null;
+    try { wait = JSON.parse(localStorage.getItem('koide-ask-wait') || 'null'); localStorage.removeItem('koide-ask-wait'); } catch (e) { wait = null; }
+    if (!q.has('ask') && wait && wait.text && Date.now() - wait.t < 30 * 60 * 1000) q.set('ask', wait.text);
+    const ask = (q.get('ask') || '').trim().slice(0, 500);
+    if (q.has('ask')) { if (ask && !SC && !TUT) { S.tab = 'note'; S.preview = null; S.draft = (S.draft ? S.draft.replace(/\s+$/, '') + '\n' : '') + ask; setTimeout(() => { const t = $('#it-text'); if (t) { t.focus({ preventScroll: true }); t.setSelectionRange(t.value.length, t.value.length); } }, 300); }
+      q.delete('ask'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q.toString().replace(/=(&|$)/g, '$1') : '') + location.hash); } }
   // 알림을 눌러 들어온 길(?from=push&go=pray): 기도하기 탭으로 열고 주소의 표시는 지운다
   { const q = new URLSearchParams(location.search); if (q.has('from')) { if (q.get('go') === 'pray' && !SC && !TUT) S.tab = 'pray'; q.delete('from'); q.delete('go'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q.toString().replace(/=(&|$)/g, '$1') : '') + location.hash); } }
   render();
