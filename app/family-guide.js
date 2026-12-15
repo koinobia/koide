@@ -161,8 +161,8 @@ window.FamilyGuide = (() => {
     if (b.classList.contains('kg-skip') || b.classList.contains('kg-quit')) return finish(true);
     // 둘러보기: 앞 둘러보기 단계로. 누르는 단계: 앞 단계 설명만 읽어 본다(한 일은 그대로)
     if (b.classList.contains('kg-prev')) {
-      if (s.mode === 'next') return go(G.i - 1, -1);
-      G.peek = true; refresh(); return update();
+      if (s.mode === 'next' && lookOnly(G.steps[G.i - 1])) return go(G.i - 1, -1);
+      G.peek = true; refresh(); return update();   // 앞이 누르는 걸음이면 되돌리지 않고 그 설명만 다시 본다(되돌리면 이미 한 일이라 곧바로 다시 넘어온다)
     }
     if (b.classList.contains('kg-ret')) { G.peek = false; refresh(); return update(); }
     if (b.classList.contains('kg-go')) {
@@ -430,7 +430,7 @@ window.FamilyGuide = (() => {
     G.state = state;
     let text = waiting ? (s.waitText || '잠시만 기다려 주세요…') : G.notice || s.text;
     if (G.peek) text = G.steps[G.i - 1].text;
-    const look = lookOnly(s), canPrev = G.i > 0 && !last && (look ? lookOnly(G.steps[G.i - 1]) : s.mode === 'tap');
+    const canPrev = G.i > 0 && !last;   // 첫 걸음과 마지막 걸음 말고는 늘 [‹]를 쓸 수 있다(누르는 걸음 바로 뒤도: 앞 설명만 다시 보여 준다)
     const pill = waiting && s.waitStyle === 'pill';
     // [다음]: 둘러보기는 늘, 누르는 단계도 비출 곳이 보이면(대신 누른다). 기다리는 중에는 없다
     const goLabel = s.mode === 'next' ? (s.nextLabel || (last ? '시작하기' : '다음')) : (state === 'on' || lost) ? (ready ? (s.readyLabel || '다음') : '다음') : '';
