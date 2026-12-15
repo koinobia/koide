@@ -1807,7 +1807,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
       // 2026-12-15 다섯 장으로 늘렸다(사용자: 아래 메뉴 다섯 칸과 계정 동기화까지 모두). 넘어가는 방법은 [다음] 하나라서, 누르는 걸음의 글은 "눌러 보세요" 대신 "가 볼게요"처럼 방울이 대신 누르는 말로 쓴다
       return [
         { mode: 'next', title: '코이데 노트 따라 하기', before: () => { if (S.tab !== 'today') goTab('today'); },
-          text: '안녕하세요. 코이데 노트를 한 바퀴 같이 둘러볼게요. 아래 \'다음\' 버튼만 누르면 돼요.' },
+          text: '안녕하세요.😊 코이데 노트를 한 바퀴 같이 둘러볼게요. 아래 \'다음\' 버튼만 누르면 돼요.' },
         // ① 기도 제목: 예시를 채워 대상별로 정리하고 추가하기까지. 글 칸은 비추기만 하고 눌리지 않는다(키보드가 열리지 않게)
         { mode: 'tap', title: '1. 기도 제목', target: () => tabBtn('note'), before: () => { if (S.tab !== 'today' && S.tab !== 'note') goTab('today'); }, done: () => S.tab === 'note',
           text: '기도제목은 기도 제목에서 써요. 가 볼게요.' },
@@ -1829,7 +1829,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
           get text() { return cord() ? '기도하면 끈에 매듭이 생겨요. 모두와 이어지면 끈이 묶여요.' : '기도한 날이 쌓여요. 더보기에서 늘 기도하는 사람을 더하면, 사람마다 매듭이 지어지는 끈도 생겨요.'; } },
         // ③ 기도하기: 무엇을 위해, 얼마나, 그리고 시작
         { mode: 'tap', title: '3. 기도하기', target: () => tabBtn('pray'), before: () => { if (S.tab !== 'today' && S.tab !== 'pray') goTab('today'); }, done: () => S.tab === 'pray',
-          text: '한 장씩 넘기며 기도하는 기도하기로 가 볼게요. 이 앱의 핵심이에요.' },
+          text: '한 장씩 넘기며 기도하는 기도하기로 가 볼게요. 이 앱의 핵심이에요.🙏' },
         { mode: 'next', target: () => { const L = [...document.querySelectorAll('.n-main .seg')], q = [...document.querySelectorAll('.n-main .label')].find(x => x.textContent.trim() === '무엇을 위해 기도할까요?'); return [q, ...L.slice(0, 2)].filter(Boolean); }, wait: () => S.tab === 'pray' && document.querySelector('.n-main .seg'), before: () => { if (S.tab !== 'pray') goTab('pray'); },
           text: '무엇을 위해 기도할지, 한 장에 얼마나 머물지 골라요.' },
         { mode: 'next', target: () => $('.n-main [data-a=psopen]'), wait: () => S.tab === 'pray' && $('.n-main [data-a=psopen]'), before: () => { if (S.tab !== 'pray') goTab('pray'); },
@@ -1854,7 +1854,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
           text: '사용법에서 궁금한 것을 찾아볼 수 있어요. 따라 하기도 여기서 다시 할 수 있어요.' },
         // 마무리: 연습한 예시를 치우고 빈 쓰기 칸을 비춘다. 칸은 눌리지 않고, 키보드도 우리가 열지 않는다
         { mode: 'next', title: '마무리', target: () => $('#it-text'), nextLabel: '시작하기', wait: onNote, before: () => { drop(); if (S.tab !== 'note') goTab('note'); else render(); },
-          text: '이제 내 기도제목을 직접 써 볼까요?' }
+          text: '이제 내 기도제목을 직접 써 볼까요?☺️' }
       ];
     };
     // 연습으로 더한 것(practice 표시)을 지운다: 기도제목과 그 기도 기록, 남은 기도제목이 없는 연습 사람. 지움 표시(D.gone)를 남겨 동기화가 되살리지 않게 한다. 직접 쓴 것은 건드리지 않는다

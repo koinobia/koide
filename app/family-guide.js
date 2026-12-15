@@ -417,13 +417,20 @@ window.FamilyGuide = (() => {
   // 방울 안: 걸음 막대, 이 걸음이 속한 장 이름, 글, 단추. 바뀔 때만 다시 쓴다(읽는 중에 흔들리지 않게)
   //  글은 말하듯 몇 글자씩 나타난다(움직임 줄이기면 한 번에). 읽어 주는 기능에는 숨은 줄로 한 번에 읽힌다
   const secOf = i => { for (let k = i; k >= 0; k--) if (G.steps[k].title) return G.steps[k].title; return ''; };
+  //  이모지(2026-12-15, ux-common 108번): 앞 낱말에 붙여 혼자 다음 줄로 떨어지지 않게 하고, 한 글자로 세어 나타나는 동안 깨져 보이지 않게 하고, 읽어 주는 기능에서는 뺀다
+  const EMO = /\p{Extended_Pictographic}/u;
+  const glue = t => t.replace(/([^\s\u200d])(?=\p{Extended_Pictographic})/gu, '$1\u2060');
+  const noEmo = t => t.replace(/[\p{Extended_Pictographic}\u200d\ufe0f\u2060]/gu, '').replace(/ {2,}/g, ' ').trim();
+  const letters = t => { try { if (window.Intl && Intl.Segmenter) return Array.from(new Intl.Segmenter('ko', { granularity: 'grapheme' }).segment(t), x => x.segment); } catch (e) { /* 아래로 */ } return [...t]; };
   function say(box, text, live) {
     clearInterval(G.typer);
     const vis = box.querySelector('.kg-say'), sr = box.querySelector('.kg-sr');
-    if (sr) sr.textContent = text;
+    const emo = EMO.test(text);
+    if (sr) sr.textContent = emo ? noEmo(text) : text;
     if (!vis) return;
+    if (emo) text = glue(text);
     if (calm() || !live) { vis.textContent = text; return; }
-    const ch = [...text]; let k = 0;
+    const ch = letters(text); let k = 0;
     G.orb.classList.remove('kg-talk'); void G.orb.offsetWidth; G.orb.classList.add('kg-talk');
     vis.textContent = '';
     G.typer = setInterval(() => { k += 2; vis.textContent = ch.slice(0, k).join(''); if (k >= ch.length) clearInterval(G.typer); }, 26);
