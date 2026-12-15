@@ -35,6 +35,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
 <script src="family-accounts.js"></script>
 <script src="family-notice.js"></script>
 <script src="family-admin-nav.js"></script>
+<script src="family-tours.js"></script>
 <link rel="stylesheet" href="family-tokens.css">
 <link rel="stylesheet" href="family-ui.css">
 <link rel="stylesheet" href="church-survey.css">
@@ -1930,12 +1931,9 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
     const me = S.month && S.month.me; if (!me) return null;
     const w = words(), g = esc(grp());
     const T = {
-      status: ['status', `우리 ${g} ${w.members}${w.members === '식구' ? '를' : '을'} 챙기는 곳이에요. 아직 손보지 않은 ${w.one}에게 안부 문구를 보내고, ${CHURCHSB ? '' : '카카오 '}연결 신청을 승인해요. 누가 몇 번 기도했는지는 리더에게도 보이지 않아요.`],
-      admin: ['admin', `우리 부서 전체를 꾸리는 곳이에요. 메뉴에서 할 일, 부서, 기도, 분석, 더보기를 골라요. 한 해 개편은 더보기의 연도 개편에서 미리 예약해요.`]
+      status: ['status', `우리 ${g} ${w.members}${w.members === '식구' ? '를' : '을'} 챙기는 곳이에요. 아직 손보지 않은 ${w.one}에게 안부 문구를 보내고, ${CHURCHSB ? '' : '카카오 '}연결 신청을 승인해요. 누가 몇 번 기도했는지는 리더에게도 보이지 않아요.`]
     };
-    if (S.op) { const t = S.tab === 'church' ? ['church', '교회 관리 화면이에요. 할 일에서 부서마다 처리할 것을 보고, 부서 칸에서 부서 카드를 누르면 그 부서 안으로 가요. 기도제목 내용은 보이지 않아요.'] : ['ops', '부서 관리 화면이에요. 편성, 연결, 개편, 앱 상태를 다루고, 기도제목 내용은 보이지 않아요.'];
-      // 관리자가 처음 들어왔을 때 사용 안내서(PDF)를 바로 열 수 있게 한다. 띠를 닫은 뒤에는 관리 더보기에서 다시 연다
-      return tipsSeen()[t[0]] ? null : [t[0], `${t[1]} 처음이라면 ${manualLink('사용 안내서(PDF)')}를 먼저 보세요. 더보기에서 다시 열 수 있어요.`]; }
+    if (inAdmin()) return null;   // 관리 화면(교회 전체·부서 관리)은 이 글 대신 방울 관리 둘러보기가 처음을 맡는다(2026-12-15, ux-common 105번)
     // 자율 모임: 처음 연 모임 화면, 모임장은 처음 연 모임 더보기(초대·승인하는 곳)
     if (S.grp) {
       if (KOINONIA) return null; // 공동체의 첫 안내는 따라 하기가 맡는다.
@@ -4150,6 +4148,74 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
   }
   // 할 일 개수를 기억해 둔다: 관리 칸의 할 일 숫자와 회원 화면 위 막대의 [관리] 옆 숫자. 교회 관리자는 교회 전체에서 센 수, 부서만 맡은 분은 부서에서 센 수
   function aCount(n, home) { S.aN = n; if (home) FamilyAdminNav.count.set('koide', aWho(), n); }
+  // ── 방울 안내 두 가지(2026-12-15, ux-common 105번, 디다코와 같다. 공용 family-tours.js) ──
+  //  관리 둘러보기: 관리 화면(할 일 칸)을 처음 열면 방울이 관리 아래 메뉴 다섯 칸을 차례로 짚는다(예전 "처음이세요?" 글 대신). 사람마다 한 번, 사용법에서 다시 본다
+  //  새로 생긴 것: 예전부터 쓰던 분이 앱을 열면 맨 위 띠로 한 번 묻고, [같이 보기]를 눌러야 방울이 짚는다. 사용법에서 다시 보고, 저절로 보여 주기를 끌 수 있다. 공동체 앱은 하지 않는다
+  const tourBusy = () => !window.FamilyTours || !window.FamilyGuide || FamilyGuide.running() || GWAIT || S.view !== 'app';
+  const tourVis = sel => FamilyTours.visible(sel);
+  const aTourAt = k => inAdmin() && !!tourVis(`#tabs [data-a="${k}"].on, .topnav [data-a="${k}"].on, #tabs [data-a="${k}"][aria-current], .topnav [data-a="${k}"][aria-current]`);
+  function aTourSteps() {
+    const k2 = k => k === 'mid' ? 'pray' : k;
+    const tab = k => tourVis(`#tabs [data-a="${k2(k)}"], .topnav [data-a="${k2(k)}"]`);
+    const church = S.tab === 'church';
+    return FamilyTours.adminSteps({
+      tab, at: k => aTourAt(k2(k)), mid: 'pray', church, group: grp(), lock: '기도제목 내용은',
+      bar: () => tourVis('#tabs, .topnav'), sw: () => tourVis('.fa-switch.two'),
+      first: () => { const n = $('#main .fa-step-n'); return n && n.closest('section'); },
+      todo: () => FamilyTours.pick('#main', ['.two-col > .col:first-child > section', '.two-col .card']),
+      dept: () => FamilyTours.pick('#main', ['.ch-grid > *', '.two-col > .col:first-child .card', '.two-col .card']),
+      midEl: () => FamilyTours.pick('#main', [':scope > section.card.mrows', 'section.card.mrows', '.card']),
+      stats: () => FamilyTours.pick('#main', ['.card.ov', '.card']),
+      more: () => FamilyTours.pick('#main', ['.two-col > .col section.card.mrows', '.card.mrows']),
+      guide: () => tourVis('#main [data-act="tab"][data-v="help"]')
+    });
+  }
+  // 그릴 때마다 부른다(draw 끝). 처음이고 할 일 칸이 다 그려졌을 때만 시작한다
+  let aTourT = 0, aTourF = false;   // aTourF: 사용법에서 누른 다시 보기를 기다리는 중(그사이 다시 그려도 멈추지 않게)
+  function aTourMaybe(force) {
+    if (aTourF && !force) return;
+    if (!force && (KOINONIA || !inAdmin() || !['church', 'admin'].includes(S.tab) || atab() !== 'todo')) return;
+    if (!window.FamilyTours || (!force && (FamilyTours.off('koide') || FamilyTours.seen('koide', 'admin', aWho())))) return;
+    clearTimeout(aTourT); aTourF = !!force;
+    let n = 0;
+    (function wait() {
+      if (!force && (!inAdmin() || atab() !== 'todo')) return;
+      if (tourBusy() || !inAdmin() || !$('#main .two-col')) { if (++n < 40) aTourT = setTimeout(wait, 400); else aTourF = false; return; }
+      aTourF = false;
+      FamilyTours.markSeen('koide', 'admin', aWho());
+      FamilyGuide.run(aTourSteps(), { skipLabel: '이미 알아요', onDone: () => { const t = tourVis('#tabs [data-a="todo"], .topnav [data-a="todo"]'); if (t && inAdmin()) t.click(); } });   // 끝나면 할 일 칸으로
+    })();
+  }
+  // 사용법에서 다시 보기: 관리 첫 화면(할 일)으로 가서 시작한다
+  async function aTourAgain() {
+    aTourMaybe(true);
+    if (!inAdmin()) { await adminEnter(); return; }
+    S.atab = 'todo'; if (S.tab !== 'church' && S.tab !== 'admin') S.tab = S.abase || 'admin';
+    render(); window.scrollTo(0, 0);
+  }
+  // 새로 생긴 것
+  function newsSteps() {
+    const more = () => tourVis('#tabs [data-v="more"], .topnav [data-v="more"], #tabs [data-a="more"], .topnav [data-a="more"]');
+    return FamilyTours.newsSteps({
+      bar: () => tourVis('#tabs, .topnav'), moreTab: more, atMore: () => !!tourVis('#main [data-fn-open]'),
+      notice: () => tourVis('#main [data-fn-open]'), guide: () => tourVis('#main [data-act="tab"][data-v="help"]')
+    });
+  }
+  const newsRun = () => { if (!tourBusy()) FamilyGuide.run(newsSteps(), { skipLabel: '나중에' }); };
+  function newsAgain() {
+    if (inAdmin()) { S.atab = 'todo'; S.tab = S.abase || 'admin'; } else S.tab = 'home';
+    render(); window.scrollTo(0, 0); setTimeout(newsRun, 500);
+  }
+  function newsMaybe() {
+    if (!window.FamilyTours || KOINONIA) return;
+    FamilyTours.news({
+      app: 'koide', id: FamilyTours.NEWS_ID, title: '코이데가 새로워졌어요', body: '새로 생긴 것 두 가지를 짚어 드릴게요.',
+      // 예전부터 쓰던 분: 따라 하기나 처음이세요 글을 본 적이 있는 분
+      returning: () => tourSeen() || Object.keys(tipsSeen()).length > 0 || !!localStorage.getItem(GUIDE_KEY()) || !!localStorage.getItem(PERSON_TOUR_KEY),
+      ready: () => !tourBusy() && !S.grp && !!S.month && (inAdmin() ? atab() === 'todo' : S.tab === 'home') && !S.menu,
+      start: newsRun
+    });
+  }
   function adminView() {
     S.abase = 'admin';
     const at = atab(), where = (S.month.dept && S.month.dept.name ? esc(S.month.dept.name) : '관리자') + (S.op && S.month.dept.closed ? ' · 닫힌 부서' : '');
@@ -5141,7 +5207,6 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
   // 앱 안 PDF(사용 안내서·인수인계서) 주소. 아이폰 앱(capacitor://)은 PDF를 앱 안에 넣지 않고, 새 창 링크는 사파리로 열리므로 공개 웹 주소로 연다
   const pdfUrl = f => location.protocol === 'capacitor:' ? WEB_ORIGIN + location.pathname.replace(/[^/]*$/, '') + f : f;
   // 사용 안내서(PDF): 관리 화면을 처음 열 때 "처음이세요?" 띠에서, 그 뒤로는 '앱과 요청'의 한 줄에서 연다(교회 관리자·부서 관리자용, 2026-12-12)
-  const manualLink = t => `<a href="${pdfUrl('manual.pdf')}" target="_blank" rel="noopener">${t}</a>`;
   const manualRow = () => `<div class="fold"><a class="mrow" style="text-decoration:none" href="${pdfUrl('manual.pdf')}" target="_blank" rel="noopener"><span><b>사용 안내서</b><small>그림과 함께 보는 코이데 교회 사용법(PDF)</small></span>${ICON.chevR}</a></div>`;
   async function loadOps() { try { S.ops = await api('ops'); S.opsErr = null; } catch (e) { S.ops = null; S.opsErr = e.code === 'bad' && !CHURCHSB ? 'old' : e.code === 'forbidden' ? null : e.message; S.opsWhy = e.message || ''; } render(); }
   const opsWhen = iso => { const d = new Date(iso); return isNaN(d) ? '' : `${d.getMonth() + 1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
@@ -5237,6 +5302,10 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
       <div class="help-page">
         ${staff || !me.familyId ? '' : `<section class="card"><p class="label">처음처럼 따라 해 보기</p><p class="plain">코이데의 핵심 기능들을 예시로 알아보아요.</p>
           <button class="btn wide help-go" data-act="guidere">▶ 따라 하기 시작</button></section>`}
+        ${window.FamilyTours && !KOINONIA ? `<section class="card mrows"><p class="label" style="margin:.8em 0 .2em">방울 안내${KoideTip.btn('관리 화면을 처음 열 때와 앱에 새로 생긴 것이 있을 때 방울이 한 번 짚어 드려요. 끄면 저절로 나오지 않고, 여기서 누를 때만 보여요.', '방울 안내')}</p>
+          ${canAdmin() || inAdmin() ? `<button class="mrow" data-act="tour-admin"><span><b>관리 화면 둘러보기</b></span>${ICON.chevR}</button>` : ''}
+          <button class="mrow" data-act="tour-news"><span><b>새로 생긴 것 보기</b></span>${ICON.chevR}</button>
+          <div class="mrow" style="cursor:default"><span><b>저절로 보여 주기</b></span><button type="button" class="switch${FamilyTours.off('koide') ? '' : ' on'}" role="switch" aria-checked="${!FamilyTours.off('koide')}" aria-label="저절로 보여 주기" data-act="tour-auto"><span></span></button></div></section>` : ''}
         <section class="card mrows folds"><p class="label" style="margin:.8em 0 .2em">궁금한 것 찾아보기</p>
         ${Q.map(([q, text, go, to], k) => { const on = open === k;
           return `<div class="fold${on ? ' open' : ''}"><button class="mrow" data-act="helpq" data-v="${k}" aria-expanded="${on}"><span><b>${q}</b></span><span class="ops-chev" aria-hidden="true">${ICON.chev}</span></button>
@@ -5694,8 +5763,9 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
   //  옛 화면 사진을 찍은 뒤에 바꿔야 하니 상태 바꾸기·그리기·맨 위로 올리기(change)를 전환 콜백 안에서 한다. 그 안의 render는 CSS 움직임(vtAnim)을 하지 않는다(vtNow).
   //  못 쓰거나(기능 없음·움직임 줄이기·예외) 겹쳐 넘길 일이 아니면 null을 돌려주고, 부르는 쪽이 지금처럼 바로 그린다
   let vtNow = false, vtCur = null;
+  //  방울 안내 중(html.kg-on)에도 넘기지 않는다: 안내 판까지 찍혀 움직여 튀어 보인다(노트와 같다, 2026-12-15)
   function tabSlide(b, v, change) {
-    if (vtNow || S.view !== 'app' || viewSig().o || !b.closest('#tabs, .topnav') || calm() || typeof document.startViewTransition !== 'function' || document.documentElement.dataset.style === 'skeu') return null;
+    if (vtNow || document.documentElement.classList.contains('kg-on') || S.view !== 'app' || viewSig().o || !b.closest('#tabs, .topnav') || calm() || typeof document.startViewTransition !== 'function' || document.documentElement.dataset.style === 'skeu') return null;
     const AK = inAdmin() ? FamilyAdminNav.tabs('koide').map(x => x[0]) : null;   // 관리 모드는 관리 칸 순서로
     const from = AK ? AK.indexOf(atab()) : TABS.findIndex(x => x[0] === tabOn()), to = AK ? AK.indexOf(v) : TABS.findIndex(x => x[0] === tabOn(v));
     if (from < 0 || to < 0 || from === to) return null;
@@ -5807,6 +5877,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
     $('#main').toggleAttribute('data-narrow', app && ['about', 'support', 'help', 'feedback', 'account', 'acctdel'].includes(S.tab));   // 하위 페이지는 한 줄 폭을 좁게(CSS #main[data-narrow])
     svAfterDraw();
     if (app) placeTip();
+    if (app) aTourMaybe();
     // 내 사랑방이 시범 중인지(서버가 월 데이터에 실어 줌). 목사님·운영 화면·모임 화면에는 이 값이 없다
     if (app && !S.op && !S.grp && S.month && S.month.room && typeof S.month.room.pilot === 'boolean') KoidePilot.room(S.month.room.pilot);
     pilotBand();
@@ -6438,6 +6509,9 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
       case 'big': setPref('big', Number(v)); return render();
       case 'tip': try { localStorage.setItem('koide-tip-' + b.dataset.v, '1'); } catch (err) { /* 무시 */ } return render();
       case 'guidere': return TourC.goTutorial(false);
+      case 'tour-admin': return aTourAgain();
+      case 'tour-news': return newsAgain();
+      case 'tour-auto': FamilyTours.setOff('koide', !FamilyTours.off('koide')); return render();
       case 'split': { S.draft = $('#add-t').value; const parts = splitDraft(S.draft); if (!parts.length) return toast('내용을 적어 주세요.'); S.preview = parts; return render(); }
       case 'unsplit': S.preview = null; return render();
       case 'prevrm': S.preview.splice(Number(v), 1); if (!S.preview.length) S.preview = null; return render();
@@ -6851,6 +6925,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
 
   // 시작하다 막히면 "불러오는 중"에 멈춰 있지 않고 다시 불러오기 버튼을 보여 준다
   boot().catch(e => { S.view = 'error'; S.err = e; render(); });
+  newsMaybe();   // 새로 생긴 것 띠(방울 안내, 2026-12-15): 앱이 그려지기를 기다렸다가 한 번 묻는다
 })();
 </script>
 </body>
