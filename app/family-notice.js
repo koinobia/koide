@@ -308,6 +308,8 @@
       setTimeout(load, C.demo ? 300 : 1500);
     },
     open: open,
+    /* 띠 모양(fn-band)을 미리 넣는다: 방울 안내의 새로 생긴 것 띠가 같은 모양을 쓴다(family-tours.js, 2026-12-15) */
+    css: inject,
     /* 아직 보지 않은 문의 답 개수(더보기 줄에 점을 찍을 때) */
     unseen: function () { return mine ? Number(mine.unseen) || 0 : 0; }
   };
