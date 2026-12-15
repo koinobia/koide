@@ -26,11 +26,10 @@
 .kg-bubble { position: absolute; pointer-events: auto; box-sizing: border-box; max-height: calc(100% - 24px); overflow: visible; color: var(--ink); border-radius: 26px; padding: 30px var(--sp-4) var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-2); outline: none;
   background: color-mix(in srgb, var(--surface) 84%, transparent); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6);
   border: 1px solid color-mix(in srgb, var(--surface) 60%, #fff); box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), 0 18px 40px rgb(0 0 0 / .28); }
-.kg-anim .kg-bubble { transition: top .3s ease; }
 .kg-in { display: flex; flex-direction: column; gap: var(--sp-2); }
 .kg-bar-p { position: absolute; left: 22px; right: 22px; top: 12px; height: 3px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 10%, transparent); overflow: hidden; }
 .kg-bar-p i { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 3px; background: var(--accent); transition: width .45s ease; }
-.kg-orb { position: absolute; left: 50%; top: -32px; width: 60px; height: 60px; margin-left: -30px; border-radius: 50%; }
+.kg-orb { position: absolute; z-index: 1; left: 50%; top: -32px; width: 60px; height: 60px; margin-left: -30px; border-radius: 50%; }
 .kg-orb > i { position: absolute; border-radius: 50%; }
 .kg-orb-halo { inset: -9px; background: conic-gradient(from var(--kg-a), var(--kg-navy), var(--kg-navy-3), var(--accent-mid), var(--kg-navy-2), var(--kg-navy)); filter: blur(12px); opacity: .45; animation: kg-spin 5s linear infinite; }
 .kg-orb-liq { inset: 0; background: radial-gradient(circle, var(--kg-navy) 0 38%, transparent 72%), conic-gradient(from var(--kg-a), var(--kg-navy), var(--kg-navy-2), var(--kg-navy-3), var(--kg-navy-2), var(--kg-navy)); filter: blur(4px); animation: kg-spin 5s linear infinite; }
@@ -41,11 +40,11 @@
 @keyframes kg-float { 50% { transform: translateY(-1.5px) rotate(-4deg); } }
 @keyframes kg-breathe { 50% { transform: scale(1.07); } }
 
-.kg-head { display: flex; align-items: center; min-height: 28px; gap: var(--sp-2); }
+.kg-head { display: flex; align-items: center; min-height: 36px; gap: var(--sp-2); }
 .kg-sec { flex: 1; min-width: 0; font-size: var(--fs-label); font-weight: 700; color: var(--accent); }
 .kg-count { font-size: var(--fs-label); color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .kg-quit { background: none; border: 0; padding: 0 0 0 var(--sp-2); min-height: 36px; color: var(--ink-2); font: inherit; font-size: var(--fs-label); cursor: pointer; }
-.kg-text { margin: 0; font-size: 1.125em; line-height: 1.6; word-break: keep-all; min-height: 3.2em; }
+.kg-text { margin: 0; font-size: 1.125em; line-height: 1.6; word-break: keep-all; min-height: 4.8em; }   /* 세 줄 자리를 늘 비워 둔다: 글 길이에 따라 판이 커졌다 작아졌다 하지 않게 */
 .kg-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .kg-act { display: flex; gap: var(--sp-2); align-items: center; }
 .kg-prev { flex: none; width: 56px; min-height: 56px; border-radius: var(--r-lg); border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 70%, transparent); color: var(--ink-2); font: inherit; font-size: 1.4em; line-height: 1; cursor: pointer; }

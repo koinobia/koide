@@ -5235,7 +5235,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
     return `<button class="link back" data-act="tab" data-v="more">${ICON.chevL}더보기</button>
       <div class="page-top"><div><h1>사용법</h1></div></div>
       <div class="help-page">
-        ${staff || !me.familyId ? '' : `<section class="card"><p class="label">처음처럼 따라 해 보기</p><p class="plain">예시로 쓰기와 기도하기를 직접 눌러 보며 한 걸음씩 익혀요.</p>
+        ${staff || !me.familyId ? '' : `<section class="card"><p class="label">처음처럼 따라 해 보기</p><p class="plain">코이데의 핵심 기능들을 예시로 알아보아요.</p>
           <button class="btn wide help-go" data-act="guidere">▶ 따라 하기 시작</button></section>`}
         <section class="card mrows folds"><p class="label" style="margin:.8em 0 .2em">궁금한 것 찾아보기</p>
         ${Q.map(([q, text, go, to], k) => { const on = open === k;
