@@ -276,7 +276,7 @@ button.knot { cursor: pointer; }
 .knot-g { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; }
 .knot-g svg { width: 32px; height: 32px; overflow: visible; }
 .knot-g .slot { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.5; }
-.knot-g .tie { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.knot-g .tie { fill: none; stroke: var(--accent); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .knot-l { font-size: .7em; font-weight: 600; line-height: 1; margin-top: -4px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .knot.on .knot-l { color: var(--accent); }
 .knot.cur .knot-g { background: color-mix(in srgb, var(--accent-soft) 85%, transparent); box-shadow: 0 0 0 1.5px var(--accent-mid); }
@@ -1929,7 +1929,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
   // ── 화면 ─────────────────────────────────────────────────────────────
   // 내가 기도하는 사람들의 끈(공동체 앱의 기도의 끈과 같은 모양): 나 + 내가 기도하는 사람마다 매듭.
   //  이번 주(주일부터)에 그 사람을 위해 기도하면 매듭이 지어지고, 이웃한 두 자리가 다 지어지면 그 사이 끈이 팽팽해진다. 다 이으면 양 끝이 리본으로 묶인다
-  const KNOT_SVG = '<svg viewBox="0 0 32 32" aria-hidden="true"><path class="tie" d="M0 16H8.5C11 16 12 13 12 10.5C12 6.5 14.5 4 18 4S24 6.5 24 10.2 21 16 16.5 16.4"/><path class="tie" d="M11 19.2C15 17 19 16 32 16"/></svg>';
+  const KNOT_SVG = '<svg viewBox="0 0 32 32" aria-hidden="true"><path class="tie" d="M0 16L11.11 16C19.02 17.82 22.27 7.26 16-0.17C9.73 7.26 12.97 17.82 20.89 16L32 16"/></svg>';
   const SLOT_SVG = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle class="slot" cx="16" cy="16" r="4.5"/></svg>';
   const calm = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   function cordHtml() {
@@ -3408,7 +3408,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
       + L('큰 글씨', bigControls());
   }
   // 위쪽 막대: 공동체 화면과 같은 짜임(코이데 · 배지 · 톱니바퀴). 배지를 누르면 함께하는 곳(기도 노트 · 교회 사랑방 · 내 모임)으로 오간다
-  const TOP_ICON = { knot: '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M.5 8.5h3.8c1.2 0 1.7-1.5 1.7-2.8C6 3.7 7.3 2.5 9 2.5s3 1.2 3 3.1-1.8 3.1-4 3.3"/><path d="M5.6 10.1C7.6 9 9.6 8.5 15.5 8.5"/></svg>',
+  const TOP_ICON = { knot: '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M0.5 12C2.19 12 2.34 11.5 5.22 12.16C9.72 13.19 11.56 7.19 8 2.97C4.44 7.19 6.28 13.19 10.78 12.16C13.66 11.5 13.81 12 15.5 12"/></svg>',
     gear: '<svg class="ic" viewBox="0 0 24 24" style="stroke-width:1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>' };
   function topBar() {
     const P = places(), M = noteMe(), G = (M && M.groups) || [], linked = inCommunity();
