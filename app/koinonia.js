@@ -31,7 +31,7 @@
   // 민감정보 동의 체크칸(필수)과 처리방침 링크. 체크해야 [동의하고 …] 단추가 눌린다(개인정보 처리방침 2장, 2026-11-17)
   const consent=()=>'<label class="check" style="margin:16px 0;word-break:keep-all"><input type="checkbox" id="sens-ok"'+(S.ok?' checked':'')+'><span>신앙 정보(민감정보) 처리에 동의해요 (필수)<a href="'+PRIVACY_URL+'" target="_blank" rel="noopener" style="color:inherit;display:block;margin-top:4px;font-size:.88em">개인정보 처리방침 전체 보기</a></span></label>';
   const banner=()=>demo?'<div class="demo-banner"><span>데모 모드예요</span><button class="link" data-a="reset">데모 데이터 지우기</button></div>':'';
-  const KNOT = '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M.5 8.5h3.8c1.2 0 1.7-1.5 1.7-2.8C6 3.7 7.3 2.5 9 2.5s3 1.2 3 3.1-1.8 3.1-4 3.3"/><path d="M5.6 10.1C7.6 9 9.6 8.5 15.5 8.5"/></svg>';
+  const KNOT = '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M0.5 12C2.19 12 2.34 11.5 5.22 12.16C9.72 13.19 11.56 7.19 8 2.97C4.44 7.19 6.28 13.19 10.78 12.16C13.66 11.5 13.81 12 15.5 12"/></svg>';
   // 화면 설정: 노트·교회와 같은 곳(koide-pref)에 둔다
   const PREF=(()=>{try{return JSON.parse(localStorage.getItem('koide-pref'))||{};}catch(e){return {};}})();
   const MODES=[['system','기기 설정'],['light','밝게'],['dark','어둡게']], STYLES=[['flat','basic'],['neu','new'],['skeu','classic'],['glass','glass']];
