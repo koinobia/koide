@@ -84,7 +84,8 @@
         mo.observe(document.body, { attributes: true, childList: true });
       } catch (e) { /* 지켜보지 못해도 처음 한 번은 맞춘다 */ }
       if (window.matchMedia) { var q = matchMedia('(prefers-color-scheme: dark)'); if (q.addEventListener) q.addEventListener('change', barSoon); }
-      window.addEventListener('pageshow', barSoon);
+      // 앱 밖 화면(카카오 로그인)에서 뒤로 돌아와 이 화면이 그대로 되살아날 때(pageshow)는 앱이 바탕을 되돌려 놓았으니, 같은 값이라도 다시 알린다(2026-12-15)
+      window.addEventListener('pageshow', function () { barLast = ''; barSoon(); });
       document.addEventListener('visibilitychange', function () { if (!document.hidden) barSoon(); });
       document.addEventListener('click', barSoon, true);   // 팝업·화면 바꾸기는 대개 누를 때 생긴다
     };
