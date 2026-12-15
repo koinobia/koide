@@ -103,7 +103,7 @@ window.FamilyGuide = (() => {
     const s = G.steps[n];
     unlift();
     Object.assign(G, { i: n, s, paused: false, clicked: false, pressing: 0, state: '', dock: null, born: Date.now(), act: Date.now(), miss: 0, seen: false, focused: false, els: [], hole: null, bsig: '', isig: null, lastState: null, peek: false, notice: '', typing: false, te: null, keepT: 0, psig: '', rsig: '', vis: '', pt: '' });
-    G.root.classList.remove('kg-typing'); G.bubble.classList.remove('kg-bar'); G.bubble.style.transform = ''; G.bubble.style.left = ''; G.bubble.style.top = '';
+    G.root.classList.remove('kg-typing'); G.bubble.classList.remove('kg-bar'); G.bubble.style.transform = '';   // 자리(left·top)는 지우지 않는다: 지우면 새 걸음이 그려지기 전 잠깐 화면 맨 위로 튀었다
     G.root.hidden = false;
     G.root.classList.toggle('kg-anim', !calm());
     clearTimeout(G.animOff); G.animOff = setTimeout(() => G && G.root.classList.remove('kg-anim'), 400);
@@ -297,7 +297,7 @@ window.FamilyGuide = (() => {
       const r = e.getBoundingClientRect();
       if (r.width < V.w * .5 || r.height < 20 || r.height > V.h * .4 || r.bottom <= 0 || r.top >= V.h) return;
       if (r.top < V.h * .3 && r.bottom < V.h * .5) top = Math.max(top, r.bottom);
-      else if (r.bottom > V.h * .7 && r.top > V.h * .5) bot = Math.min(bot, r.top);
+      else if (r.bottom > V.h - 64 && r.top > V.h * .5) bot = Math.min(bot, r.top);   // 아래 막대는 화면 밑에 붙은 것만(잠깐 뜨는 알림은 막대가 아니다: 방울이 들려 올라갔다)
     });
     return { top, bot };
   }
@@ -376,7 +376,7 @@ window.FamilyGuide = (() => {
     });
   }
 
-  // 방울 자리: 화면 아래, 아래 메뉴 막대 바로 위 한 곳(PC처럼 막대가 없으면 화면 아래). 비춘 곳과 겹치면(막대 위의 창 등) 그 걸음만 위로 피한다
+  // 방울 자리: 화면 아래, 아래 메뉴 막대 바로 위 한 곳(PC처럼 막대가 없으면 화면 아래). 어느 걸음에서도 옮기지 않는다
   function dockBox(V, B) {
     const w = Math.min(440, V.w - 24), h = Math.max(G.bubble.offsetHeight || 0, 150);
     const bot = Math.min(B.bot, V.h - safeB()) - 12;
@@ -404,9 +404,8 @@ window.FamilyGuide = (() => {
     G.psig = psig;
     const b = G.bubble, B = G.dock || (G.dock = bars(V)), d = dockBox(V, B);
     G.arrow.hidden = true;
-    let top = d.top;
-    // 비춘 곳이 방울 자리에서 시작하고 끌어올리지도 못했으면(맨 아래 떠 있는 것) 이 걸음만 위 막대 아래로
-    if (h && h.top > d.top - 90 && h.top < d.bot) top = Math.max(B.top + 12, 46);   // 큰 것(본문 묶음 등)이 방울 밑으로 이어지는 것은 그대로 둔다
+    // 방울은 늘 이 한 자리에 있다(비춘 곳을 따라 위로 피하지 않는다: 화면이 끌려 올라가는 사이 위아래로 튀어 보였다, 2026-12-15 사용자). 비출 곳은 reveal·lift가 방울 위로 끌어온다
+    const top = d.top;
     b.style.left = Math.round(d.left) + 'px'; b.style.width = Math.round(d.w) + 'px';
     b.style.top = Math.round(Math.max(12, top)) + 'px';
   }
