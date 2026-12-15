@@ -34,6 +34,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
 <script src="family-native-auth.js"></script>
 <script src="family-accounts.js"></script>
 <script src="family-notice.js"></script>
+<script src="family-apps.js"></script>
 <script src="family-admin-nav.js"></script>
 <script src="family-tours.js"></script>
 <link rel="stylesheet" href="family-tokens.css">
@@ -3856,7 +3857,9 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
             ${KoidePilot.moreRows()}
           </section>
           ${S.grp && !KOINONIA ? '' : `<p class="more-h">코이데</p>
-          <section class="card mrows">${row('tab', 'about', '코이데 소개', '')}${row('tab', 'help', '사용법', '')}${row('tab', 'feedback', '의견 보내기', '')}<button class="mrow" data-fn-open><span><b>공지와 문의</b></span>${ICON.chevR}</button>${FamilySupport.hidden() ? '' : row('tab', 'support', '후원 안내', '')}</section><div class="legal-line"><a href="${PRIVACY_URL}" target="_blank" rel="noopener">개인정보 처리방침</a><a href="https://koinobia.com/terms/" target="_blank" rel="noopener">이용약관</a><a href="https://koinobia.com/credits/" target="_blank" rel="noopener">오픈소스와 자료 출처</a></div>`}
+          <section class="card mrows">${row('tab', 'about', '코이데 소개', '')}${row('tab', 'help', '사용법', '')}${row('tab', 'feedback', '의견 보내기', '')}<button class="mrow" data-fn-open><span><b>공지와 문의</b></span>${ICON.chevR}</button>${FamilySupport.hidden() ? '' : row('tab', 'support', '후원 안내', '')}</section>
+          <p class="more-h">함께 쓰는 앱</p>
+          <section class="card mrows"><button class="mrow" data-fa-open="didako"><span><b>디다코로 이동</b></span>${ICON.chevR}</button></section><div class="legal-line"><a href="${PRIVACY_URL}" target="_blank" rel="noopener">개인정보 처리방침</a><a href="https://koinobia.com/terms/" target="_blank" rel="noopener">이용약관</a><a href="https://koinobia.com/credits/" target="_blank" rel="noopener">오픈소스와 자료 출처</a></div>`}
         </div></div>`;
   }
 
