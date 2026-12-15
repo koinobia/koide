@@ -226,28 +226,32 @@
 :root[data-style="glass"] .tabs { background: color-mix(in srgb, var(--surface) 72%, transparent); border: var(--glass-edge); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: inset 0 1px 0 var(--tb-hi), inset 0 0 18px -6px var(--tb-glow), var(--glass-shadow); }
 /* 글래스 리퀴드 유리 알 (2026-12-15, 사용자: "애플 리퀴드 느낌, 옆으로 갈 때도 물방울 흐르듯"). family-liquid.js가 메뉴에 .liquid를 붙이고 메뉴의 ::before를 유리 알로 옮긴다(--dp-x·--dp-w 등).
    고른 칸의 렌즈 대신 이 알이 칸 뒤에 놓이고, 칸을 옮기면 떠오르며 길게 늘어나 흘러갔다가 닿으면 살짝 눌렸다 둥글게 맺힌다. 막대를 손가락으로 끌면 알이 따라온다.
-   움직임 줄이기를 켠 기기에서는 흐르지 않고 바로 옮긴다. 다른 스타일은 지금 렌즈 그대로 */
+   움직임 줄이기를 켠 기기에서는 흐르지 않고 바로 옮긴다.
+   같은 날 사용자("basic이랑 new가 없어서 좀 아쉽네"): 흐르는 움직임은 클래식만 빼고 모든 스타일에 둔다. 알의 겉모습은 스타일을 따른다: 기본은 지금 렌즈(테마색이 살짝 비치는 알), 뉴모피즘은 눌린 그림자, 글래스는 유리 알 */
 :root { --tb-glow: rgba(255,255,255,.55); --dp-bg: color-mix(in srgb, var(--accent) 12%, rgba(255,255,255,.3)); --dp-hi: rgba(255,255,255,.9); --dp-rim: rgba(255,255,255,.7); --dp-gloss: .8; --dp-sh: rgba(0,0,0,.28); }
 :root[data-mode="dark"] { --tb-glow: rgba(255,255,255,.16); --dp-bg: color-mix(in srgb, var(--accent) 16%, rgba(255,255,255,.08)); --dp-hi: rgba(255,255,255,.35); --dp-rim: rgba(255,255,255,.3); --dp-gloss: .25; --dp-sh: rgba(0,0,0,.6); }
 @media (prefers-color-scheme: dark) { :root:not([data-mode="light"]) { --tb-glow: rgba(255,255,255,.16); --dp-bg: color-mix(in srgb, var(--accent) 16%, rgba(255,255,255,.08)); --dp-hi: rgba(255,255,255,.35); --dp-rim: rgba(255,255,255,.3); --dp-gloss: .25; --dp-sh: rgba(0,0,0,.6); } }
-:root[data-style="glass"] .tabs.liquid { touch-action: none; -webkit-user-select: none; user-select: none; }
-:root[data-style="glass"] .tabs.liquid > a { -webkit-user-drag: none; -webkit-touch-callout: none; }
-:root[data-style="glass"] .tabs.liquid :is(button, a).on { background: transparent; box-shadow: none; }
-:root[data-style="glass"] .tabs.liquid::before { content: ""; position: absolute; left: 0; top: var(--dp-t, 4px); width: var(--dp-w, 0px); height: var(--dp-h, 56px); border-radius: 30px; pointer-events: none; will-change: transform; transform-origin: 50% 50%;
-  transform: translateX(var(--dp-x, 0px)) scale(var(--dp-s, 1, 1));
+:root:not([data-style="skeu"]) .tabs.liquid { touch-action: none; -webkit-user-select: none; user-select: none; }
+:root:not([data-style="skeu"]) .tabs.liquid > a { -webkit-user-drag: none; -webkit-touch-callout: none; }
+:root:not([data-style="skeu"]) .tabs.liquid :is(button, a).on { margin: 0; min-height: 56px; border-radius: 30px; background: transparent; box-shadow: none; }
+:root:not([data-style="skeu"]) .tabs.liquid::before { content: ""; position: absolute; left: 0; top: var(--dp-t, 4px); width: var(--dp-w, 0px); height: var(--dp-h, 56px); border-radius: 30px; pointer-events: none; will-change: transform; transform-origin: 50% 50%;
+  transform: translateX(var(--dp-x, 0px)) scale(var(--dp-s, 1, 1)); transition: opacity .2s;
+  background: color-mix(in srgb, var(--accent) 13%, transparent); box-shadow: inset 0 1px 0 var(--tb-lens), inset 0 -1px 0 color-mix(in srgb, var(--accent) 10%, transparent); }
+:root[data-style="neu"] .tabs.liquid::before { background: transparent; box-shadow: var(--press); }
+:root[data-style="glass"] .tabs.liquid::before {
   background: radial-gradient(34% 13% at 36% 17%, rgba(255,255,255,var(--dp-gloss)), rgba(255,255,255,0) 100%), var(--dp-bg);
   -webkit-backdrop-filter: blur(2px) saturate(200%) brightness(1.08); backdrop-filter: blur(2px) saturate(200%) brightness(1.08);
-  box-shadow: inset 0 1.5px 1px var(--dp-hi), inset 0 -1.5px 2px color-mix(in srgb, var(--dp-hi) 40%, transparent), inset 3px 0 4px -3px var(--dp-rim), inset -3px 0 4px -3px var(--dp-rim), inset 0 -8px 14px -10px color-mix(in srgb, var(--accent) 45%, transparent), 0 6px 16px -8px var(--dp-sh); transition: opacity .2s; }
-:root[data-style="glass"] .tabs.liquid.tb-none::before { opacity: 0; }
+  box-shadow: inset 0 1.5px 1px var(--dp-hi), inset 0 -1.5px 2px color-mix(in srgb, var(--dp-hi) 40%, transparent), inset 3px 0 4px -3px var(--dp-rim), inset -3px 0 4px -3px var(--dp-rim), inset 0 -8px 14px -10px color-mix(in srgb, var(--accent) 45%, transparent), 0 6px 16px -8px var(--dp-sh); }
+:root:not([data-style="skeu"]) .tabs.liquid.tb-none::before { opacity: 0; }
 :root[data-style="glass"] .tabs.liquid.tb-lift::before { box-shadow: inset 0 2px 1px var(--dp-hi), inset 0 -2px 3px color-mix(in srgb, var(--dp-hi) 50%, transparent), inset 4px 0 6px -3px var(--dp-rim), inset -4px 0 6px -3px var(--dp-rim), 0 14px 26px -10px var(--dp-sh); }
-:root[data-style="glass"] .tabs.liquid :is(button, a) .ic { transition: transform .25s cubic-bezier(.3, 1.6, .5, 1); }
-:root[data-style="glass"] .tabs.liquid :is(button, a).tb-near .ic { transform: scale(1.12); }
+:root:not([data-style="skeu"]) .tabs.liquid :is(button, a) .ic { transition: transform .25s cubic-bezier(.3, 1.6, .5, 1); }
+:root:not([data-style="skeu"]) .tabs.liquid :is(button, a).tb-near .ic { transform: scale(1.12); }
 /* 화면이 넘어가는 동안에도 메뉴는 제자리에서 알이 흐르는 모습이 보이게 따로 떼어 둔다(노트가 이미 하는 방식) */
-:root[data-vt][data-style="glass"] .tabs { view-transition-name: tabs; }
+:root[data-vt]:not([data-style="skeu"]) .tabs { view-transition-name: tabs; }
 ::view-transition-group(tabs) { animation: none; }
 ::view-transition-old(tabs) { animation: none; opacity: 0; }
 ::view-transition-new(tabs) { animation: none; }
-@media (prefers-reduced-motion: reduce) { :root[data-style="glass"] .tabs.liquid :is(button, a) .ic { transition: none; } }
+@media (prefers-reduced-motion: reduce) { :root:not([data-style="skeu"]) .tabs.liquid :is(button, a) .ic { transition: none; } }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { :root[data-style="glass"] .tabs { background: color-mix(in srgb, var(--surface) 92%, transparent); } }
 /* 메뉴 위에 붙거나 뜨는 것(안내 글·아래에 붙는 막대)도 떠 있는 높이만큼 올린다 */
 @media (max-width: 999px) {
