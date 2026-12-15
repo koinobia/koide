@@ -12,12 +12,22 @@
  *       id: 이번 새로 생긴 것 묶음 이름(바뀌면 다시 묻는다). returning(): 예전부터 쓰던 사람인지(처음 쓰는 사람에게는 묻지 않고 본 것으로 적는다)
  *       ready(): 지금 띄워도 되는지(앱 화면이 그려졌고 다른 창이 없을 때). start(): [같이 보기]를 누르면 걸음을 돌린다
  *   FamilyTours.newsSteps(o)  → 이번 새로 생긴 것 걸음(FamilyTours.NEWS_ID가 묶음 이름)
- *   FamilyTours.adminSteps(o) → 관리 둘러보기 걸음(FamilyGuide.run에 넘긴다). o는 아래 함수 설명 */
+ *   FamilyTours.adminSteps(o) → 관리 둘러보기 걸음(FamilyGuide.run에 넘긴다). o는 아래 함수 설명
+ * 두 노트(디다코 노트·코이데 기도 노트)도 쓴다(2026-12-15): 동기화 권하기·위젯 알리기 알림 판(FamilyTours.nudge, ux-common 107번)
+ */
 window.FamilyTours = (function () {
   'use strict';
   var MARK = 'M683.7 833.0C581.9 825.4 479.3 746.8 423.7 633.8C412.1 610.4 400.7 580.8 402.5 579.2C403.7 578.2 443.4 562.0 444.8 562.0C445.3 562.0 447.0 565.5 448.5 569.8C461.4 606.3 482.8 642.4 509.2 672.1C576.6 747.6 676.9 780.7 741.5 748.8C774.6 732.4 790.1 700.6 783.5 662.4C781.4 650.4 778.0 640.5 771.4 627.5C763.5 611.6 754.4 599.4 738.9 583.9L725.3 570.2L729.1 542.4C731.2 527.0 733.0 514.4 733.0 514.2C733.1 513.4 751.4 525.7 762.7 534.2C829.8 584.3 863.5 655.4 851.0 720.0C842.8 762.4 814.2 798.5 774.0 817.4C747.1 829.9 715.6 835.4 683.7 833.0ZM357.0 826.0C304.6 818.8 263.3 791.8 242.2 751.1C214.8 698.4 223.3 635.7 265.3 579.0C275.0 565.9 299.9 541.4 314.5 530.4C349.0 504.6 390.2 485.2 434.5 474.1C472.1 464.7 502.7 461.4 544.0 462.3C570.0 462.9 583.6 464.2 606.2 468.1C617.0 469.9 619.0 470.6 619.0 472.1C619.0 474.3 613.1 517.2 612.8 517.6C612.6 517.7 609.2 517.2 605.1 516.4C523.2 500.8 434.9 520.6 371.6 568.8C359.1 578.3 340.5 596.7 332.2 607.8C300.9 649.6 293.7 693.7 312.9 726.0C317.4 733.5 327.0 743.8 334.0 748.7C345.4 756.5 361.4 762.8 376.8 765.5C388.2 767.5 413.5 767.5 426.0 765.5C436.0 763.9 456.1 758.8 461.5 756.6L464.7 755.2L486.6 772.2C498.6 781.5 508.9 789.5 509.3 789.9C510.2 790.8 495.8 798.5 481.1 805.0C461.8 813.4 436.7 821.0 416.0 824.6C405.0 826.5 367.2 827.4 357.0 826.0ZM585.7 699.3L567.0 684.8L570.0 681.1C588.6 659.0 602.5 637.9 614.0 614.5C627.1 588.0 634.6 566.1 640.0 539.0C644.3 517.5 645.3 506.7 645.4 484.5C645.4 446.5 639.1 416.4 625.0 387.5C617.3 371.7 610.4 361.6 599.8 350.4C580.8 330.6 560.7 321.0 538.0 321.0C516.0 321.0 495.9 330.2 477.8 348.5C457.0 369.5 443.3 397.6 435.5 435.6C435.1 437.3 430.1 439.7 409.1 448.4C394.8 454.2 382.8 459.0 382.4 459.0C381.5 459.0 382.7 439.8 384.6 424.2C394.7 339.6 439.7 274.8 503.2 253.5C516.8 249.0 529.6 247.0 545.6 247.0C582.0 247.0 615.3 260.9 643.4 288.0C660.4 304.4 671.1 319.1 681.9 340.7C725.9 429.0 712.4 552.9 647.5 656.5C635.6 675.5 622.0 693.7 606.5 711.6L604.5 713.9L585.7 699.3Z';
   var CSS = '.ft-orb{display:inline-grid;place-items:center;vertical-align:-6px;width:24px;height:24px;margin-right:var(--sp-2,8px);border-radius:50%;background:#142230;box-shadow:inset 0 0 0 1px rgb(255 255 255 / .35)}'
-    + '.ft-orb svg{width:17px;height:17px;fill:#F4EFE4}';
+    + '.ft-orb svg{width:17px;height:17px;fill:#F4EFE4}'
+    // 위젯 알리기의 위젯 모양 그림(아이폰 위젯 '그림 위 유리'를 작게 본뜬 것)과 세 걸음
+    + '.ft-wg{display:flex;gap:var(--sp-3,12px);align-items:center}'
+    + '.ft-wg-pic{flex:0 0 116px;height:116px;border-radius:24px;background:var(--accent) center/cover;position:relative;overflow:hidden;box-shadow:0 6px 18px rgb(0 0 0 / .18)}'
+    + '.ft-wg-glass{position:absolute;left:8px;right:8px;bottom:8px;padding:7px 9px;border-radius:14px;background:rgb(255 255 255 / .6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-family:var(--f-display,serif);color:#1d1b18;display:flex;flex-direction:column;gap:2px}'
+    + '.ft-wg-glass span{font-size:10px;opacity:.75}.ft-wg-glass b{font-size:11.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}'
+    + '.ft-wg-steps{margin:0;padding:0;list-style:none;display:grid;gap:var(--sp-2,8px);font-size:var(--fs-label,14px);line-height:1.4;word-break:keep-all;flex:1;min-width:0}'
+    + '.ft-wg-steps li{display:flex;gap:var(--sp-2,8px);align-items:flex-start}'
+    + '.ft-wg-steps b{flex:0 0 20px;height:20px;margin-top:1px;border-radius:50%;background:var(--accent);color:var(--on-accent,#fff);display:grid;place-items:center;font-size:11px}';
   function css() { if (window.FamilyNotice && FamilyNotice.css) FamilyNotice.css(); if (document.getElementById('ft-css')) return; var s = document.createElement('style'); s.id = 'ft-css'; s.textContent = CSS; document.head.appendChild(s); }
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function put(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) { /* 이번만 */ } }
@@ -125,5 +135,46 @@ window.FamilyTours = (function () {
   }
   function visible(sel) { var l = document.querySelectorAll(sel); for (var i = 0; i < l.length; i++) { var q = l[i].getBoundingClientRect(); if (q.width > 0 && q.height > 0) return l[i]; } return null; }
 
-  return { NEWS_ID: NEWS_ID, newsSteps: newsSteps, off: off, setOff: setOff, seen: seen, markSeen: markSeen, news: news, newsDue: newsDue, closeBand: closeBand, adminSteps: adminSteps, pick: pick, visible: visible };
+  // ── ③ 알림 판 두 가지(2026-12-15, 두 노트, ux-common 107번): 동기화 권하기·위젯 알리기 ──
+  //  방울이 나오면 중요한 일이 되게 아껴 쓴다: 종류마다 이 기기에서 한 번, 앱을 연 동안 다른 방울 안내가 이미 돌았으면 다음에, 저절로 보여 주기를 껐으면 나오지 않는다
+  //  FamilyTours.nudge({ app, kind, due(), ready(), steps, onGo() })   due: 때가 됐는지(기록 열 개 등), ready: 지금 띄워도 되는지(화면이 그려졌고 창이 없을 때)
+  //  FamilyTours.useDay(app) → 이 앱을 쓴 서로 다른 날 수(셋까지만 센다)     FamilyTours.ios() → 아이폰 앱 안인지(위젯은 아이폰 앱에만 있다)
+  var DAYS = function (app) { return 'family-days:' + app; };
+  function useDay(app) {
+    var l = []; try { l = JSON.parse(get(DAYS(app)) || '[]'); } catch (e) { l = []; }
+    if (!Array.isArray(l)) l = [];
+    var t = today(); if (l.indexOf(t) < 0 && l.length < 3) { l.push(t); put(DAYS(app), JSON.stringify(l)); }
+    return l.length;
+  }
+  function ios() { try { var C = window.Capacitor; return !!(C && (C.getPlatform ? C.getPlatform() === 'ios' : C.isNativePlatform && C.isNativePlatform())); } catch (e) { return false; } }
+  function nudge(o) {
+    if (!o || off(o.app) || seen(o.app, o.kind, '') || !safe(o.due)) return false;
+    var guide = window.FamilyGuide;
+    if (!guide || guide.running() || guide.ran() || band || document.querySelector('.fn-band, .fn-ov') || !safe(o.ready)) return false;
+    markSeen(o.app, o.kind, '');
+    return guide.run(o.steps, { nudge: true, onDone: function (r) { if (r && !r.skipped && o.onGo) o.onGo(); } });
+  }
+  // 동기화 권하기: 기록이 열 개 쌓였는데 동기화를 켜지 않았을 때 한 번. [동기화 켜기]는 앱이 계정과 동기화 화면으로 데려간다
+  function syncSteps() {
+    return [{ title: '기록 지키기', mode: 'next', target: null, laterLabel: '나중에', nextLabel: '동기화 켜기',
+      text: '기록이 많이 쌓였어요. 기록을 지키고 싶다면 동기화를 켜 두시는 걸 추천드려요.☺️' }];   // 글은 사용자가 준 그대로(2026-12-15)
+  }
+  // 위젯 알리기: 아이폰 앱에서 서로 다른 날 사흘 쓴 뒤 한 번. 홈 화면은 앱이 비출 수 없어서 위젯 모양 그림과 세 걸음을 보여 준다
+  //  o = { name: '디다코', img: 그림 주소, label: '오늘의 질문', line: 위젯에 보일 한 줄 }
+  function widgetSteps(o) {
+    var e = function (x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+    var step = function (n, t) { return '<li><b aria-hidden="true">' + n + '</b><span>' + t + '</span></li>'; };
+    var extra = function () {
+      css();
+      return '<div class="ft-wg"><div class="ft-wg-pic" aria-hidden="true"' + (o.img ? ' style="background-image:url(\'' + e(o.img) + '\')"' : '') + '><div class="ft-wg-glass"><span>' + e(o.label) + '</span><b>' + e(o.line) + '</b></div></div>'
+        + '<ol class="ft-wg-steps">' + step(1, '홈 화면 빈 곳을 꾹 눌러요') + step(2, '왼쪽 위 [편집] › [위젯 추가]') + step(3, "'" + e(o.name) + "'를 찾아 크기를 골라요") + '</ol></div>';
+    };
+    return [
+      { title: '홈 화면 위젯', mode: 'next', target: null, laterLabel: '괜찮아요', nextLabel: '놓는 법 보기',
+        text: '요즘 꾸준히 오시네요. 홈 화면에 위젯을 놓을 수 있다는 사실, 알고 계셨나요?😊' },   // 글은 사용자가 준 그대로(2026-12-15)
+      { mode: 'next', target: null, nextLabel: '알겠어요', extra: extra, text: '홈 화면에서 이렇게 해 보세요.' }
+    ];
+  }
+
+  return { NEWS_ID: NEWS_ID, newsSteps: newsSteps, nudge: nudge, syncSteps: syncSteps, widgetSteps: widgetSteps, useDay: useDay, ios: ios, off: off, setOff: setOff, seen: seen, markSeen: markSeen, news: news, newsDue: newsDue, closeBand: closeBand, adminSteps: adminSteps, pick: pick, visible: visible };
 })();

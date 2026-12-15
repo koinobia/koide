@@ -7,6 +7,7 @@
 //  예전 이름(KoideGuide, DidakoGuide)은 그대로 쓸 수 있다(맨 아래에서 같은 것을 가리킨다)
 //  이 파일은 앱 안쪽을 모른다. 앱이 단계(steps)를 넘기면 그대로 그리고, 끝나거나 건너뛰면 앱이 넘긴 함수를 부른다
 //  KoideGuide.run(steps, { onDone, onSkipFirst, onStep })
+//   nudge?: true    알림 판(2026-12-15, 동기화 권하기·위젯 알리기): 걸음 수·그만하기·[‹]가 없고 제목과 글, 단추만. 걸음에 laterLabel([나중에])을 두면 왼쪽에 작은 단추로 그리고, 누르면 건너뛴 것으로 끝난다
 //   noStuck?: true  오래 걸려도 [넘어가기]를 보여 주지 않는다(갇힐 일이 없는 연습 페이지에서 쓴다. 비출 곳이 안 나타났을 때의 [다음]은 그대로 있다)
 //   단계 하나 = {
 //     target: () => 요소 | 요소들 | 선택자   비출 곳(없으면 화면 가운데 말풍선만). 다시 그려져도 늘 새로 찾는다
@@ -22,6 +23,8 @@
 //     skip?: () => 참/거짓                 참이면 이 단계는 건너뛴다
 //     back?: () => 참/거짓                 참이면 앞 단계로 되돌아간다
 //     nextLabel?                          [다음] 단추의 글(마지막 단계는 [시작하기])
+//     laterLabel?                         (nudge) [다음] 왼쪽의 작은 단추 글. 누르면 안내를 닫고 건너뛴 것으로 친다
+//     extra?: 글 | () => 글                 (nudge) 글 아래에 넣을 그림 칸 HTML. 앱이 직접 만든 것만 넣는다
 //     then?: () => 참/거짓                 next 단계에서 단추를 누르면 안내를 잠시 접어 두고, 이 조건이 참이 될 때까지 기다렸다 이어 간다
 //     timeout?: ms                        비출 곳이 이만큼 안 나타나면 말풍선과 [다음]만 보여 준다(기본 8초)
 //     typing?: 선택자 | () => 요소          글 칸. 이 칸에 커서가 있는 동안은 "쓰는 중 모드": 어둡게 하는 막·테두리·마름모·눌림 막는 판을 모두 걷고, 보이는 화면 맨 위 얇은 알약만 남긴다.
@@ -76,6 +79,7 @@ window.FamilyGuide = (() => {
     G = { steps, opts: opts || {}, root, i: -1, raf: 0, paused: false, sig: '', bsig: '', inerts: [], isig: null };
     const q = s => root.querySelector(s);
     Object.assign(G, { full: q('.kg-full'), blocks: [...root.querySelectorAll('.kg-b')], shield: q('.kg-shield'), ring: q('.kg-ring'), bubble: q('.kg-bubble'), arrow: q('.kg-arrow'), inner: q('.kg-in'), orb: q('.kg-orb'), prog: q('.kg-bar-p i') });
+    if (G.opts.nudge) q('.kg-bubble').classList.add('kg-nudge'), q('.kg-bubble').setAttribute('aria-label', '방울 안내');
     document.body.appendChild(root);
     document.documentElement.classList.add('kg-on');
     document.addEventListener('click', onClick, true);
@@ -158,7 +162,7 @@ window.FamilyGuide = (() => {
   function onBubble(e) {
     const b = e.target.closest('button'); if (!b || !G) return;
     const s = G.s;
-    if (b.classList.contains('kg-skip') || b.classList.contains('kg-quit')) return finish(true);
+    if (b.classList.contains('kg-skip') || b.classList.contains('kg-quit') || b.classList.contains('kg-later')) return finish(true);
     // 둘러보기: 앞 둘러보기 단계로. 누르는 단계: 앞 단계 설명만 읽어 본다(한 일은 그대로)
     if (b.classList.contains('kg-prev')) {
       if (s.mode === 'next' && lookOnly(G.steps[G.i - 1])) return go(G.i - 1, -1);
@@ -330,7 +334,7 @@ window.FamilyGuide = (() => {
   }
   // 처음 눌러야 할 단추가 있으면 거기로, 아니면 말풍선으로(글 칸은 건드리지 않는다: 키보드가 갑자기 올라오지 않게)
   function focusStart(state, els) {
-    const go = G.bubble.querySelector(G.peek ? '.kg-ret' : '.kg-go');
+    const go = G.bubble.querySelector(G.peek ? '.kg-ret' : '.kg-go:not(.kg-later)');   // [나중에]가 아니라 본 단추로
     (go || G.bubble).focus({ preventScroll: true });
   }
 
@@ -454,9 +458,12 @@ window.FamilyGuide = (() => {
     const first = G.i === 0 && G.opts.skipLabel !== '';
     const quit = first ? `<button class="kg-quit kg-skip" type="button">${esc(G.opts.skipLabel || '이미 써 봤어요')}</button>` : last ? '' : '<button class="kg-quit" type="button">그만하기</button>';
     const prev = canPrev ? '<button class="kg-prev" type="button" aria-label="앞 걸음">‹</button>' : (last || G.i === 0 ? '' : '<button class="kg-prev" type="button" aria-label="앞 걸음" disabled>‹</button>');
-    B.innerHTML = `<div class="kg-head"><span class="kg-sec">${esc(secOf(G.i))}</span><span class="kg-count" aria-label="${G.i + 1}번째 걸음, 모두 ${n}걸음">${G.i + 1} / ${n}</span>${quit}</div>
-      ${textHtml}
-      <div class="kg-act${last ? ' kg-final' : ''}">${prev}${stuck && !goLabel ? '<button class="kg-go kg-soft" type="button">넘어가기</button>' : ''}${goLabel ? `<button class="kg-go" type="button">${esc(goLabel)}</button>` : ''}</div>`;
+    // 알림 판(nudge): 걸음 수·그만하기 없이 제목만, 왼쪽에 [나중에](laterLabel) 같은 작은 단추. extra는 앱이 만든 그림 칸(서버 글을 넣지 않는다)
+    const nudge = !!G.opts.nudge;
+    const later = s.laterLabel ? `<button class="kg-go kg-soft kg-later" type="button">${esc(s.laterLabel)}</button>` : '';
+    B.innerHTML = `<div class="kg-head"><span class="kg-sec">${esc(secOf(G.i))}</span>${nudge ? '' : `<span class="kg-count" aria-label="${G.i + 1}번째 걸음, 모두 ${n}걸음">${G.i + 1} / ${n}</span>${quit}`}</div>
+      ${textHtml}${s.extra ? `<div class="kg-extra">${typeof s.extra === 'function' ? s.extra() : s.extra}</div>` : ''}
+      <div class="kg-act${last ? ' kg-final' : ''}">${nudge ? '' : prev}${later}${stuck && !goLabel ? '<button class="kg-go kg-soft" type="button">넘어가기</button>' : ''}${goLabel ? `<button class="kg-go" type="button">${esc(goLabel)}</button>` : ''}</div>`;
     say(B, text, !sameText);
   }
 

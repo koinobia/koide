@@ -51,6 +51,9 @@
 .kg-prev:disabled { opacity: .35; cursor: default; }
 .kg-go { flex: 1; min-height: 56px; border-radius: var(--r-lg); border: 0; background: var(--accent); color: var(--on-accent); font: inherit; font-size: 1.125em; font-weight: 700; cursor: pointer; }
 .kg-go.kg-soft { background: none; color: var(--ink-2); font-weight: 500; flex: none; padding: 0 var(--sp-3); }
+/* 알림 판(nudge): 세 줄 자리를 비워 두지 않고 글 길이만큼, 그림 칸은 글 아래 */
+.kg-nudge .kg-text { min-height: 0; }
+.kg-extra { margin: var(--sp-2) 0 var(--sp-1); }
 .kg-bubble button:focus-visible { outline: 3px solid var(--accent-mid); outline-offset: 2px; }
 /* 방울이 대신 누를 때 비춘 단추 위에 톡 번지는 동그라미 */
 .kg-tap { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: rgb(255 255 255 / .9); box-shadow: 0 0 0 2px rgb(255 255 255 / .6), 0 0 22px 6px var(--accent-mid); pointer-events: none; animation: kg-tap .6s ease-out forwards; }
