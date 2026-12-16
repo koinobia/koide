@@ -68,9 +68,6 @@ button, a, label, summary, select, input, [role="button"], [data-a], .brand { to
 .topbar .wrap { display: flex; align-items: center; gap: .6em; min-height: 51px; position: relative; padding-top: 0; padding-bottom: 0; }
 .wrap.has-top { padding-top: 16px; }
 .brand { display: inline-flex; align-items: center; gap: .45em; background: none; border: 0; padding: .3em 0; color: var(--ink); cursor: pointer; min-height: 44px; font: inherit; }
-.brand-mark { width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; }
-.brand-mark .ic { width: 1.3em; height: 1.3em; stroke-width: 1.7; }
-.brand-name { font-family: var(--f-display); font-size: 1.05em; font-weight: 700; white-space: nowrap; }
 .spacer { flex: 1; }
 .topnav { display: none; gap: .2em; margin-left: 1.2em; }
 /* 위쪽 메뉴 글씨 모양은 공용 family-subhead.js(교회·공동체의 family-ui.css와 같은 값)가 정한다 */
@@ -751,6 +748,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
 <script src="family-accounts.js"></script>
 <script src="family-notice.js"></script>
 <script src="family-apps.js"></script>
+<script src="family-word.js"></script>
 <script src="widget-bridge.js"></script>
 <script src="ask.js"></script>
 <script src="account-delete.js"></script>
@@ -3425,7 +3423,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
         attr: (k, id) => k === 'room' ? `href="index.html${QS}"` : k === 'group' ? `href="${groupUrl(id, G.find(x => x.id === id))}"` : k === 'circle' ? `href="${circleUrl(id)}"` : k === 'circleMake' ? `href="koinonia.html${DEMO ? '?demo&new' : '?new'}"` : 'data-a="menunew"' })}</div>`
       : S.menu === 'settings' ? `<div class="menu" role="menu" aria-label="설정"><p class="mlabel mhead">화면 설정</p>${screenControls()}</div>` : '';
     return `<header class="topbar"><div class="wrap">
-      <button class="brand" data-a="tab" data-v="today" aria-label="코이데 노트 오늘의 기도"><span class="brand-mark">${TOP_ICON.knot}</span><span class="brand-name">코이데</span></button>
+      <button class="brand" data-a="tab" data-v="today" aria-label="코이데 노트 오늘의 기도"><family-word app="koide"></family-word></button>
       <nav class="topnav" aria-label="주 메뉴">${TABS.map(([k, l]) => { const on = (S.tab === 'badges' ? 'look' : ['fb', 'sync', 'acct', 'acctdel', 'help', 'about', 'support', 'weaves', 'people'].includes(S.tab) ? 'more' : S.tab) === k; return `<button class="${on ? 'on' : ''}" data-a="tab" data-v="${k}" ${on ? 'aria-current="page"' : ''}>${l}</button>`; }).join('')}</nav><span class="spacer"></span>
       <button class="badge-btn" data-a="menu" data-v="badge" aria-haspopup="menu" aria-expanded="${S.menu === 'badge'}">코이데 노트<span class="role-tag">나</span>${G.some(g => g.asks) ? '<i class="badge-dot" aria-label="모임 신청이 있어요"></i>' : ''}</button>
       <button class="icon-btn" data-a="menu" data-v="settings" aria-haspopup="menu" aria-expanded="${S.menu === 'settings'}" aria-label="설정">${TOP_ICON.gear}</button>${menu}</div></header>`;

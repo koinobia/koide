@@ -58,9 +58,6 @@ button, a, label, summary, select, input, [role="button"], [data-a], .brand { to
 .topbar { position: sticky; top: 0; z-index: 10; background: var(--surface); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top,0px); }
 .topbar .inner { max-width: 1160px; margin: auto; min-height: 52px; display:flex; align-items:center; justify-content:space-between; padding: 0 16px; gap:.6em; }
 .brand { color:var(--ink); text-decoration:none; display:flex; align-items:center; gap:.45em; padding:.3em 0; min-height:44px; }
-.brand-name { font: 700 1.05em var(--f-display); white-space:nowrap; }
-.brand-mark { background:var(--accent); border-radius:50%; color:var(--on-accent); width:1.6em;height:1.6em; display:grid;place-items:center; }
-.brand-mark .ic { width:1.3em; height:1.3em; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
 /* 앱 아이콘 타일(2026-12-16 새 로고): 공용 family-ui.css의 .app-tile과 같은 값(이 화면은 family-ui.css를 부르지 않아 옮겨 둔다) */
 .app-tile { display: block; flex: none; width: 88px; height: 88px; border-radius: 22.3%; overflow: hidden; box-shadow: 0 10px 24px -14px var(--shadow); }
 .app-tile img { display: block; width: 100%; height: 100%; }

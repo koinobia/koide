@@ -135,7 +135,7 @@ window.KoideBeatitudes = (() => {
   let taps = 0, lastTap = 0, cnt = null;
   function wiggle() {
     if (still()) return;
-    setTimeout(() => { const m = document.querySelector('.brand-mark'); if (!m) return; m.classList.remove('bt-wig'); void m.offsetWidth; m.classList.add('bt-wig'); setTimeout(() => m.classList.remove('bt-wig'), 800); }, 40);
+    setTimeout(() => { const m = document.querySelector('.topbar family-word'); if (!m) return; m.classList.remove('bt-wig'); void m.offsetWidth; m.classList.add('bt-wig'); setTimeout(() => m.classList.remove('bt-wig'), 800); }, 40);
   }
   function tap(brand) {
     const now = Date.now();
