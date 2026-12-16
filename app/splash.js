@@ -150,6 +150,10 @@
   if (!inner) unboot();
   if (inner) me.insertAdjacentHTML('afterend', `<div id="splash" class="splash" aria-hidden="true"${mode === 'main' ? ' data-main="1"' : ''}>${inner}</div>`);
   window.SPLASH_AT = performance.now();
+  // 머무는 시간은 시작 화면이 실제로 처음 그려진 때부터 센다(2026-12-16). 처음 접속처럼 불러올 것이 많으면 첫 그림이 늦게 나오는데,
+  //  스크립트를 읽은 때부터 세면 끈이 그려지기도 전에 닫혀 바탕만 잠깐 보였다. 그린 때 움직임도 처음부터 다시 시작한다
+  let painted = !inner;
+  if (inner) requestAnimationFrame(() => { painted = true; window.SPLASH_AT = performance.now(); const s = document.getElementById('splash'); if (s) s.getAnimations({ subtree: true }).forEach(a => { a.currentTime = 0; }); });
   // 시작 화면 닫기: 처음 켤 때는 1.3초(기도의 끈 1.05초가 다 그어진 뒤), 전환 화면은 1.5초 머문다(움직임 줄이기는 0.6초). 관리 전환 화면만 2.5초(dataset.min).
   //  그동안 앱 화면은 뒤에서 미리 그려 둔다(시작 화면 때문에 불러오기가 늦어지지 않는다)
   window.koideSplash = {
@@ -160,7 +164,7 @@
       if (!s || s.classList.contains('out')) {
         if (s) s.remove();
         document.body.insertAdjacentHTML('beforeend', `<div id="splash" class="splash" aria-hidden="true">${groupInner(name, left)}</div>`);
-        window.SPLASH_AT = performance.now();
+        window.SPLASH_AT = performance.now(); painted = true;
         return;
       }
       const n = s.querySelector('[data-g=name]'), b = s.querySelector('[data-g=sub]');
@@ -173,13 +177,15 @@
       document.body.insertAdjacentHTML('beforeend', `<div id="splash" class="splash" aria-hidden="true">${cordInner(name, '불러오는 중이에요', true)}</div>`);
       // 관리 전환 화면만 2.5초(불러오는 데 보통 2~3초 걸려서). 다른 전환 화면은 1.5초 그대로
       document.getElementById('splash').dataset.min = '2500';
-      window.SPLASH_AT = performance.now();
+      window.SPLASH_AT = performance.now(); painted = true;
     },
     hide() {
       const s = document.getElementById('splash'); if (!s || s.classList.contains('out')) return unboot();
-      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, shown = performance.now() - window.SPLASH_AT;
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const stay = calm ? 600 : +s.dataset.min || (s.dataset.main ? 1700 : 1500); // 처음 켤 때는 끈 뒤 레터링까지 보이게 1.7초(2026-12-16)
-      setTimeout(() => { s.classList.add('out'); unboot(); setTimeout(() => s.remove(), calm ? 0 : 300); }, Math.max(0, stay - shown));
+      // 아직 한 번도 그려지지 않았으면 그려질 때까지 기다린다. 머무는 시간은 그린 때(SPLASH_AT)부터
+      const go = () => { if (!painted && !document.hidden) return setTimeout(go, 50); const left = stay - (performance.now() - window.SPLASH_AT); if (left > 16) return setTimeout(go, left); s.classList.add('out'); unboot(); setTimeout(() => s.remove(), calm ? 0 : 300); };
+      go();
     }
   };
 })();

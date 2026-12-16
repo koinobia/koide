@@ -75,7 +75,7 @@
   const layout=inner=>banner()+(q.has('new')&&(S.page==='create'||S.page==='load')?'':head())+'<main class="wrap'+(S.page==='create'?' create-wrap':'')+'">'+inner+'</main>';
   function login(){
     return '<div class="card" style="max-width:460px;margin:45px auto;align-items:center;text-align:center">'+
-      '<span class="wl-mark" aria-hidden="true">'+KNOT+'</span><h1>코이데 공동체</h1>'+
+      '<span class="app-tile" aria-hidden="true"><img src="icons/icon.svg" alt=""></span><h1>코이데 공동체</h1>'+
       '<div style="width:100%;display:grid;gap:8px">'+S.loginProviders.map(k=>'<button class="btn sso-btn sso-'+k+'" data-a="oauth" data-v="'+k+'">'+(window.KoideSb.logos[k]||'')+
       '<span>'+({kakao:'카카오로 시작하기',google:'Google로 시작하기',apple:'Apple로 시작하기'}[k]||'로그인')+'</span></button>').join('')+'</div>'+error()+'<p class="hint"><a href="'+PRIVACY_URL+'" target="_blank" rel="noopener" style="color:inherit">개인정보 처리방침</a></p></div>';
   }

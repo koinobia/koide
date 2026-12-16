@@ -18,7 +18,7 @@ window.KoidePrayOpen = (() => {
   function html() {
     const K = KOIDE(), note = K.openNote(), back = -(Date.now() - t0) / 1000;
     return `<div class="po" style="--po-el:${back.toFixed(2)}s">
-      <span class="po-mark" aria-hidden="true"><svg viewBox="0 0 16 12"><path class="k1" pathLength="1" d="M0.5 10C2.19 10 2.34 9.5 5.22 10.16C9.72 11.19 11.56 5.19 8 0.97C4.44 5.19 6.28 11.19 10.78 10.16C13.66 9.5 13.81 10 15.5 10"/></svg></span>
+      <span class="po-mark" aria-hidden="true"><svg viewBox="0 0 16 12"><path class="k1" pathLength="1" d="M0.5 10C2.19 10 2.34 9.5 5.22 10.16C9.72 11.19 11.56 5.19 8 0.97C4.44 5.19 6.28 11.19 10.78 10.16C13.66 9.5 13.81 10 15.5 10"/><g transform="translate(8 5.6)"><g class="po-spark"><path transform="scale(.028 .036)" d="M0 -47C5 -14 11 -6 38 0C11 6 5 14 0 47C-5 14 -11 6 -38 0C-11 -6 -5 -14 0 -47Z"/></g></g></svg></span>
       <p class="eyebrow">기도를 열며</p>
       <div class="po-lines">${K.OPENING.map((x, i) => `<p style="--d:${(0.4 + i).toFixed(1)}s">${esc(x)}</p>`).join('')}</div>
       <p class="po-note">${esc(note[0])}<small>${esc(note[1])}</small></p></div>`;
