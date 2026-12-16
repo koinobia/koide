@@ -110,7 +110,7 @@
 .sw-cord.loop .c { animation: sw-loop 2.4s ease-in-out infinite both; }
 @keyframes sw-loop { 0% { stroke-dashoffset: 1.01; opacity: 0; } 1% { opacity: 1; } 30% { stroke-dashoffset: 0; opacity: 1; } 70% { stroke-dashoffset: 0; opacity: 1; } 96% { stroke-dashoffset: -1.01; opacity: 0; } 100% { stroke-dashoffset: -1.01; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .splash { transition: none; } .sw-in, .splash-by, .sw-note path, .sw-cord .c, .sw-cord.loop .c, .sw-hoop .t, .sw-hoop .kn { animation: none; } }
-/* 작은 선물 · 분위기 팩(2026-12-16): 매달 동참하는 분의 처음 시작 화면 바탕에 계절 그림. 그림은 가운데를 비워 두어 로고가 하늘 위에 뜬다.
+/* 작은 선물 · 앱 분위기(2026-12-16): 매달 동참하는 분의 처음 시작 화면 바탕에 계절 그림. 그림은 가운데를 비워 두어 로고가 하늘 위에 뜬다.
    로고는 초록·갈색 타일 바탕과 레터링 없이 크림색 심볼과 금빛 반짝이만 그림 위에 그린다(사용자: 분위기에 맞게, 레터링 없이 심볼로, 별 표시는 남기기). 밝은 하늘에서도 보이게 부드러운 그림자를 깐다.
    이름·소개 글은 그림을 가리지 않게 감추고, 맨 아래 코이노비아 로고는 흰색으로 */
 .splash.gift { background: var(--page); }
@@ -167,7 +167,7 @@
   //  걷힐 때 앱에 알린다(앱이 그 사이 그린 화면은 booting이라 따라 하기 자동 시작을 건너뛰었다)
   const unboot = () => { const de = document.documentElement, was = de.classList.contains('booting'); de.classList.remove('booting'); if (was) window.dispatchEvent(new Event('koide-unboot')); };
   if (!inner) unboot();
-  // 작은 선물 · 분위기 팩(2026-12-16): 매달 동참하는 분(앱 아이콘을 고를 수 있는 분)은 처음 시작 화면 바탕에 계절 그림이 깔린다.
+  // 작은 선물 · 앱 분위기(2026-12-16): 매달 동참하는 분(앱 아이콘을 고를 수 있는 분)은 처음 시작 화면 바탕에 계절 그림이 깔린다.
   //  family-support.js가 이 기기에 {free: 고를 수 있나, pack: 'koide'(들판과 계절) | 'didako'(성경 땅) | 'off'(기본)}를 적어 둔다. 고르지 않았으면 이 앱의 팩
   const giftUrl = (() => {
     try {
