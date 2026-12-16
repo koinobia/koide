@@ -31,7 +31,6 @@
   // 민감정보 동의 체크칸(필수)과 처리방침 링크. 체크해야 [동의하고 …] 단추가 눌린다(개인정보 처리방침 2장, 2026-11-17)
   const consent=()=>'<label class="check" style="margin:16px 0;word-break:keep-all"><input type="checkbox" id="sens-ok"'+(S.ok?' checked':'')+'><span>신앙 정보(민감정보) 처리에 동의해요 (필수)<a href="'+PRIVACY_URL+'" target="_blank" rel="noopener" style="color:inherit;display:block;margin-top:4px;font-size:.88em">개인정보 처리방침 전체 보기</a></span></label>';
   const banner=()=>demo?'<div class="demo-banner"><span>데모 모드예요</span><button class="link" data-a="reset">데모 데이터 지우기</button></div>':'';
-  const KNOT = '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M0.5 12C2.19 12 2.34 11.5 5.22 12.16C9.72 13.19 11.56 7.19 8 2.97C4.44 7.19 6.28 13.19 10.78 12.16C13.66 11.5 13.81 12 15.5 12"/></svg>';
   // 화면 설정: 노트·교회와 같은 곳(koide-pref)에 둔다
   const PREF=(()=>{try{return JSON.parse(localStorage.getItem('koide-pref'))||{};}catch(e){return {};}})();
   const MODES=[['system','기기 설정'],['light','밝게'],['dark','어둡게']], STYLES=[['flat','basic'],['neu','new'],['skeu','classic'],['glass','glass']];
@@ -65,7 +64,7 @@
     return window.koidePlaces.html({cur:'',room,linked,demo:explicitDemo,groups:[],circles:S.list,circleMake:S.page!=='login'&&S.page!=='off'&&S.places>0,
       attr:(k,id)=>k==='note'?'href="note.html'+D+'"':k==='room'?'href="index.html'+D+'"':k==='circle'?'href="index.html'+(explicitDemo?'?demo&c=':'?c=')+encodeURIComponent(id)+'"':'data-a="new"'});
   }
-  const head=()=>'<header class="topbar"><div class="inner"><a href="note.html'+(explicitDemo?'?demo':'')+'" class="brand"><span class="brand-mark">'+KNOT+'</span><span class="brand-name">코이데</span></a>'+
+  const head=()=>'<header class="topbar"><div class="inner"><a href="note.html'+(explicitDemo?'?demo':'')+'" class="brand" aria-label="코이데 노트"><family-word app="koide"></family-word></a>'+
     '<span style="display:flex;align-items:center;gap:.6em"><button class="badge-btn" data-a="menu" data-v="badge" aria-haspopup="menu" aria-expanded="'+(S.menu==='badge')+'">코이데 공동체</button>'+
     '<button class="icon-btn" data-a="menu" data-v="settings" aria-haspopup="menu" aria-expanded="'+(S.menu==='settings')+'" aria-label="설정">'+GEAR+'</button></span>'+
     (S.menu==='badge'?'<div class="menu" role="menu" aria-label="함께하는 곳">'+placesMenu()+'</div>':S.menu==='settings'?'<div class="menu" role="menu" aria-label="설정"><p class="mlabel mhead">화면 설정</p>'+screenControls()+'</div>':'')+

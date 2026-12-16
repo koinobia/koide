@@ -35,6 +35,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
 <script src="family-accounts.js"></script>
 <script src="family-notice.js"></script>
 <script src="family-apps.js"></script>
+<script src="family-word.js"></script>
 <script src="family-admin-nav.js"></script>
 <script src="family-tours.js"></script>
 <link rel="stylesheet" href="family-tokens.css">
@@ -58,7 +59,7 @@ html { touch-action: manipulation; }
 .mrow b.mhead { font-size: inherit; font-weight: bolder; color: inherit; }
 .mitem { display: flex; justify-content: space-between; align-items: center; gap: .6em; width: 100%; text-align: left; font-size: .9em; color: var(--ink); background: none; border: 0; border-radius: 10px; padding: .55em .7em; min-height: 44px; cursor: pointer; text-decoration: none; }
 /* 아주 크게 + 좁은 휴대폰: 위쪽 막대가 넘쳐 톱니바퀴가 잘리지 않게 로고 글자를 숨기고 뱃지 여백을 줄인다 */
-@media (max-width: 430px) { :root[data-big="2"] .brand-name { display: none; } :root[data-big="2"] .topbar .wrap { gap: .4em; } :root[data-big="2"] .badge-btn { padding-left: .7em; gap: .3em; } }
+@media (max-width: 430px) { :root[data-big="2"] .topbar .wrap { gap: .4em; } :root[data-big="2"] .badge-btn { padding-left: .7em; gap: .3em; } }
 /* 따라 하기(guide.js) 중에는 위·아래 막대를 늘 보이게: 안내가 가리키는 탭이 스크롤로 숨지 않게 */
 html.kg-on body.hide-bars .topbar, html.kg-on body.hide-bars .tabs { transform: none; }
 main.wrap { padding-top: 14px; padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
@@ -5675,9 +5676,9 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
   }
   // 관리 모드 PC 위쪽 메뉴(2026-12-13): 아래 메뉴와 같은 다섯 칸, 할 일에는 숫자
   const aTopnav = () => FamilyAdminNav.tabs('koide').map(([k, l]) => `<button class="${atab() === k ? 'on' : ''}" data-act="atab" data-a="${k}" ${atab() === k ? 'aria-current="page"' : ''}>${l}${k === 'todo' && S.aN ? `<i class="fa-tab-n" aria-label="${S.aN}개">${S.aN}</i>` : ''}</button>`).join('');
-  // 상단 바: 로고(누르면 이번 달), PC에서는 메뉴, 사랑방 배지(누르면 사랑방 정보), 설정
+  // 상단 바: 레터링(누르면 이번 달, 공용 family-word.js 2026-12-16), PC에서는 메뉴, 사랑방 배지(누르면 사랑방 정보), 설정
   function topHtml() {
-    const brand = `<button class="brand"${S.view === 'app' ? ' data-act="tab" data-v="home"' : ''} aria-label="코이데 홈"><span class="brand-mark">${ICON.knot}</span><span class="brand-name">코이데</span></button>`;
+    const brand = `<button class="brand"${S.view === 'app' ? ' data-act="tab" data-v="home"' : ''} aria-label="코이데 홈"><family-word app="koide"></family-word></button>`;
     if (S.view !== 'app') return `<div class="wrap">${brand}</div>`;
     const M = S.month, me = M.me, lead = me.role === '리더' || me.role === '코리더', on = tabOn();
     // 운영 화면: 메뉴 없이 부서 배지(맡은 부서 바꾸기·내 화면으로)와 설정만

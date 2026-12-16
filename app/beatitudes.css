@@ -49,10 +49,10 @@ html.bt-open { overflow: hidden; }
 .bt-g-full { color: var(--accent); }
 .bt-g-btns { display: flex; gap: 8px; justify-content: center; margin-top: 8px; }
 /* 로고를 세 번 이상 이어 누르면 매듭 모양이 살짝 흔들려요(숨은 힌트) */
-.brand-mark.bt-wig { animation: bt-wig .7s ease-in-out; }
+family-word.bt-wig { transform-origin: 50% 60%; animation: bt-wig .7s ease-in-out; }
 @keyframes bt-pop { 0% { opacity: 0; transform: scale(.3) rotate(-40deg); } 100% { opacity: 1; transform: none; } }
 @keyframes bt-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @keyframes bt-gift { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translate(-50%, 0); } }
 @keyframes bt-wig { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-14deg); } 45% { transform: rotate(11deg); } 70% { transform: rotate(-6deg); } }
 @media (max-height: 560px) { .bt-line { min-height: 0; } }
-@media (prefers-reduced-motion: reduce) { .bt *, .bt-gift, .brand-mark.bt-wig { animation: none !important; transition-duration: 1ms !important; } }
+@media (prefers-reduced-motion: reduce) { .bt *, .bt-gift, family-word.bt-wig { animation: none !important; transition-duration: 1ms !important; } }
