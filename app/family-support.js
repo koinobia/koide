@@ -12,7 +12,7 @@
  *   나중에 바꾸거나 빼는 길은 소개 화면의 감사 상자 안에 있다. 앱 안에서는 웹사이트 주소나 링크를 보여 주지 않는다(심사 3.1.1).
  * 고칠 때는 원본(gbs/shared/family-ui/)만 고치고 sync.sh로 복사한다. 앱 폴더의 복사본은 직접 고치지 않는다. */
 (function () {
-  var ME = document.currentScript;   // 노트는 이 스크립트 줄에 data-gift-bg를 달아 분위기 팩 배경을 받는다
+  var ME = document.currentScript;   // 노트는 이 스크립트 줄에 data-gift-bg를 달아 앱 분위기 배경을 받는다
   var URL = 'https://koinobia.com/support/';
   var CSS = ''
     + '.fi-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-3,12px);margin:.2em 0 .1em}'
@@ -318,7 +318,7 @@
       line = '<div class="fo-thanks"><b>함께해 주셔서 고맙습니다.</b>'
         + '<p>' + (sub.rank ? sub.rank + '번째로 ' : '') + '동참해 주셨습니다. 보내 주신 마음은 서버와 앱, 교재를 오래 이어 가는 데 쓰겠습니다.</p>'
         + '<p>' + (sub.since ? ym(sub.since) + '부터 ' : '') + '매달 마음을 보태 주고 계십니다. 이번 동참은 ' + md(sub.until) + '까지 이어집니다. 해지는 아이폰 설정의 "구독"에서 언제든 할 수 있습니다.</p>'
-        + (IC ? '<p>작은 선물로 코이데와 디다코의 앱 아이콘과 분위기 팩(시작 화면 그림)을 고르실 수 있게 했습니다. 노트 더보기의 작은 선물에서 바꿀 수 있고, 다른 앱은 같은 계정으로 로그인하면 열립니다.</p>' : '') + nl + '</div>';
+        + (IC ? '<p>작은 선물로 코이데와 디다코의 앱 아이콘과 앱 분위기(시작 화면과 기도·묵상 화면의 계절 그림)을 고르실 수 있게 했습니다. 노트 더보기의 작은 선물에서 바꿀 수 있고, 다른 앱은 같은 계정으로 로그인하면 열립니다.</p>' : '') + nl + '</div>';
     } else if (t) {
       line = '<div class="fo-thanks"><b>함께해 주셔서 고맙습니다.</b><p>' + t.y + '년 ' + t.m + '월에 마음을 보내 주셨습니다. 보내 주신 마음은 서버와 앱, 교재를 오래 이어 가는 데 쓰겠습니다.</p>' + nl + '</div>';
     }
@@ -385,7 +385,7 @@
       if (!any) rows = '<p class="fo-note">지금은 열 수 없어요. 잠시 뒤 다시 와 주세요.</p>';
     }
     var dots = m
-      ? ['매달 같은 날 Apple 계정으로 자동 결제돼요. 다음 결제 24시간 전까지 아이폰 설정 앱의 "구독"에서 언제든 해지할 수 있어요.', '해지해도 이미 낸 달은 끝까지 이어져요.', '마음을 보내 주셔도 앱의 기능은 같아요.'].concat(IC ? ['매달 함께하는 동안에는 작은 선물로 코이데와 디다코의 앱 아이콘과 분위기 팩(시작 화면 그림)을 골라 쓸 수 있어요.'] : []).concat([ '앱 안 결제는 기부금 영수증을 드릴 수 없어요.'])
+      ? ['매달 같은 날 Apple 계정으로 자동 결제돼요. 다음 결제 24시간 전까지 아이폰 설정 앱의 "구독"에서 언제든 해지할 수 있어요.', '해지해도 이미 낸 달은 끝까지 이어져요.', '마음을 보내 주셔도 앱의 기능은 같아요.'].concat(IC ? ['매달 함께하는 동안에는 작은 선물로 코이데와 디다코의 앱 아이콘과 앱 분위기(시작 화면과 기도·묵상 화면의 계절 그림)을 골라 쓸 수 있어요.'] : []).concat([ '앱 안 결제는 기부금 영수증을 드릴 수 없어요.'])
       : ['한 번만 결제되고 다시 결제되지 않아요.', '마음을 보내 주셔도 앱의 기능은 같아요.', '앱 안 결제는 기부금 영수증을 드릴 수 없어요.'];
     var d = dots.map(function (x) { return '<li>' + x + '</li>'; }).join('')
       + '<li>결제 시 <a href="' + TERMS + '" target="_blank" rel="noopener">이용약관</a>과 <a href="' + PRIVACY + '" target="_blank" rel="noopener">개인정보처리방침</a>에 동의합니다</li>';
@@ -552,7 +552,7 @@
    *   기본(그림+레터링, 모두), 심볼(레터링 없이 금빛 포인트), 레터링(글자만 크게) 셋 중에서 고른다. 기능은 같고 홈 화면 아이콘 모양만 바뀐다(꾸밈).
    *   정기 후원 중인지는 앱(Swift FamilyIconBridge)이 이 기기의 애플 구독(StoreKit)으로 알고, 운영자인지는 서버 admin_me(로그인한 누구나 부를 수 있다)로 안다.
    *   매달 동참을 멈추면 앱이 다음에 열릴 때 기본 아이콘으로 되돌린다. 운영자가 고른 아이콘은 되돌리지 않는다. 웹(사파리·홈 화면 앱)에는 이 줄이 없다(아이콘을 바꿀 수 없다).
-   *   (2026-12-16 밤) 앱 아이콘은 분위기 팩(시작 화면 계절 그림)과 함께 앱 설정 카드 안 '작은 선물' 줄로 옮겼다. 앱은 giftRow({ chev, chevOpen })를 화면 설정 줄 바로 다음에 넣는다.
+   *   (2026-12-16 밤) 앱 아이콘은 앱 분위기(시작 화면 계절 그림)과 함께 앱 설정 카드 안 '작은 선물' 줄로 옮겼다. 앱은 giftRow({ chev, chevOpen })를 화면 설정 줄 바로 다음에 넣는다.
    *   이 파일이 묶음 제목과 카드를 스스로 그리고 다시 그린다(앱의 다시 그리기와 따로). */
   var IC = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.familyIcon;
   var icSeq = 0, icWait = {}, icSt = null, icBusy = false, icErr = '', icOpt = {}, icLoading = null, icLockMsg = false;   // icSt: {supporter, admin, current}. null이면 아직 모름
@@ -587,9 +587,9 @@
   function icShow() { return !!(IC && icSt && icSt.can); }
   function icFree() { return !!(icSt && (icSt.supporter || icSt.admin || icSt.shared)); }
   var LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
-  // 작은 선물(2026-12-16 사용자): 더보기 › 앱 설정 카드 안, 화면 설정 아래 줄 하나. 펼치면 분위기 팩과 앱 아이콘. 줄 모양은 그 앱의 더보기 줄을 그대로 쓴다
+  // 작은 선물(2026-12-16 사용자): 더보기 › 앱 설정 카드 안, 화면 설정 아래 줄 하나. 펼치면 앱 분위기와 앱 아이콘. 줄 모양은 그 앱의 더보기 줄을 그대로 쓴다
   //  (코이데 .mrow·.mset, 디다코 .gr(펼치면 .open)·.ex)
-  // 분위기 팩: 앱을 켤 때 시작 화면 바탕에 계절 그림이 깔린다(splash.js가 이 기기의 'family-gift'를 읽는다). 두 팩 모두 두 앱에서 고를 수 있다
+  // 앱 분위기: 앱을 켤 때 시작 화면 바탕에 계절 그림이 깔린다(splash.js가 이 기기의 'family-gift'를 읽는다). 두 팩 모두 두 앱에서 고를 수 있다
   var PACKS = [['off', '기본'], ['koide', '들판과 계절'], ['didako', '성경 땅']];   // 'off' = 기본(그림 없는 시작 화면). 이름은 '기본'으로, 맨 왼쪽에(2026-12-16 사용자)
   var GIFT_KEY = 'family-gift', gfOpen = false, pkLockMsg = false;
   function giftSt() { try { return JSON.parse(localStorage.getItem(GIFT_KEY) || 'null') || {}; } catch (e) { return {}; } }
@@ -608,21 +608,21 @@
   function giftAsk(app) {
     return '<div class="fi-ask"><p class="fi-note">매달 함께하는 분께 드리는 작은 선물이에요.</p>' + (IAP && !flagOff() ? '<button type="button" class="fi-join" data-fs-open="' + app + '">' + HEART + '동참</button>' : '') + '</div>';
   }
-  // (2026-12-16 밤, 사용자) 따로 카드가 아니라 앱 설정 카드 안의 '작은 선물' 줄 하나. 펼치면 화면 설정처럼 이름표 아래에 분위기 팩과 앱 아이콘이 함께 열린다
+  // (2026-12-16 밤, 사용자) 따로 카드가 아니라 앱 설정 카드 안의 '작은 선물' 줄 하나. 펼치면 화면 설정처럼 이름표 아래에 앱 분위기와 앱 아이콘이 함께 열린다
   function icHtml() {
     if (!icShow()) return '';
     var K = /^koide/.test(PREFIX), o = icOpt, free = icFree(), app = K ? '코이데' : '디다코';
     var dir = IMG_BASE.replace(/support\/?$/, 'icon-pick/'), gdir = IMG_BASE.replace(/support\/?$/, 'gift/');
     var lockLabel = ', 매달 함께하는 분께 드려요';
-    var tip = icSt.admin ? '운영자 계정이라 언제든 고를 수 있어요. 분위기 팩은 앱을 켤 때 시작 화면에 계절마다 바뀌는 그림을 깔고, 앱 아이콘은 홈 화면 아이콘 모양을 바꿔요.'
-      : free ? '매달 함께해 주시는 분께 드리는 작은 선물이에요. 분위기 팩은 앱을 켤 때 시작 화면에 계절마다 바뀌는 그림을 깔고, 앱 아이콘은 홈 화면 아이콘 모양을 바꿔요. 코이데와 디다코 어느 앱에서 동참해도 같은 계정으로 로그인한 두 앱 모두 고를 수 있어요. 동참을 멈추면 기본으로 돌아가요.'
-      : '매달 함께해 주시는 분께 고마운 마음으로 드리는 작은 선물이에요. 분위기 팩은 앱을 켤 때 시작 화면에 계절마다 바뀌는 그림을 깔고, 앱 아이콘은 홈 화면 아이콘 모양을 바꿔요. 앱의 기능은 같고, 색 테마와 화면 설정은 누구나 바꿀 수 있어요. 다른 앱에서 동참하고 계시면 같은 계정으로 로그인해 주세요.';
+    var tip = icSt.admin ? '운영자 계정이라 언제든 고를 수 있어요. 앱 분위기는 시작 화면과 기도하기·묵상하기 화면 바탕에 계절마다 바뀌는 그림을 깔고, 앱 아이콘은 홈 화면 아이콘 모양을 바꿔요.'
+      : free ? '매달 함께해 주시는 분께 드리는 작은 선물이에요. 앱 분위기는 시작 화면과 기도하기·묵상하기 화면 바탕에 계절마다 바뀌는 그림을 깔고, 앱 아이콘은 홈 화면 아이콘 모양을 바꿔요. 코이데와 디다코 어느 앱에서 동참해도 같은 계정으로 로그인한 두 앱 모두 고를 수 있어요. 동참을 멈추면 기본으로 돌아가요.'
+      : '매달 함께해 주시는 분께 고마운 마음으로 드리는 작은 선물이에요. 앱 분위기는 시작 화면과 기도하기·묵상하기 화면 바탕에 계절마다 바뀌는 그림을 깔고, 앱 아이콘은 홈 화면 아이콘 모양을 바꿔요. 앱의 기능은 같고, 색 테마와 화면 설정은 누구나 바꿀 수 있어요. 다른 앱에서 동참하고 계시면 같은 계정으로 로그인해 주세요.';
     var part = function (label, picks, msg, tall) { return '<div><p class="mlabel">' + label + '</p><div class="fi-pick' + (tall ? ' tall' : '') + '" role="radiogroup" aria-label="' + label + '">' + picks + '</div>' + msg + '</div>'; };
     var h = giftRow(K, o, 'gift', '작은 선물', tip, gfOpen);
     if (!gfOpen) return h;
-    // 분위기 팩: 기본(그림 없음)·들판과 계절(코이데 그림)·성경 땅(디다코 그림). 작은 그림은 지금 계절의 것
+    // 앱 분위기: 기본(그림 없음)·들판과 계절(코이데 그림)·성경 땅(디다코 그림). 작은 그림은 지금 계절의 것
     var cur = pkCur();
-    var pack = part('분위기 팩', PACKS.map(function (k) {
+    var pack = part('앱 분위기', PACKS.map(function (k) {
       var on = cur === k[0], lock = !free && k[0] !== 'off';
       var pic = k[0] === 'off' ? '<span class="fi-off"><img src="' + dir + (K ? 'koide' : 'didako') + '-default.png" alt=""></span>' : '<img src="' + gdir + k[0] + '-' + season() + '.webp" alt="">';
       return '<button type="button" class="' + (on ? 'on' : '') + (lock ? ' lock' : '') + '" role="radio" aria-checked="' + on + '" data-fg-set="' + k[0] + '"' + (lock ? ' aria-label="' + k[1] + lockLabel + '"' : '') + '>'
@@ -657,7 +657,7 @@
     }, function () { icErr = '바꾸지 못했어요. 잠시 뒤 다시 해 주세요.'; }).then(function () { icBusy = false; icPaint(); });
   }
   if (IC) {
-    // 앱을 켤 때마다 조금 뒤 한 번 물어 둔다: 동참이 끝났으면 다음 시작 화면부터 분위기 팩이 꺼진다
+    // 앱을 켤 때마다 조금 뒤 한 번 물어 둔다: 동참이 끝났으면 다음 시작 화면부터 앱 분위기가 꺼진다
     setTimeout(function () { if (!icSt) icLoad(); }, 6500);
     window.FamilyNativeIcon = { done: function (r) { var f = r && icWait[r.id]; if (f) { delete icWait[r.id]; f(r); } } };
     document.addEventListener('click', function (e) {
@@ -672,7 +672,7 @@
       if ((b = e.target.closest('[data-fg-set]'))) return pkSet(b.getAttribute('data-fg-set'));
     });
   }
-  /* 분위기 팩 배경(2026-12-16 밤, 사용자 선택): 노트의 기도하기(코이데)·묵상하기(디다코) 몰입 화면(.pss) 바탕에도 시작 화면과 같은 계절 그림을 은은하게 깐다.
+  /* 앱 분위기 배경(2026-12-16 밤, 사용자 선택): 노트의 기도하기(코이데)·묵상하기(디다코) 몰입 화면(.pss) 바탕에도 시작 화면과 같은 계절 그림을 은은하게 깐다.
    *   위에 그 화면의 바탕색(--page)을 위는 옅게, 아래는 짙게 덮어 글이 잘 읽히게 하고, 카드와 단추는 반투명 유리처럼 둔다(밝은·어두운 화면 모두 --page를 따른다).
    *   여는 한 장(코이데 기도를 열며, 디다코 말씀을 열며)은 그대로 둔다. 노트만(스크립트 줄의 data-gift-bg) 받고, 교회·공동체 화면에는 깔지 않는다 */
   var GIFT_BG_CSS = '.gift-on .pss:not(:has(> .pss-open, > [data-a="psskip"])){background:linear-gradient(color-mix(in srgb,var(--page) 40%,transparent),color-mix(in srgb,var(--page) 62%,transparent) 45%,color-mix(in srgb,var(--page) 88%,transparent)),var(--gift-bg) center/cover no-repeat var(--page)}'
@@ -712,7 +712,7 @@
       return '<div class="fs-entry"><p>' + esc(app) + '는 함께해 주시는 분들의 마음으로 광고 없이 이어 가요</p><button type="button" data-fs-open="' + esc(app) + '">' + HEART + '동참</button></div>';
     },
     open: open,
-    /* 더보기 › 앱 설정 카드 안, 화면 설정 줄 바로 다음에 넣는 '작은 선물' 줄(펼치면 분위기 팩, 앱 아이콘). 아이폰 앱에서만 보이고 웹에서는 비어 있다.
+    /* 더보기 › 앱 설정 카드 안, 화면 설정 줄 바로 다음에 넣는 '작은 선물' 줄(펼치면 앱 분위기, 앱 아이콘). 아이폰 앱에서만 보이고 웹에서는 비어 있다.
        chev: 그 앱의 펼침 표시(화면 설정 줄과 같은 것). 처음 부를 때 앱과 서버에 물어보고, 답이 오면 스스로 채운다 */
     giftRow: function (o) {   // o: { chev: 접힌 표시, chevOpen: 펼친 표시(디다코), mhead: false면 이름에 mhead를 붙이지 않는다 }
       if (!IC) return '';
