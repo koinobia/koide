@@ -23,8 +23,8 @@ window.KoideBeatitudes = (() => {
   // 기도한 날 n일 → 매듭: 8일마다 하나, 한 바퀴(64일)가 차면 다음 바퀴가 처음부터. full은 한 바퀴의 여덟 매듭이 다 묶인 때(64일, 128일…)
   const calc = n => { n = Math.max(0, Math.floor(n) || 0); const k = Math.floor(n / 8); return { n, k, t: k ? (k - 1) % 8 + 1 : 0, round: k ? Math.floor((k - 1) / 8) + 1 : 1, full: k > 0 && k % 8 === 0 }; };
   const X_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-  // 매듭 모양은 소개 영상(intro-video.js)의 KNOT과 같은 꼴
-  const KNOT = '<circle cx="16" cy="16" r="15" class="bt-kbg"/><path d="M2 16H8.5C11 16 12 13 12 10.5C12 6.5 14.5 4 18 4S24 6.5 24 10.2 21 16 16.5 16.4"/><path d="M11 19.2C15 17 19 16 30 16"/>';
+  // 매듭 모양은 기도의 끈(index.html KNOT_SVG)·소개 영상(intro-video.js)과 같은 꼴: 끈 위로 고리 하나(2026-12-16 새 로고)
+  const KNOT = '<circle cx="16" cy="16" r="15" class="bt-kbg"/><path d="M-1 16C1.5 16 3.5 15.5 5.5 15.5C8 15.5 10.5 16.9 13.2 16.9C16.6 16.9 18.7 14.3 18.7 11C18.7 8.5 17.6 6.2 16 4.4C14.4 6.2 13.3 8.5 13.3 11C13.3 14.3 15.4 16.9 18.8 16.9C21.5 16.9 24 15.5 26.5 15.5C28.5 15.5 30.5 16 33 16"/>';
 
   let el = null, gf = null, S = null, O = {}, timer = 0, opener = null, tied = -1, sel = -1, fin = false;
 
@@ -33,7 +33,7 @@ window.KoideBeatitudes = (() => {
     let s = `<path class="bt-end" d="M4 ${Y}H${X(0) - 14}M${X(N - 1) + 14} ${Y}H${W - 4}"/>`;
     for (let k = 0; k < N - 1; k++) {
       const a = X(k), b = X(k + 1);
-      s += `<g class="bt-seg"><path class="loose" d="M${a} ${Y}Q${(a + b) / 2} ${Y + 14} ${b} ${Y}"/><path class="taut" d="M${a} ${Y}H${b}"/></g>`;
+      s += `<g class="bt-seg"><path class="loose" d="M${a} ${Y}Q${(a + b) / 2} ${Y + 14} ${b} ${Y}"/><path class="taut" d="M${a} ${Y}Q${(a + b) / 2} ${Y + 5} ${b} ${Y}"/></g>`;
     }
     for (let k = 0; k < N; k++) s += `<g class="bt-k" data-k="${k}"><circle class="bt-slot" cx="${X(k)}" cy="${Y}" r="17"/><g transform="translate(${X(k) - 16} ${Y - 16})"><g class="bt-kn">${KNOT}</g></g><text x="${X(k)}" y="${Y + 36}" text-anchor="middle">${k + 1}</text></g>`;
     return `<svg class="bt-cord" viewBox="0 0 ${W} ${Y + 44}" aria-hidden="true">${s}</svg>`;

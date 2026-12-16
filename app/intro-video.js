@@ -16,7 +16,7 @@ window.KoideIntroVideo = (() => {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const CHAPTERS = [['start', '코이데'], ['together', '함께'], ['me', '나']];
   // 매듭(묶인 모양): 이번 달 기도의 끈의 매듭과 같은 꼴. 바깥 g가 자리(transform 속성), 안쪽 g가 움직임(CSS)을 맡아 서로 덮지 않게 한다. s가 없으면 처음부터 묶여 있다
-  const KNOT = (x, y, s) => `<g transform="translate(${x - 16} ${y - 16})"><g class="iv-knot${s == null ? '' : ' iv-pop'}" ${s == null ? '' : d(s)}><circle cx="16" cy="16" r="15" class="iv-kbg"/><path d="M2 16H8.5C11 16 12 13 12 10.5C12 6.5 14.5 4 18 4S24 6.5 24 10.2 21 16 16.5 16.4"/><path d="M11 19.2C15 17 19 16 30 16"/></g></g>`;
+  const KNOT = (x, y, s) => `<g transform="translate(${x - 16} ${y - 16})"><g class="iv-knot${s == null ? '' : ' iv-pop'}" ${s == null ? '' : d(s)}><circle cx="16" cy="16" r="15" class="iv-kbg"/><path d="M-1 16C1.5 16 3.5 15.5 5.5 15.5C8 15.5 10.5 16.9 13.2 16.9C16.6 16.9 18.7 14.3 18.7 11C18.7 8.5 17.6 6.2 16 4.4C14.4 6.2 13.3 8.5 13.3 11C13.3 14.3 15.4 16.9 18.8 16.9C21.5 16.9 24 15.5 26.5 15.5C28.5 15.5 30.5 16 33 16"/></g></g>`;
   // 끈: 처진 줄과 팽팽한 줄을 겹쳐 두고, 이웃한 두 매듭이 다 지어지면 팽팽한 줄로 바뀐다(모든 브라우저에서 되도록 모양 대신 투명도를 바꾼다)
   //  homes: 매듭 자리 위에 집(또는 사람), names: 매듭 자리 아래 이름표(기도 노트의 내가 기도하는 사람들)
   function cord({ tie = [], all = false, homes = false, nums = null, names = null } = {}) {
@@ -25,7 +25,7 @@ window.KoideIntroVideo = (() => {
     for (let k = 0; k < N - 1; k++) {
       const x1 = x(k), x2 = x(k + 1), a = at(k), b = at(k + 1), both = a != null && b != null ? Math.max(a, b) + .5 : null;
       s += `<path class="iv-seg loose${all ? ' gone' : ''}" ${both != null && !all ? `style="--d:${both}s"` : ''} d="M${x1} ${Y}Q${(x1 + x2) / 2} ${Y + 30} ${x2} ${Y}"/>`;
-      if (both != null) s += `<path class="iv-seg taut${all ? ' on' : ''}" ${all ? '' : `style="--d:${both}s"`} d="M${x1} ${Y}H${x2}"/>`;
+      if (both != null) s += `<path class="iv-seg taut${all ? ' on' : ''}" ${all ? '' : `style="--d:${both}s"`} d="M${x1} ${Y}Q${(x1 + x2) / 2} ${Y + 8} ${x2} ${Y}"/>`;
     }
     for (let k = 0; k < N; k++) {
       if (homes) s += `<g transform="translate(${x(k) - 15} ${Y - 62})"><g class="iv-home iv-in" ${d(.3 + k * .35)}>${O.solo ? '<circle cx="15" cy="10" r="7"/><path d="M3 34c0-8 5-13 12-13s12 5 12 13z"/>' : '<path d="M2 15L15 3l13 12M6 12v20h18V12"/><path d="M12 32v-8h6v8"/>'}</g></g>`;
