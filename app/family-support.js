@@ -182,7 +182,20 @@
     var n = nameSt(), today = new Date().toDateString();
     if (!n.name || !subNow() || n.kept === today) return;
     srv('didako_support_name_keep', { p_monthly_until: untilIso() }).then(function () { nameSave({ kept: today }); }, function () { /* 다음에 다시 */ });
-  }   // 내가 몇 번째로 함께하는지(이 기기에만 기록): {tx, rank}
+  }
+  // 한 번 동참으로 두 앱 꾸밈 열기(2026-12-16 사용자, 서버 046): 매달 동참 중이면 하루 한 번(끝나는 때가 바뀌면 바로) 서버에 '이 계정은 ○일까지 동참 중'을 알린다.
+  // 같은 계정으로 로그인한 다른 앱이 이것을 보고 앱 아이콘 고르기를 연다. 로그인하지 않았으면 조용히 넘어간다
+  var MONTHKEY = 'family-support-monthly-kept';
+  function monthKeep() {
+    if (!subNow()) return;
+    var mark = new Date().toDateString() + '|' + sub.until, old = null;
+    try { old = localStorage.getItem(MONTHKEY); } catch (e) { old = null; }
+    if (old === mark) return;
+    srv('family_support_monthly_keep', { p_until: untilIso(), p_test: sub.env !== 'production' }).then(function () {
+      try { localStorage.setItem(MONTHKEY, mark); } catch (e) { /* 저장 못 해도 괜찮다 */ }
+    }, function () { /* 다음에 다시 */ });
+  }
+  function subFrom(r) { return r && r.active ? { id: r.productId, since: r.since, until: r.until, orig: r.originalId ? String(r.originalId) : '', env: r.env || 'production' } : null; }   // 내가 몇 번째로 함께하는지(이 기기에만 기록): {tx, rank}
   function srv(name, args) {
     var f = rpcFn || (window.DidakoSb && window.DidakoSb.rpc);
     return f ? Promise.resolve().then(function () { return f(name, args || {}); }) : Promise.reject(new Error('no-server'));
@@ -236,7 +249,7 @@
   var IMG_BASE = window.FAMILY_SUPPORT_IMG || '/note/img/support/';
   function loadSub() {
     return icall('entitlement').then(function (r) {
-      sub = r && r.active ? { id: r.productId, since: r.since, until: r.until, orig: r.originalId ? String(r.originalId) : '', env: r.env || 'production' } : null; subKnown = true;
+      sub = subFrom(r); subKnown = true;
       try { localStorage.setItem(SUBKEY, JSON.stringify(sub)); } catch (e) { /* 저장 못 해도 괜찮다 */ }
     }, function () {
       // 앱에 물어보지 못했으면(오프라인 등) 마지막으로 알았던 상태를 쓴다. 끝나는 날이 지났으면 구독 아님으로 본다
@@ -244,7 +257,7 @@
     }).then(refresh).then(function () {
       // 매달 동참이 시작되거나 끝났을 수 있으니 앱 아이콘 줄도 다시 묻는다
       if (IC) icLoad();
-      nameKeep(); return joinMine();
+      nameKeep(); monthKeep(); return joinMine();
     });
   }
   function loadPrices() {
@@ -302,7 +315,7 @@
       line = '<div class="fo-thanks"><b>함께해 주셔서 고맙습니다.</b>'
         + '<p>' + (sub.rank ? sub.rank + '번째로 ' : '') + '동참해 주셨습니다. 보내 주신 마음은 서버와 앱, 교재를 오래 이어 가는 데 쓰겠습니다.</p>'
         + '<p>' + (sub.since ? ym(sub.since) + '부터 ' : '') + '매달 마음을 보태 주고 계십니다. 이번 동참은 ' + md(sub.until) + '까지 이어집니다. 해지는 아이폰 설정의 "구독"에서 언제든 할 수 있습니다.</p>'
-        + (IC ? '<p>고마운 마음을 담아 앱 아이콘을 고르실 수 있게 했습니다. 더보기의 앱 설정에서 바꿀 수 있습니다.</p>' : '') + nl + '</div>';
+        + (IC ? '<p>고마운 마음을 담아 코이데와 디다코의 앱 아이콘을 고르실 수 있게 했습니다. 노트 더보기의 앱 설정에서 바꿀 수 있고, 다른 앱은 같은 계정으로 로그인하면 열립니다.</p>' : '') + nl + '</div>';
     } else if (t) {
       line = '<div class="fo-thanks"><b>함께해 주셔서 고맙습니다.</b><p>' + t.y + '년 ' + t.m + '월에 마음을 보내 주셨습니다. 보내 주신 마음은 서버와 앱, 교재를 오래 이어 가는 데 쓰겠습니다.</p>' + nl + '</div>';
     }
@@ -369,7 +382,7 @@
       if (!any) rows = '<p class="fo-note">지금은 열 수 없어요. 잠시 뒤 다시 와 주세요.</p>';
     }
     var dots = m
-      ? ['매달 같은 날 Apple 계정으로 자동 결제돼요. 다음 결제 24시간 전까지 아이폰 설정 앱의 "구독"에서 언제든 해지할 수 있어요.', '해지해도 이미 낸 달은 끝까지 이어져요.', '마음을 보내 주셔도 앱의 기능은 같아요.'].concat(IC ? ['매달 함께하는 동안에는 고마운 마음을 담아 앱 아이콘을 골라 쓸 수 있어요.'] : []).concat([ '앱 안 결제는 기부금 영수증을 드릴 수 없어요.'])
+      ? ['매달 같은 날 Apple 계정으로 자동 결제돼요. 다음 결제 24시간 전까지 아이폰 설정 앱의 "구독"에서 언제든 해지할 수 있어요.', '해지해도 이미 낸 달은 끝까지 이어져요.', '마음을 보내 주셔도 앱의 기능은 같아요.'].concat(IC ? ['매달 함께하는 동안에는 고마운 마음을 담아 코이데와 디다코의 앱 아이콘을 골라 쓸 수 있어요.'] : []).concat([ '앱 안 결제는 기부금 영수증을 드릴 수 없어요.'])
       : ['한 번만 결제되고 다시 결제되지 않아요.', '마음을 보내 주셔도 앱의 기능은 같아요.', '앱 안 결제는 기부금 영수증을 드릴 수 없어요.'];
     var d = dots.map(function (x) { return '<li>' + x + '</li>'; }).join('')
       + '<li>결제 시 <a href="' + TERMS + '" target="_blank" rel="noopener">이용약관</a>과 <a href="' + PRIVACY + '" target="_blank" rel="noopener">개인정보처리방침</a>에 동의합니다</li>';
@@ -499,6 +512,8 @@
       done: function (r) { var f = r && iWait[r.id]; if (f) { delete iWait[r.id]; f(r); } },
       late: function (r) { if (!(r && r.sub)) markThanks(); loadSub(); }
     };
+    // 동참 화면을 열지 않아도, 앱이 켜지고 조금 뒤 매달 동참 중이면 서버에 알린다(다른 앱 꾸밈 열기, 하루 한 번)
+    setTimeout(function () { if (!subKnown) icall('entitlement').then(function (r) { if (!subKnown) sub = subFrom(r); monthKeep(); }, function () { /* 다음에 다시 */ }); }, 6000);
     document.addEventListener('click', function (e) {
       var t = e.target && e.target.closest; if (!t) return;
       var q = function (s) { return e.target.closest(s); }, b;
@@ -548,23 +563,30 @@
   function icLoad() {
     if (!IC) return Promise.resolve();
     if (icLoading) return icLoading;
-    var admin = srv('admin_me', {}).then(function (r) { return !!(r && r.admin); }, function () { return false; });
-    icLoading = Promise.all([iccall('state'), admin]).then(function (a) {
+    // 서버 답: true·false, 못 물었으면(로그인 안 함, 오프라인) null
+    var admin = srv('admin_me', {}).then(function (r) { return !!(r && r.admin); }, function () { return null; });
+    // 같은 계정이 다른 앱(또는 이 앱의 다른 애플 계정)에서 매달 동참 중인가(서버 046)
+    var shared = srv('family_support_monthly_mine', {}).then(function (r) { return !!(r && r.monthly); }, function () { return null; });
+    icLoading = Promise.all([iccall('state'), admin, shared]).then(function (a) {
       var r = a[0] || {};
-      icSt = { supporter: !!r.supporter, admin: a[1], current: r.current || 'default', can: r.can !== false };
+      icSt = { supporter: !!r.supporter, admin: a[1] === true, shared: a[2] === true, current: r.current || 'default', can: r.can !== false, unsure: a[1] === null || a[2] === null, at: Date.now() };
+      // 운영자·다른 앱 동참으로 고른 아이콘은 앱이 스스로 되돌리지 못한다. 서버가 둘 다 아니라고 분명히 답했을 때만 기본으로 되돌린다
+      if (icSt.can && icSt.current !== 'default' && !icSt.supporter && a[1] === false && a[2] === false) {
+        return iccall('set', { name: 'default', admin: false }).then(function (x) { if (x && x.ok) icSt.current = x.current || 'default'; }, function () { /* 다음에 다시 */ });
+      }
     }, function () { /* 앱이 답하지 않으면 줄을 그리지 않는다 */ }).then(function () { icLoading = null; icPaint(); });
     return icLoading;
   }
   // 아이폰 앱이면 모두 이 줄을 본다(2026-12-16 사용자 선택). 정기 후원자·운영자가 아니면 심볼·레터링은 잠겨 있고, 누르면 안내와 [동참] 단추가 나온다
   function icShow() { return !!(IC && icSt && icSt.can); }
-  function icFree() { return !!(icSt && (icSt.supporter || icSt.admin)); }
+  function icFree() { return !!(icSt && (icSt.supporter || icSt.admin || icSt.shared)); }
   var LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
   function icHtml() {
     if (!icShow()) return '';
     var K = /^koide/.test(PREFIX), o = icOpt, T = window.DidakoTip || window.KoideTip, free = icFree(), app = K ? '코이데' : '디다코';
-    var tipText = icSt.supporter ? '매달 함께해 주시는 분께 드리는 아이콘이에요. 동참을 멈추면 기본 아이콘으로 돌아가요.'
+    var tipText = icSt.supporter || (icSt.shared && !icSt.admin) ? '매달 함께해 주시는 분께 드리는 아이콘이에요. 코이데와 디다코 어느 앱에서 동참해도 같은 계정으로 로그인한 두 앱 모두 고를 수 있어요. 동참을 멈추면 기본 아이콘으로 돌아가요.'
       : icSt.admin ? '운영자 계정이라 언제든 고를 수 있어요.'
-      : '심볼과 레터링은 매달 함께해 주시는 분께 고마운 마음으로 드리는 아이콘이에요. 앱의 기능은 같고 홈 화면 아이콘 모양만 바뀌어요.';
+      : '심볼과 레터링은 매달 함께해 주시는 분께 고마운 마음으로 드리는 아이콘이에요. 앱의 기능은 같고 홈 화면 아이콘 모양만 바뀌어요. 다른 앱에서 동참하고 계시면 같은 계정으로 로그인해 주세요.';
     var lb = '<b' + (o.mhead === false ? '' : ' class="mhead"') + '>앱 아이콘</b>' + (T && T.btn ? T.btn(tipText, '앱 아이콘') : '');
     // 줄 안에 ⓘ 단추가 있어서 줄 전체를 단추로 만들지 않는다. 펼침 단추는 오른쪽 표시이고, 줄의 빈 곳을 눌러도 펼쳐진다
     var tog = '<button type="button" class="fi-tog" data-fi-tog aria-expanded="' + icOpen + '" aria-label="앱 아이콘 ' + (icOpen ? '접기' : '고르기') + '">' + ((icOpen && o.chevOpen) || o.chev || '') + '</button>';
@@ -592,7 +614,8 @@
     icLockMsg = false;
     if (name === icSt.current) return icPaint();
     icBusy = true; icErr = ''; icPaint();
-    iccall('set', { name: name, admin: !!icSt.admin }).then(function (r) {
+    // admin: 애플 구독 밖의 근거(운영자, 다른 앱 동참)로 고른 것. 앱은 이 표시가 있으면 열릴 때 스스로 되돌리지 않고, 위 icLoad가 서버에 물어 되돌린다
+    iccall('set', { name: name, admin: !!(icSt.admin || icSt.shared) }).then(function (r) {
       if (r && r.ok) icSt.current = r.current || name;
       else icErr = r && r.error === 'not-allowed' ? '매달 동참이 확인되지 않아 바꾸지 못했어요.' : '바꾸지 못했어요. 잠시 뒤 다시 해 주세요.';
     }, function () { icErr = '바꾸지 못했어요. 잠시 뒤 다시 해 주세요.'; }).then(function () { icBusy = false; icPaint(); });
@@ -632,7 +655,8 @@
     iconRow: function (o) {   // o: { chev: 접힌 표시, chevOpen: 펼친 표시(디다코), mhead: false면 제목에 mhead를 붙이지 않는다 }
       if (!IC) return '';
       inject(); icOpt = o || {};
-      if (!icSt) icLoad();
+      // 서버에 못 물었던 때(로그인 전 등)는 30초에 한 번까지 다시 묻는다. 로그인한 뒤 열면 다른 앱 동참이 보인다
+      if (!icSt || (icSt.unsure && Date.now() - icSt.at > 30000)) icLoad();
       return '<div data-fi-box style="display:contents">' + icHtml() + '</div>';
     },
     /* 앱이 서버 함수 부르는 길을 알려 준다: fn(name, args) → Promise. 안 알려 주면 window.DidakoSb.rpc를 쓴다 */
