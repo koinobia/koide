@@ -146,6 +146,11 @@ h2 { font-family: var(--f-display); font-size: 1.15em; margin: 0; }
 /* 첫 화면(로그인 전): 공동체 앱의 첫 화면(index.html .welcome)과 같은 짜임. 새 색 없이 기존 변수만 쓴다 */
 .welcome { display: grid; gap: 18px; max-width: 30rem; margin: 0 auto; padding: calc(1.2em + env(safe-area-inset-top, 0px)) 16px calc(2em + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; }
 .wl-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .35em; padding: 1.2em 0 .2em; }
+/* 앱 아이콘 타일(2026-12-16 새 로고): 공용 family-ui.css의 .app-tile과 같은 값(이 화면은 family-ui.css를 부르지 않아 옮겨 둔다) */
+.app-tile { display: block; flex: none; width: 88px; height: 88px; border-radius: 22.3%; overflow: hidden; box-shadow: 0 10px 24px -14px var(--shadow); }
+.app-tile img { display: block; width: 100%; height: 100%; }
+.wl-hero .app-tile, .card > .app-tile { margin: 0 auto .3em; }
+.app-tile.lg { width: clamp(120px, 16vw, 200px); height: auto; aspect-ratio: 1; }
 .wl-mark { width: 76px; height: 76px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; margin-bottom: .3em; }
 .wl-mark svg { width: 46px; height: 46px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
 .wl-name { font-family: var(--f-display); font-size: 2.1em; margin: 0; letter-spacing: .02em; }
@@ -1309,7 +1314,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
   function welcomeView() {
     const W = S.wl, last = lsg('koide-note-last-provider');
     return `<div class="welcome">
-      <section class="wl-hero"><span class="wl-mark" aria-hidden="true">${TOP_ICON.knot}</span><h1 class="wl-name">코이데</h1><p class="wl-tag">서로의 기도를 나누고<br>함께 기도해요</p></section>
+      <section class="wl-hero"><span class="app-tile" aria-hidden="true"><img src="icons/icon.svg" alt=""></span><h1 class="wl-name">코이데</h1><p class="wl-tag">서로의 기도를 나누고<br>함께 기도해요</p></section>
       ${window.FamilyAccounts ? FamilyAccounts.loginCard() : ''}
       <section class="wl-act card">
         ${W.list ? W.list.map(k => `<button class="btn wide sso-btn sso-${k}" data-a="wlgo" data-v="${k}"${W.busy ? ' disabled' : ''}>${SB_LOGO[k]}<span>${SB_LABEL[k]}</span>${last === k ? '<small class="wl-last">지난번에 쓴 방법</small>' : ''}</button>`).join('') : '<p class="hint">불러오는 중…</p>'}
@@ -1361,7 +1366,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
     wlOff(); // 폭이 바뀌어 모양이 달라졌으면 옛것을 지우고 새로 만든다
     wlEl = document.createElement('aside'); wlEl.className = m ? 'wl-film wl-film-m' : 'wl-film'; wlEl.setAttribute('aria-hidden', 'true');
     if (m) document.body.insertBefore(wlEl, $('#root')); // #root 앞에 둬야 DOM 순서로 내용이 영상 위에 그려진다
-    else { wlEl.innerHTML = `<div class="wl-film-fb"><span class="wl-film-mark">${TOP_ICON.knot}</span></div>`; document.body.appendChild(wlEl); }
+    else { wlEl.innerHTML = `<div class="wl-film-fb"><span class="app-tile lg"><img src="icons/icon.svg" alt=""></span></div>`; document.body.appendChild(wlEl); }
     if (!LOGIN_FILM) return;
     const lite = wlLite(); // 움직임 줄이기·데이터 절약: 영상은 받지 않고 포스터 한 장만(없으면 대체 화면 그대로, 움직임 없음)
     if (LOGIN_FILM.poster && (m || lite)) { const im = new Image(); im.className = 'wl-film-poster'; im.alt = ''; im.onerror = () => im.remove(); im.src = LOGIN_FILM.poster; wlEl.appendChild(im); } // 휴대폰은 영상 밑에 늘 깔아 둔다(영상이 늦어도 빈 화면이 없다)

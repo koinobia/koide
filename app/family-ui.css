@@ -143,6 +143,13 @@ body.pop-open { overflow: hidden; }
 .wl-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .35em; padding: 1.2em 0 .2em; }
 .wl-mark { width: 76px; height: 76px; margin-bottom: .3em; }
 .wl-mark svg { width: 46px; height: 46px; }
+/* 앱 아이콘 타일(2026-12-16 새 로고): 첫 접속 화면·소개 화면 머리에 홈 화면 아이콘(icons/icon.svg, 그림 + 레터링)을 그대로 둔다.
+   둥글기는 시작 화면 타일(112px에 25px)과 같은 비율. .sm은 레터링 없는 작은 아이콘(icons/icon-small.svg)과 함께, .lg는 첫 화면 영상 대신 그림 */
+.app-tile { display: block; flex: none; width: 88px; height: 88px; border-radius: 22.3%; overflow: hidden; box-shadow: 0 10px 24px -14px var(--shadow); }
+.app-tile img { display: block; width: 100%; height: 100%; }
+.wl-hero .app-tile, .about-head .app-tile { margin: 0 auto .3em; }
+.app-tile.sm { width: 56px; height: 56px; }
+.app-tile.lg { width: clamp(120px, 16vw, 200px); height: auto; aspect-ratio: 1; }
 .wl-name { font-family: var(--f-display); font-size: 2.1em; margin: 0; letter-spacing: .02em; }
 .wl-tag { margin: 0; font-family: var(--f-display); font-size: 1.15em; line-height: 1.55; color: var(--ink-2); }
 .wl-act { display: flex; flex-direction: column; gap: 10px; }

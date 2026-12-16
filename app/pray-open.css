@@ -5,6 +5,9 @@
 /* 세 줄이 다 나온 뒤(3.4초)에 기도의 끈이 왼쪽부터 그어지며 고리를 짓는다(시작 화면과 같은 그림, 2026-12-16).
    점선 간격을 길이보다 길게(1 2)·시작 자리를 1.01로 둬서, 그어지기 전에 둥근 끝이 점으로 비치지 않게 한다 */
 .po-mark .k1 { stroke-dasharray: 1 2; animation: po-tie .9s cubic-bezier(.36, 0, .35, 1) calc(3.4s + var(--po-el, 0s)) both; }
+/* 끈이 고리를 다 지으면 고리 안에 금빛 반짝이가 켜진다(2026-12-16 새 로고: 앱 아이콘의 반짝이와 레터링 i 자리 반짝이와 같은 빛) */
+.po-mark .po-spark { fill: #EBC98E; stroke: none; transform-origin: 0 0; animation: po-spark .5s cubic-bezier(.3, 1.5, .5, 1) calc(4.2s + var(--po-el, 0s)) both; }
+@keyframes po-spark { from { opacity: 0; transform: scale(0) rotate(-45deg); } to { opacity: 1; transform: none; } }
 @keyframes po-tie { 0% { stroke-dashoffset: 1.01; opacity: 0; } 1% { opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 1; } }
 .po-lines { display: flex; flex-direction: column; gap: .35em; }
 .po-lines p { margin: 0; font-family: var(--f-display); font-size: clamp(1.35em, 5.4vmin, 1.9em); line-height: 1.5; word-break: keep-all; animation: po-in .7s ease-out calc(var(--d) + var(--po-el, 0s)) both; }
@@ -12,5 +15,5 @@
 .po-note { margin: .6em 0 0; max-width: 24em; color: var(--ink); font-size: 1em; line-height: 1.6; word-break: keep-all; animation: po-in .7s ease-out calc(4.3s + var(--po-el, 0s)) both; }
 .po-note small { display: block; margin-top: .25em; font-size: .88em; color: var(--ink-2); }
 @media (prefers-reduced-motion: reduce) {
-  .po-mark .k1, .po-lines p, .po-note { animation: none; }
+  .po-mark .k1, .po-mark .po-spark, .po-lines p, .po-note { animation: none; }
 }

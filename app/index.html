@@ -2062,7 +2062,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
     wlOff(); // 폭이 바뀌어 모양이 달라졌으면 옛것을 지우고 새로 만든다
     wlEl = document.createElement('aside'); wlEl.className = m ? 'wl-film wl-film-m' : 'wl-film'; wlEl.setAttribute('aria-hidden', 'true');
     if (m) document.body.insertBefore(wlEl, $('#main')); // #main 앞에 둬야 DOM 순서로 내용이 영상 위에 그려진다
-    else { wlEl.innerHTML = `<div class="wl-film-fb"><span class="wl-film-mark">${ICON.knot}</span></div>`; document.body.appendChild(wlEl); }
+    else { wlEl.innerHTML = `<div class="wl-film-fb"><span class="app-tile lg"><img src="icons/icon.svg" alt=""></span></div>`; document.body.appendChild(wlEl); }
     if (!LOGIN_FILM) return;
     const lite = wlLite(); // 움직임 줄이기·데이터 절약: 영상은 받지 않고 포스터 한 장만(없으면 대체 화면 그대로, 움직임 없음)
     if (LOGIN_FILM.poster && (m || lite)) { const im = new Image(); im.className = 'wl-film-poster'; im.alt = ''; im.onerror = () => im.remove(); im.src = LOGIN_FILM.poster; wlEl.appendChild(im); } // 휴대폰은 영상 밑에 늘 깔아 둔다(영상이 늦어도 빈 화면이 없다)
@@ -2120,7 +2120,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
     // 첫 화면(로그인 전): 시작 화면의 매듭이 이어지는 머리, 카카오로 시작하기, 짧은 소개 세 줄, 다른 방법, 이름의 뜻
     login: () => `<div class="welcome">
       <section class="wl-hero">
-        <span class="ab-mark wl-mark" aria-hidden="true">${ICON.knot}</span>
+        <span class="app-tile" aria-hidden="true"><img src="icons/icon.svg" alt=""></span>
         <h1 class="wl-name">코이데</h1>
         <p class="wl-tag">서로의 기도를 나누고<br>함께 기도해요</p>
       </section>
@@ -3896,7 +3896,7 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
     <div class="about">
       <div class="na-film" aria-hidden="true"></div>
       <section class="card ab-hero">
-        <span class="ab-mark" aria-hidden="true">${ICON.knot}</span>
+        <span class="app-tile" aria-hidden="true"><img src="icons/icon.svg" alt=""></span>
         <h1>코이데</h1><p class="ab-tag">나의 기도가 쌓이는 곳</p>
         ${INTRO_VIDEO_ON ? '<button class="btn ab-play" data-act="ivid"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>영상으로 보기</button>' : ''}
         <div class="ab-words" aria-hidden="true"><span><b>코이노니아</b><i>κοινωνία</i><small>교제</small></span><em>+</em><span><b>데에시스</b><i>δέησις</i><small>간구</small></span></div>
