@@ -12,6 +12,7 @@
  *   나중에 바꾸거나 빼는 길은 소개 화면의 감사 상자 안에 있다. 앱 안에서는 웹사이트 주소나 링크를 보여 주지 않는다(심사 3.1.1).
  * 고칠 때는 원본(gbs/shared/family-ui/)만 고치고 sync.sh로 복사한다. 앱 폴더의 복사본은 직접 고치지 않는다. */
 (function () {
+  var ME = document.currentScript;   // 노트는 이 스크립트 줄에 data-gift-bg를 달아 분위기 팩 배경을 받는다
   var URL = 'https://koinobia.com/support/';
   var CSS = ''
     + '.fi-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-3,12px);margin:.2em 0 .1em}'
@@ -592,7 +593,7 @@
   var PACKS = [['off', '기본'], ['koide', '들판과 계절'], ['didako', '성경 땅']];   // 'off' = 기본(그림 없는 시작 화면). 이름은 '기본'으로, 맨 왼쪽에(2026-12-16 사용자)
   var GIFT_KEY = 'family-gift', gfOpen = false, pkLockMsg = false;
   function giftSt() { try { return JSON.parse(localStorage.getItem(GIFT_KEY) || 'null') || {}; } catch (e) { return {}; } }
-  function giftSave(o) { try { localStorage.setItem(GIFT_KEY, JSON.stringify(Object.assign(giftSt(), o))); } catch (e) { /* 저장 못 해도 괜찮다 */ } }
+  function giftSave(o) { try { localStorage.setItem(GIFT_KEY, JSON.stringify(Object.assign(giftSt(), o))); } catch (e) { /* 저장 못 해도 괜찮다 */ } giftApply(); }
   function appKind() { return /^koide/.test(PREFIX) ? 'koide' : 'didako'; }
   function season() { var m = new Date().getMonth() + 1; return m >= 3 && m <= 5 ? 'spring' : m >= 6 && m <= 8 ? 'summer' : m >= 9 && m <= 11 ? 'autumn' : 'winter'; }
   function pkCur() { return icFree() ? (giftSt().pack || appKind()) : 'off'; }
@@ -671,6 +672,26 @@
       if ((b = e.target.closest('[data-fg-set]'))) return pkSet(b.getAttribute('data-fg-set'));
     });
   }
+  /* 분위기 팩 배경(2026-12-16 밤, 사용자 선택): 노트의 기도하기(코이데)·묵상하기(디다코) 몰입 화면(.pss) 바탕에도 시작 화면과 같은 계절 그림을 은은하게 깐다.
+   *   위에 그 화면의 바탕색(--page)을 위는 옅게, 아래는 짙게 덮어 글이 잘 읽히게 하고, 카드와 단추는 반투명 유리처럼 둔다(밝은·어두운 화면 모두 --page를 따른다).
+   *   여는 한 장(코이데 기도를 열며, 디다코 말씀을 열며)은 그대로 둔다. 노트만(스크립트 줄의 data-gift-bg) 받고, 교회·공동체 화면에는 깔지 않는다 */
+  var GIFT_BG_CSS = '.gift-on .pss:not(:has(> .pss-open, > [data-a="psskip"])){background:linear-gradient(color-mix(in srgb,var(--page) 40%,transparent),color-mix(in srgb,var(--page) 62%,transparent) 45%,color-mix(in srgb,var(--page) 88%,transparent)),var(--gift-bg) center/cover no-repeat var(--page)}'
+    + '.gift-on .pss:not(:has(> .pss-open, > [data-a="psskip"])) .pss-top{background:linear-gradient(color-mix(in srgb,var(--page) 70%,transparent) 60%,transparent)}'
+    + '.gift-on .pss:not(:has(> .pss-open, > [data-a="psskip"])) .pss-nav{background:linear-gradient(transparent,color-mix(in srgb,var(--page) 80%,transparent) 40%)}'
+    + '.gift-on .pss :is(.pss-body li,.pss-body .card,.pss-x,.pss-music:not(.on),.pss-nav button:not(.pss-pray)){background:color-mix(in srgb,var(--surface) 76%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}';
+  function giftBgUrl() {
+    var g = giftSt(); if (!g.free) return '';
+    var pack = g.pack || appKind(); if (pack !== 'koide' && pack !== 'didako') return '';
+    return IMG_BASE.replace(/support\/?$/, 'gift/') + pack + '-' + season() + '.webp';
+  }
+  function giftApply() {
+    if (!(ME && ME.hasAttribute('data-gift-bg'))) return;
+    var r = document.documentElement, u = giftBgUrl();
+    if (!u) { r.classList.remove('gift-on'); r.style.removeProperty('--gift-bg'); return; }
+    if (!document.getElementById('fgift-css')) { var s = document.createElement('style'); s.id = 'fgift-css'; s.textContent = GIFT_BG_CSS; (document.head || r).appendChild(s); }
+    r.style.setProperty('--gift-bg', 'url("' + u + '")'); r.classList.add('gift-on');
+  }
+  giftApply();
   function inject() {
     if (document.getElementById('fsup-css')) return;
     var s = document.createElement('style'); s.id = 'fsup-css'; s.textContent = CSS; document.head.appendChild(s);
