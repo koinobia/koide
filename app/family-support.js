@@ -589,7 +589,7 @@
   // 작은 선물(2026-12-16 사용자): 더보기 › 앱 설정 카드 안, 화면 설정 아래 줄 하나. 펼치면 분위기 팩과 앱 아이콘. 줄 모양은 그 앱의 더보기 줄을 그대로 쓴다
   //  (코이데 .mrow·.mset, 디다코 .gr(펼치면 .open)·.ex)
   // 분위기 팩: 앱을 켤 때 시작 화면 바탕에 계절 그림이 깔린다(splash.js가 이 기기의 'family-gift'를 읽는다). 두 팩 모두 두 앱에서 고를 수 있다
-  var PACKS = [['koide', '들판과 계절'], ['didako', '성경 땅'], ['off', '끄기']];
+  var PACKS = [['off', '기본'], ['koide', '들판과 계절'], ['didako', '성경 땅']];   // 'off' = 기본(그림 없는 시작 화면). 이름은 '기본'으로, 맨 왼쪽에(2026-12-16 사용자)
   var GIFT_KEY = 'family-gift', gfOpen = false, pkLockMsg = false;
   function giftSt() { try { return JSON.parse(localStorage.getItem(GIFT_KEY) || 'null') || {}; } catch (e) { return {}; } }
   function giftSave(o) { try { localStorage.setItem(GIFT_KEY, JSON.stringify(Object.assign(giftSt(), o))); } catch (e) { /* 저장 못 해도 괜찮다 */ } }
@@ -619,7 +619,7 @@
     var part = function (label, picks, msg, tall) { return '<div><p class="mlabel">' + label + '</p><div class="fi-pick' + (tall ? ' tall' : '') + '" role="radiogroup" aria-label="' + label + '">' + picks + '</div>' + msg + '</div>'; };
     var h = giftRow(K, o, 'gift', '작은 선물', tip, gfOpen);
     if (!gfOpen) return h;
-    // 분위기 팩: 들판과 계절(코이데 그림)·성경 땅(디다코 그림)·끄기. 작은 그림은 지금 계절의 것
+    // 분위기 팩: 기본(그림 없음)·들판과 계절(코이데 그림)·성경 땅(디다코 그림). 작은 그림은 지금 계절의 것
     var cur = pkCur();
     var pack = part('분위기 팩', PACKS.map(function (k) {
       var on = cur === k[0], lock = !free && k[0] !== 'off';
