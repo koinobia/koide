@@ -187,7 +187,7 @@
       }
       if (Notification.permission !== 'granted') { msg = '먼저 알림을 켜 주세요.'; return C.render(); }
       const r = await reg();
-      await r.showNotification(C.app === 'koide' ? '코이데' : '디다코', { body: '알림이 이렇게 보여요.', icon: 'icons/icon-192.png', tag: 'family-push-test' });
+      await r.showNotification(C.app === 'koide' ? '코이데' : '디다코', { body: '알림이 이렇게 보여요.', icon: 'icons/icon-small-192.png', tag: 'family-push-test' });
       C.toast && C.toast('알림을 보냈어요. 위에 보이나요?');
     } catch (e) { msg = '알림을 보여 주지 못했어요.'; C.render(); }
   }
