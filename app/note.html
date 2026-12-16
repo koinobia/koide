@@ -1250,7 +1250,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
     if (S.sess === 'out' || S.sbIn === false) return `<section class="card"><p class="label">로그인 계정</p><p class="hint">로그인되어 있지 않아요</p><button class="btn small" data-a="sblogin">다시 로그인</button></section>`;
     return `<section class="card"><p class="label">로그인 계정</p>
       ${L.length ? L.map(k => `<div class="acct-li"><span class="acct-logo">${SB_LOGO[k] || ''}</span><b>${esc(SB_NAME[k] || k)}</b></div>`).join('') : '<p class="hint">불러오는 중…</p>'}
-      <p class="label">로그인 방법 더하기${KoideTip.btn('로그인 방법을 더해 두면 어느 방법으로 들어와도 같은 기록을 볼 수 있어요.', '로그인 방법 더하기')}</p>
+      <p class="label">로그인 방법 더하기${KoideTip.btn('어느 방법으로 들어와도 같은 기록이 보여요.', '로그인 방법 더하기')}</p>
       ${more === null ? '<p class="hint">불러오는 중…</p>' : more.length ? `<div style="display:flex;flex-direction:column;gap:8px">${more.map(k => `<button class="btn wide sso-btn sso-${k}" data-a="acctgo" data-v="${k}"${S.acctBusy ? ' disabled' : ''}>${SB_LOGO[k]}<span>${SB_LABEL[k]}</span></button>`).join('')}</div>` : '<p class="hint">더할 수 있는 로그인 방법이 더는 없어요.</p>'}
       ${S.acctErr ? `<p class="hint" style="color:var(--warm)" role="alert">${esc(S.acctErr)}</p>` : ''}</section>`;
   }
@@ -3208,7 +3208,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
     const cell = b => { const on = b.at() != null;
       return `<button class="bdg${on ? '' : ' off'}" data-a="bdg" data-v="${b.k}" aria-label="${esc(b.name)}${on ? '' : ', 아직 못 받았어요'}"><span class="bdg-c" aria-hidden="true">${bimg(b)}</span><span class="bdg-n">${esc(b.name)}</span></button>`; };
     return `${FamilySubhead.back('돌아보기', 'look')}
-      ${FamilySubhead.title('나의 배지', KoideTip.btn('해 보는 일마다 배지에 색이 들어와요. 배지를 눌러 보세요.', '나의 배지'))}
+      ${FamilySubhead.title('나의 배지', KoideTip.btn('해 보는 일마다 배지에 색이 들어와요.', '나의 배지'))}
       ${BADGE_GROUPS.map(([t, f]) => `<section class="card"><p class="label">${t}</p><div class="bdgs">${BADGES.filter(f).map(cell).join('')}</div></section>`).join('')}`;
   }
   // 배지를 누르면 열리는 작은 창: 받은 배지는 뜻과 받은 날. 안 한 써 보기 배지는 할 일 한 문장과 해 보기 단추, 안 한 기념 배지는 언제 생기는지(닫기만)
@@ -3439,7 +3439,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
         ${FamilySupport.giftRow({ chev: '<span class="chev" aria-hidden="true">›</span>' })}
         ${HOME_APP ? '' : '<button class="mrow" data-a="a2hsopen"><span><b>홈 화면에 앱처럼 두기</b></span><span class="chev" aria-hidden="true">›</span></button>'}
         ${pushRow()}
-        <div class="mrow" style="cursor:default;border-top:1px solid var(--line);padding-top:.8em"><span><b>이용 통계 보내기</b>${KoideTip.btn('앱을 좋게 만들기 위해 이름 없는 사용 기록을 보내요. 누른 것, 연 때와 머문 시간 같은 숫자만이고 이름과 기도제목은 보내지 않아요. 끄면 이 기기에서는 더 보내지 않아요.', '이용 통계 보내기')}</span>
+        <div class="mrow" style="cursor:default;border-top:1px solid var(--line);padding-top:.8em"><span><b>이용 통계 보내기</b>${KoideTip.btn('이름과 기도제목은 빼고, 누른 횟수와 머문 시간 같은 숫자만 보내요.', '이용 통계 보내기')}</span>
           <button type="button" class="switch${usageOff() ? '' : ' on'}" role="switch" aria-checked="${!usageOff()}" aria-label="이용 통계 보내기" data-a="usageoff"><span></span></button></div>
         ${KoidePilot.moreRows()}</section>
       <p class="more-h">코이데</p>
@@ -3575,7 +3575,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
     }
     const L = A.res.lines || [];
     return `${head}<div class="erase-ask"><p class="erase-warn"><b>되돌릴 수 없어요.</b> 탈퇴하면 계정과 아래 기록이 모두 삭제돼요.</p>
-      <p class="label">삭제되는 것${KoideTip.btn('공동체의 모임장은 가장 먼저 들어온 분께 넘어가고, 마지막 사람이면 공동체도 지워져요. 관리자 화면의 변경 기록에는 탈퇴 한 줄이 13개월 남아요(기도제목 내용은 없어요).', '삭제되는 것')}</p>
+      <p class="label">삭제되는 것${KoideTip.btn('모임장 자리는 가장 먼저 들어온 분이 이어받아요. 마지막 한 사람이면 공동체도 지워져요.', '삭제되는 것')}</p>
       <ul class="erase-steps">${L.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
       <p class="hint" style="margin-bottom:.2em">지우기 전에 기록을 파일로 저장해 둘 수 있어요.</p><p style="margin:0 0 1em"><button class="link quiet" data-a="backup">기록 저장하기</button></p>
       <p class="label"><label for="ad-why">${D0.whyLabel}</label>${KoideTip.btn(D0.whyTip, D0.whyLabel)}</p>
@@ -3620,7 +3620,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
     const namedHint = fbSb() && F.named && !nm ? '계정에 이름이 없어서 이름 없이 가요.' : `${who}${nm ? '(' + esc(nm) + ')' : ''}이 함께 가요.`;
     return `${FamilySubhead.back('더보기', 'more')}
       <p class="eyebrow" style="margin-top:10px">코이데를 함께 만들어요</p>
-      ${FamilySubhead.title('의견 보내기', KoideTip.btn('코이데를 꾸리는 분들이 읽어요. 답장은 따로 오지 않아요.', '의견 보내기'))}
+      ${FamilySubhead.title('의견 보내기', KoideTip.btn('만드는 사람이 읽어요. 답장은 오지 않아요.', '의견 보내기'))}
       ${window.FamilyFlags && FamilyFlags.off('feedback') ? `<section class="card"><p class="hint" style="margin:0">${esc(FamilyFlags.msg('feedback'))}</p></section>` : `<section class="card"><div class="seg" style="--n:3" role="radiogroup" aria-label="의견 종류">${FB_KINDS.map(k => `<button class="${F.kind === k ? 'on' : ''}" role="radio" aria-checked="${F.kind === k}" data-a="fbkind" data-v="${k}">${k}</button>`).join('')}</div>
         <p class="hint" style="color:var(--warm)">기도제목은 여기 쓰지 말아 주세요.</p>
         <textarea id="fb-t" class="field" rows="6" maxlength="500" placeholder="불편한 점, 바라는 점, 고마운 점 무엇이든 좋아요." aria-label="의견">${esc(F.text)}</textarea>
@@ -3803,7 +3803,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
     const P = places();
     const opts = P ? [...(P.room ? [['', P.room, '우리 소그룹']] : []), ...P.groups.map(g => [g.id, g.name, '모임' + (g.role === '모임장' ? ' · 모임장' : '')])] : [];
     return `<div class="sheet-back" data-a="shareclose"><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t" data-stop>
-      <h2 id="sh-t">어디에 나눌까요?${KoideTip.btn('고른 곳의 "내 기도" 쓰기 칸에 옮겨 적어요. 거기서 대상별로 정리하기 → 공개 범위를 고르고 추가해야 나눠져요. 노트의 기도제목은 그대로 남아요.', '어디에 나눌까요')}</h2><p class="plain"><span class="tag">${esc(targetName(i.target))}</span>${esc(i.text)}</p>
+      <h2 id="sh-t">어디에 나눌까요?${KoideTip.btn('고른 곳의 쓰기 칸에 옮겨 적어요. 거기서 공개 범위를 골라 추가해야 나눠져요.', '어디에 나눌까요')}</h2><p class="plain"><span class="tag">${esc(targetName(i.target))}</span>${esc(i.text)}</p>
       ${opts.length ? opts.map(([id, n, sub]) => `<button class="mrow" data-a="shareto" data-v="${esc(id)}"><span><b>${esc(n)}</b><small>${sub}</small></span></button>`).join('')
         : `<a class="mrow" style="text-decoration:none;color:inherit" href="index.html${DEMO_LINK ? '?demo&connect' : '?connect'}"><span><b>코이데 교회 들어가기</b></span></a>`}
       <div class="row" style="justify-content:flex-end"><button class="btn ghost" data-a="shareclose">취소</button></div></section></div>`;
@@ -4099,7 +4099,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
         <p class="label" style="margin-top:10px">한 장에 머무는 시간</p>${seg(PS_TIMES, PS.dur, 'psdur')}
         ${PS.dur ? `<div class="row" style="margin-top:6px"><div><p class="plain">자동으로 넘기기${KoideTip.btn('만지면 멈추고, 넘기면 기도한 것으로 세요.', '자동으로 넘기기')}</p></div>${sw(PS.flow, 'psflow', '자동으로 넘기기')}</div>` : ''}
         <div class="row" style="margin-top:6px"><div><p class="plain">기도를 열며</p></div>${sw(PS.open !== false, 'psopening', '기도를 열며')}</div>
-        <div class="row" style="margin-top:6px"><div><p class="plain">저절로 어둡게${KoideTip.btn('30초 동안 손대지 않으면 화면이 어두워져요. 어두운 곳에서도 눈부시지 않게 순서, 기도 대상, 기도제목만 남아요. 화면을 만지면 다시 밝아져요.', '저절로 어둡게')}</p></div>${sw(PS.dim, 'psdim', '저절로 어둡게')}</div>
+        <div class="row" style="margin-top:6px"><div><p class="plain">저절로 어둡게${KoideTip.btn('30초 동안 손대지 않으면 어두워지고, 만지면 다시 밝아져요.', '저절로 어둡게')}</p></div>${sw(PS.dim, 'psdim', '저절로 어둡게')}</div>
         <div class="row" style="margin-top:6px"><div><p class="plain">잔잔한 음악 (찬송가 1~8장)</p></div>${sw(PS.music, 'psmusic', '잔잔한 음악')}</div>
         ${PS.music ? `<div class="ps-music-set"><p class="label" style="margin:0">처음 들을 곡</p>
           <div class="ps-tracks">${HYMNS.map((h, i) => `<button class="chip-btn${PS.track === i ? ' on' : ''}" data-a="pstrack" data-v="${i}" aria-pressed="${PS.track === i}" style="justify-content:center">${h.label}</button>`).join('')}</div>

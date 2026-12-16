@@ -13,12 +13,12 @@
   // 앱마다 알림 종류. k는 서버(044)가 아는 종류 이름, 알림 글은 서버(push-send)가 정한다
   const KINDS = {
     koide: [
-      { k: 'pray', type: 'times', max: 3, def: ['08:00', '14:00', '20:00'], name: '기도 시간', desc: '정한 시각에 "기도할 시간이에요"라고 알려요. 하루에 세 번까지 정할 수 있어요.', text: '기도할 시간이에요. 잠깐 멈추고 기도해 볼까요?', go: 'note.html?from=push&go=pray' },
-      { k: 'month', type: 'fixed', t: '09:00', m: 1, name: '새 달 기도제목', desc: '매달 1일 아침 9시에 이번 달 기도제목을 적어 보라고 알려요.', text: '새 달이 열렸어요. 이번 달 기도제목을 적어 볼까요?', go: 'note.html?from=push' }
+      { k: 'pray', type: 'times', max: 3, def: ['08:00', '14:00', '20:00'], name: '기도 시간', desc: '하루에 세 번까지 정할 수 있어요.', text: '기도할 시간이에요. 잠깐 멈추고 기도해 볼까요?', go: 'note.html?from=push&go=pray' },
+      { k: 'month', type: 'fixed', t: '09:00', m: 1, name: '새 달 기도제목', desc: '매달 1일 아침 9시에 알려요.', text: '새 달이 열렸어요. 이번 달 기도제목을 적어 볼까요?', go: 'note.html?from=push' }
     ],
     didako: [
-      { k: 'today', type: 'time', def: '07:00', name: '오늘의 질문', desc: '정한 시각에 오늘의 질문이 기다린다고 알려요.', text: '오늘의 질문이 기다리고 있어요.', go: '#/today' },
-      { k: 'week', type: 'weekday', t: '08:00', def: 0, name: '이번 주의 질문', desc: '정한 요일 아침 8시에 이번 주의 질문이 열렸다고 알려요. 이번 주의 질문은 주일마다 바뀌어요.', text: '이번 주의 질문이 열렸어요. 천천히 펴 보세요.', go: '#/explore' }
+      { k: 'today', type: 'time', def: '07:00', name: '오늘의 질문', desc: '', text: '오늘의 질문이 기다리고 있어요.', go: '#/today' },
+      { k: 'week', type: 'weekday', t: '08:00', def: 0, name: '이번 주의 질문', desc: '정한 요일 아침 8시에 알려요.', text: '이번 주의 질문이 열렸어요. 천천히 펴 보세요.', go: '#/explore' }
     ]
   };
   // 알림 글과 눌렀을 때 열 곳은 서버(pray-for supabase/functions/push-send)의 TEXT와 같아야 한다. 위 KINDS의 text·go가 그 사본이다
@@ -209,7 +209,7 @@
       const dv = it.day == null ? d.def : it.day;
       ex = `<div class="fp-days" role="group" aria-label="알림 받을 요일">${DAYS.map((n, i) => `<button type="button" class="fp-day${dv === i ? ' on' : ''}" aria-pressed="${dv === i}" data-fp="day" data-k="${d.k}" data-v="${i}">${n}</button>`).join('')}</div>`;
     }
-    return `<div class="fp-item"><div class="fp-head"><span class="fp-name"><b>${esc(d.name)}</b>${tip(d.desc, d.name)}</span>${sw}</div>${ex}</div>`;
+    return `<div class="fp-item"><div class="fp-head"><span class="fp-name"><b>${esc(d.name)}</b>${d.desc ? tip(d.desc, d.name) : ''}</span>${sw}</div>${ex}</div>`;
   }
   let styled = false;
   function style() {
@@ -289,7 +289,7 @@
       else if (sp === 'no') top = '<div class="fp-warn">이 브라우저에서는 알림을 켤 수 없어요. 크롬·사파리 같은 최신 브라우저나 홈 화면에 추가한 앱에서 열어 주세요.</div>';
       else if (sp === 'denied') top = `<div class="fp-warn">이 기기에서 알림이 막혀 있어요. 폰 설정에서 이 앱${native ? '' : '(또는 브라우저)'}의 알림을 켠 뒤 다시 열어 주세요.</div>`;
       const body = sp === 'ok' ? kinds().map(itemHtml).join('') : '';
-      const priv = native ? `알림은 이 폰 안에서만 일해요. 서버에는 아무것도 보내지 않아요. 알림 글에도 이름·${C.app === 'koide' ? '기도제목' : '내가 쓴 글'}은 들어가지 않아요. 언제든 꺼도 돼요.` : `알림은 이 기기에서만 켜져요. 서버에는 이 기기의 알림 주소와 시각만 맡기고, 계정·이름·${C.app === 'koide' ? '기도제목' : '내가 쓴 글'}은 보내지 않아요. 알림 글에도 들어가지 않아요. 언제든 꺼도 돼요.`;
+      const priv = `알림 글에는 이름과 ${C.app === 'koide' ? '기도제목이' : '내가 쓴 글이'} 들어가지 않아요.`;
       const foot = sp === 'ok' ? `<div class="fp-foot">${anyOn() ? '<button type="button" class="fp-link" data-fp="test">알림 보내 보기</button>' : ''}<span class="fp-name fp-priv"><small class="fp-sm">이 기기에서만 켜져요</small>${tip(priv, '알림과 개인정보')}</span></div>` : '';
       return `<div class="fp-box">${top}${body}${msg ? `<p class="fp-note" role="status">${esc(msg)}</p>` : ''}${foot}
         </div>`;
