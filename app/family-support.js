@@ -19,6 +19,9 @@
     + '.fi-pick img{width:64px;height:64px;border-radius:14.5px;box-shadow:0 1px 3px rgba(0,0,0,.18);outline:2.5px solid transparent;outline-offset:3px}'
     + '.fi-pick .on{font-weight:600;color:var(--accent)}.fi-pick .on img{outline-color:var(--accent)}.fi-pick button:disabled{opacity:.6}'
     + '.fi-body{padding:4px 0 14px}'
+    + '.fi-pick.tall img{width:64px;height:96px;border-radius:12px;object-fit:cover}'
+    + '.fi-pick .fi-off{display:grid;place-items:center;width:64px;height:96px;border-radius:12px;background:var(--page);box-shadow:0 1px 3px rgba(0,0,0,.18);outline:2.5px solid transparent;outline-offset:3px}'
+    + '.fi-pick .fi-off img{width:34px;height:34px;border-radius:8px;outline:none;box-shadow:none}.fi-pick .on .fi-off{outline-color:var(--accent)}.fi-pick .on .fi-off img{outline:none}'
     + '.fi-img{position:relative;display:block}.fi-pick .lock img{opacity:.55}'
     + '.fi-lock{position:absolute;right:-6px;bottom:-6px;width:24px;height:24px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;color:var(--ink-2)}'
     + '.fi-lock svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}'
@@ -26,7 +29,7 @@
     + '.fi-join{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:var(--touch,44px);padding:0 16px;border:1px solid var(--line);border-radius:var(--r-pill,999px);background:var(--page);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}'
     + '.fi-join svg{width:20px;height:20px;fill:var(--accent);stroke:none}'
     + '.fi-tog{flex:none;display:inline-flex;align-items:center;min-width:var(--touch,44px);min-height:var(--touch,44px);justify-content:flex-end;margin:-.6em 0;padding:0;background:none;border:0;color:var(--ink-2);font:inherit;cursor:pointer}'
-    + '[data-fi-open]{cursor:pointer}.fi-tog[aria-expanded="true"] .ops-chev{transform:rotate(180deg)}'
+    + '[data-fg-open]{cursor:pointer}.fi-tog[aria-expanded="true"] .ops-chev{transform:rotate(180deg)}'
     + '.fi-note{margin:0;font-size:.85em;line-height:1.6;color:var(--ink-2);word-break:keep-all}'
     + '.fsup .fs-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg,16px);padding:var(--sp-4,16px);display:flex;flex-direction:column;gap:.7em;margin:0 0 var(--sp-3,12px)}'
     + '.fsup .fs-label{margin:0;font-size:.8em;font-weight:600;color:var(--ink-2)}'
@@ -315,7 +318,7 @@
       line = '<div class="fo-thanks"><b>함께해 주셔서 고맙습니다.</b>'
         + '<p>' + (sub.rank ? sub.rank + '번째로 ' : '') + '동참해 주셨습니다. 보내 주신 마음은 서버와 앱, 교재를 오래 이어 가는 데 쓰겠습니다.</p>'
         + '<p>' + (sub.since ? ym(sub.since) + '부터 ' : '') + '매달 마음을 보태 주고 계십니다. 이번 동참은 ' + md(sub.until) + '까지 이어집니다. 해지는 아이폰 설정의 "구독"에서 언제든 할 수 있습니다.</p>'
-        + (IC ? '<p>고마운 마음을 담아 코이데와 디다코의 앱 아이콘을 고르실 수 있게 했습니다. 노트 더보기의 앱 설정에서 바꿀 수 있고, 다른 앱은 같은 계정으로 로그인하면 열립니다.</p>' : '') + nl + '</div>';
+        + (IC ? '<p>작은 선물로 코이데와 디다코의 앱 아이콘과 분위기 팩(시작 화면 그림)을 고르실 수 있게 했습니다. 노트 더보기의 작은 선물에서 바꿀 수 있고, 다른 앱은 같은 계정으로 로그인하면 열립니다.</p>' : '') + nl + '</div>';
     } else if (t) {
       line = '<div class="fo-thanks"><b>함께해 주셔서 고맙습니다.</b><p>' + t.y + '년 ' + t.m + '월에 마음을 보내 주셨습니다. 보내 주신 마음은 서버와 앱, 교재를 오래 이어 가는 데 쓰겠습니다.</p>' + nl + '</div>';
     }
@@ -382,7 +385,7 @@
       if (!any) rows = '<p class="fo-note">지금은 열 수 없어요. 잠시 뒤 다시 와 주세요.</p>';
     }
     var dots = m
-      ? ['매달 같은 날 Apple 계정으로 자동 결제돼요. 다음 결제 24시간 전까지 아이폰 설정 앱의 "구독"에서 언제든 해지할 수 있어요.', '해지해도 이미 낸 달은 끝까지 이어져요.', '마음을 보내 주셔도 앱의 기능은 같아요.'].concat(IC ? ['매달 함께하는 동안에는 고마운 마음을 담아 코이데와 디다코의 앱 아이콘을 골라 쓸 수 있어요.'] : []).concat([ '앱 안 결제는 기부금 영수증을 드릴 수 없어요.'])
+      ? ['매달 같은 날 Apple 계정으로 자동 결제돼요. 다음 결제 24시간 전까지 아이폰 설정 앱의 "구독"에서 언제든 해지할 수 있어요.', '해지해도 이미 낸 달은 끝까지 이어져요.', '마음을 보내 주셔도 앱의 기능은 같아요.'].concat(IC ? ['매달 함께하는 동안에는 작은 선물로 코이데와 디다코의 앱 아이콘과 분위기 팩(시작 화면 그림)을 골라 쓸 수 있어요.'] : []).concat([ '앱 안 결제는 기부금 영수증을 드릴 수 없어요.'])
       : ['한 번만 결제되고 다시 결제되지 않아요.', '마음을 보내 주셔도 앱의 기능은 같아요.', '앱 안 결제는 기부금 영수증을 드릴 수 없어요.'];
     var d = dots.map(function (x) { return '<li>' + x + '</li>'; }).join('')
       + '<li>결제 시 <a href="' + TERMS + '" target="_blank" rel="noopener">이용약관</a>과 <a href="' + PRIVACY + '" target="_blank" rel="noopener">개인정보처리방침</a>에 동의합니다</li>';
@@ -549,7 +552,8 @@
    *   기본(그림+레터링, 모두), 심볼(레터링 없이 금빛 포인트), 레터링(글자만 크게) 셋 중에서 고른다. 기능은 같고 홈 화면 아이콘 모양만 바뀐다(꾸밈).
    *   정기 후원 중인지는 앱(Swift FamilyIconBridge)이 이 기기의 애플 구독(StoreKit)으로 알고, 운영자인지는 서버 admin_me(로그인한 누구나 부를 수 있다)로 안다.
    *   매달 동참을 멈추면 앱이 다음에 열릴 때 기본 아이콘으로 되돌린다. 운영자가 고른 아이콘은 되돌리지 않는다. 웹(사파리·홈 화면 앱)에는 이 줄이 없다(아이콘을 바꿀 수 없다).
-   *   앱은 iconRow({ chev, chevOpen })를 화면 설정 줄(펼친 칸 포함) 바로 다음에 붙인다. 이 파일이 줄을 스스로 그리고 다시 그린다(앱의 다시 그리기와 따로). */
+   *   (2026-12-16 저녁) 앱 아이콘은 분위기 팩(시작 화면 계절 그림)과 함께 '작은 선물' 카드로 옮겼다. 앱은 giftCard({ chev, chevOpen })를 앱 설정 카드 바로 다음에 붙인다.
+   *   이 파일이 묶음 제목과 카드를 스스로 그리고 다시 그린다(앱의 다시 그리기와 따로). */
   var IC = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.familyIcon;
   var icSeq = 0, icWait = {}, icSt = null, icOpen = false, icBusy = false, icErr = '', icOpt = {}, icLoading = null, icLockMsg = false;   // icSt: {supporter, admin, current}. null이면 아직 모름
   var IC_LIST = [['default', '기본'], ['picture', '심볼'], ['word', '레터링']];   // 이름(2026-12-16 사용자): 그림만 있는 것은 '심볼', 글자만 있는 것은 '레터링'
@@ -570,6 +574,8 @@
     icLoading = Promise.all([iccall('state'), admin, shared]).then(function (a) {
       var r = a[0] || {};
       icSt = { supporter: !!r.supporter, admin: a[1] === true, shared: a[2] === true, current: r.current || 'default', can: r.can !== false, unsure: a[1] === null || a[2] === null, at: Date.now() };
+      // 시작 화면(splash.js)이 앱 코드보다 먼저 읽도록 이 기기에 적어 둔다. 서버에 못 물었으면 앞서 알던 값을 둔다
+      giftSave({ free: icFree() || (icSt.unsure && !!giftSt().free) });
       // 운영자·다른 앱 동참으로 고른 아이콘은 앱이 스스로 되돌리지 못한다. 서버가 둘 다 아니라고 분명히 답했을 때만 기본으로 되돌린다
       if (icSt.can && icSt.current !== 'default' && !icSt.supporter && a[1] === false && a[2] === false) {
         return iccall('set', { name: 'default', admin: false }).then(function (x) { if (x && x.ok) icSt.current = x.current || 'default'; }, function () { /* 다음에 다시 */ });
@@ -581,33 +587,67 @@
   function icShow() { return !!(IC && icSt && icSt.can); }
   function icFree() { return !!(icSt && (icSt.supporter || icSt.admin || icSt.shared)); }
   var LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  // 작은 선물(2026-12-16 사용자): 더보기의 앱 설정 아래 카드 하나에 앱 아이콘과 분위기 팩을 둔다. 줄 모양은 그 앱의 더보기 줄을 그대로 쓴다
+  //  (코이데 .more-h + .card.mrows + .mrow·.mset, 디다코 .gl + .gc + .gr(펼치면 .open)·.fi-body)
+  // 분위기 팩: 앱을 켤 때 시작 화면 바탕에 계절 그림이 깔린다(splash.js가 이 기기의 'family-gift'를 읽는다). 두 팩 모두 두 앱에서 고를 수 있다
+  var PACKS = [['koide', '들판과 계절'], ['didako', '성경 땅'], ['off', '끄기']];
+  var GIFT_KEY = 'family-gift', pkOpen = false, pkLockMsg = false;
+  function giftSt() { try { return JSON.parse(localStorage.getItem(GIFT_KEY) || 'null') || {}; } catch (e) { return {}; } }
+  function giftSave(o) { try { localStorage.setItem(GIFT_KEY, JSON.stringify(Object.assign(giftSt(), o))); } catch (e) { /* 저장 못 해도 괜찮다 */ } }
+  function appKind() { return /^koide/.test(PREFIX) ? 'koide' : 'didako'; }
+  function season() { var m = new Date().getMonth() + 1; return m >= 3 && m <= 5 ? 'spring' : m >= 6 && m <= 8 ? 'summer' : m >= 9 && m <= 11 ? 'autumn' : 'winter'; }
+  function pkCur() { return icFree() ? (giftSt().pack || appKind()) : 'off'; }
+  function giftRow(K, o, key, label, tip, open) {
+    var T = window.DidakoTip || window.KoideTip;
+    var lb = '<b' + (o.mhead === false ? '' : ' class="mhead"') + '>' + label + '</b>' + (T && T.btn ? T.btn(tip, label) : '');
+    // 줄 안에 ⓘ 단추가 있어서 줄 전체를 단추로 만들지 않는다. 펼침 단추는 오른쪽 표시이고, 줄의 빈 곳을 눌러도 펼쳐진다
+    var tog = '<button type="button" class="fi-tog" data-fg-tog aria-expanded="' + open + '" aria-label="' + label + ' ' + (open ? '접기' : '고르기') + '">' + ((open && o.chevOpen) || o.chev || '') + '</button>';
+    return K ? '<div class="mrow" data-fg-open="' + key + '"><span>' + lb + '</span>' + tog + '</div>'
+      : '<div class="gr' + (open ? ' open' : '') + '" data-fg-open="' + key + '"><span class="gt">' + lb + '</span>' + tog + '</div>';
+  }
+  function giftAsk(app) {
+    return '<div class="fi-ask"><p class="fi-note">매달 함께하는 분께 드리는 작은 선물이에요.</p>' + (IAP && !flagOff() ? '<button type="button" class="fi-join" data-fs-open="' + app + '">' + HEART + '동참</button>' : '') + '</div>';
+  }
   function icHtml() {
     if (!icShow()) return '';
-    var K = /^koide/.test(PREFIX), o = icOpt, T = window.DidakoTip || window.KoideTip, free = icFree(), app = K ? '코이데' : '디다코';
-    var tipText = icSt.supporter || (icSt.shared && !icSt.admin) ? '매달 함께해 주시는 분께 드리는 아이콘이에요. 코이데와 디다코 어느 앱에서 동참해도 같은 계정으로 로그인한 두 앱 모두 고를 수 있어요. 동참을 멈추면 기본 아이콘으로 돌아가요.'
+    var K = /^koide/.test(PREFIX), o = icOpt, free = icFree(), app = K ? '코이데' : '디다코';
+    var dir = IMG_BASE.replace(/support\/?$/, 'icon-pick/'), gdir = IMG_BASE.replace(/support\/?$/, 'gift/');
+    var lockLabel = ', 매달 함께하는 분께 드려요';
+    var iconTip = icSt.supporter || (icSt.shared && !icSt.admin) ? '매달 함께해 주시는 분께 드리는 아이콘이에요. 코이데와 디다코 어느 앱에서 동참해도 같은 계정으로 로그인한 두 앱 모두 고를 수 있어요. 동참을 멈추면 기본 아이콘으로 돌아가요.'
       : icSt.admin ? '운영자 계정이라 언제든 고를 수 있어요.'
       : '심볼과 레터링은 매달 함께해 주시는 분께 고마운 마음으로 드리는 아이콘이에요. 앱의 기능은 같고 홈 화면 아이콘 모양만 바뀌어요. 다른 앱에서 동참하고 계시면 같은 계정으로 로그인해 주세요.';
-    var lb = '<b' + (o.mhead === false ? '' : ' class="mhead"') + '>앱 아이콘</b>' + (T && T.btn ? T.btn(tipText, '앱 아이콘') : '');
-    // 줄 안에 ⓘ 단추가 있어서 줄 전체를 단추로 만들지 않는다. 펼침 단추는 오른쪽 표시이고, 줄의 빈 곳을 눌러도 펼쳐진다
-    var tog = '<button type="button" class="fi-tog" data-fi-tog aria-expanded="' + icOpen + '" aria-label="앱 아이콘 ' + (icOpen ? '접기' : '고르기') + '">' + ((icOpen && o.chevOpen) || o.chev || '') + '</button>';
-    // 앱마다 더보기 줄 짜임이 달라서 그 앱의 줄 모양을 그대로 쓴다: 코이데 .mrow + .mset, 디다코 .gr(펼치면 .open) + 아래 칸.
-    // 앞의 빈 <div hidden>은 이 줄이 첫 줄(:first-child, :first-of-type)로 잡혀 윗선이 빠지지 않게 하는 자리 표시다
-    var row = K
-      ? '<div hidden></div><div class="mrow" data-fi-open><span>' + lb + '</span>' + tog + '</div>'
-      : '<div hidden></div><div class="gr' + (icOpen ? ' open' : '') + '" data-fi-open><span class="gt">' + lb + '</span>' + tog + '</div>';
-    if (!icOpen) return row;
-    var dir = IMG_BASE.replace(/support\/?$/, 'icon-pick/');
-    var picks = IC_LIST.map(function (k) {
-      var on = icSt.current === k[0], lock = !free && k[0] !== 'default';
-      return '<button type="button" class="' + (on ? 'on' : '') + (lock ? ' lock' : '') + '" role="radio" aria-checked="' + on + '" data-fi-set="' + k[0] + '"' + (icBusy ? ' disabled' : '') + (lock ? ' aria-label="' + k[1] + ', 매달 함께하는 분께 드려요"' : '') + '>'
-        + '<span class="fi-img"><img src="' + dir + (K ? 'koide' : 'didako') + '-' + k[0] + '.png" alt="">' + (lock ? '<i class="fi-lock">' + LOCK + '</i>' : '') + '</span>' + k[1] + '</button>';
-    }).join('');
-    var more = icLockMsg
-      ? '<div class="fi-ask"><p class="fi-note">매달 함께하는 분께 드리는 아이콘이에요.</p>' + (IAP && !flagOff() ? '<button type="button" class="fi-join" data-fs-open="' + app + '">' + HEART + '동참</button>' : '') + '</div>'
-      : icErr ? '<p class="fi-note" role="status">' + esc(icErr) + '</p>' : '';
-    return row + '<div class="' + (K ? 'mset' : 'fi-body') + '"><div class="fi-pick" role="radiogroup" aria-label="앱 아이콘">' + picks + '</div>' + more + '</div>';
+    var packTip = free ? '앱을 켤 때 시작 화면 바탕에 계절마다 바뀌는 그림이 깔려요. 들판과 계절은 코이데, 성경 땅은 디다코의 그림이에요.'
+      : '분위기 팩은 매달 함께해 주시는 분께 고마운 마음으로 드리는 작은 선물이에요. 앱을 켤 때 시작 화면 바탕에 계절마다 바뀌는 그림이 깔려요. 색 테마와 화면 설정은 누구나 바꿀 수 있어요.';
+    var body = function (picks, aria, msg, tall) { return '<div class="' + (K ? 'mset' : 'fi-body') + '"><div class="fi-pick' + (tall ? ' tall' : '') + '" role="radiogroup" aria-label="' + aria + '">' + picks + '</div>' + msg + '</div>'; };
+    var icon = giftRow(K, o, 'icon', '앱 아이콘', iconTip, icOpen);
+    if (icOpen) {
+      icon += body(IC_LIST.map(function (k) {
+        var on = icSt.current === k[0], lock = !free && k[0] !== 'default';
+        return '<button type="button" class="' + (on ? 'on' : '') + (lock ? ' lock' : '') + '" role="radio" aria-checked="' + on + '" data-fi-set="' + k[0] + '"' + (icBusy ? ' disabled' : '') + (lock ? ' aria-label="' + k[1] + lockLabel + '"' : '') + '>'
+          + '<span class="fi-img"><img src="' + dir + (K ? 'koide' : 'didako') + '-' + k[0] + '.png" alt="">' + (lock ? '<i class="fi-lock">' + LOCK + '</i>' : '') + '</span>' + k[1] + '</button>';
+      }).join(''), '앱 아이콘', icLockMsg ? giftAsk(app) : icErr ? '<p class="fi-note" role="status">' + esc(icErr) + '</p>' : '');
+    }
+    var pack = giftRow(K, o, 'pack', '분위기 팩', packTip, pkOpen);
+    if (pkOpen) {
+      var cur = pkCur();
+      pack += body(PACKS.map(function (k) {
+        var on = cur === k[0], lock = !free && k[0] !== 'off';
+        var pic = k[0] === 'off' ? '<span class="fi-off"><img src="' + dir + (K ? 'koide' : 'didako') + '-default.png" alt=""></span>' : '<img src="' + gdir + k[0] + '-' + season() + '.webp" alt="">';
+        return '<button type="button" class="' + (on ? 'on' : '') + (lock ? ' lock' : '') + '" role="radio" aria-checked="' + on + '" data-fg-set="' + k[0] + '"' + (lock ? ' aria-label="' + k[1] + lockLabel + '"' : '') + '>'
+          + '<span class="fi-img">' + pic + (lock ? '<i class="fi-lock">' + LOCK + '</i>' : '') + '</span>' + k[1] + '</button>';
+      }).join(''), '분위기 팩', pkLockMsg ? giftAsk(app) : '', true);
+    }
+    var head = K ? '<p class="more-h">작은 선물</p><section class="card mrows">' : '<div class="gl">작은 선물</div><div class="gc">';
+    return head + icon + pack + (K ? '</section>' : '</div>');
   }
   function icPaint() { var h = icHtml(); document.querySelectorAll('[data-fi-box]').forEach(function (el) { el.innerHTML = h; }); }
+  function pkSet(name) {
+    if (!icShow()) return;
+    if (!icFree() && name !== 'off') { pkLockMsg = true; return icPaint(); }
+    pkLockMsg = false;
+    if (icFree()) giftSave({ pack: name });
+    icPaint();
+  }
   function icSet(name) {
     if (!icShow() || icBusy) return;
     if (!icFree() && name !== 'default') { icLockMsg = true; icErr = ''; return icPaint(); }
@@ -621,13 +661,19 @@
     }, function () { icErr = '바꾸지 못했어요. 잠시 뒤 다시 해 주세요.'; }).then(function () { icBusy = false; icPaint(); });
   }
   if (IC) {
+    // 앱을 켤 때마다 조금 뒤 한 번 물어 둔다: 동참이 끝났으면 다음 시작 화면부터 분위기 팩이 꺼진다
+    setTimeout(function () { if (!icSt) icLoad(); }, 6500);
     window.FamilyNativeIcon = { done: function (r) { var f = r && icWait[r.id]; if (f) { delete icWait[r.id]; f(r); } } };
     document.addEventListener('click', function (e) {
       var t = e.target && e.target.closest; if (!t) return;
       var b;
       // ⓘ 같은 다른 단추를 누른 것은 펼치지 않는다
-      if ((b = e.target.closest('[data-fi-open]')) && (!e.target.closest('button') || e.target.closest('[data-fi-tog]'))) { icOpen = !icOpen; icErr = ''; icLockMsg = false; return icPaint(); }
+      if ((b = e.target.closest('[data-fg-open]')) && (!e.target.closest('button') || e.target.closest('[data-fg-tog]'))) {
+        if (b.getAttribute('data-fg-open') === 'pack') { pkOpen = !pkOpen; pkLockMsg = false; } else { icOpen = !icOpen; icErr = ''; icLockMsg = false; }
+        return icPaint();
+      }
       if ((b = e.target.closest('[data-fi-set]'))) return icSet(b.getAttribute('data-fi-set'));
+      if ((b = e.target.closest('[data-fg-set]'))) return pkSet(b.getAttribute('data-fg-set'));
     });
   }
   function inject() {
@@ -650,9 +696,9 @@
       return '<div class="fs-entry"><p>' + esc(app) + '는 함께해 주시는 분들의 마음으로 광고 없이 이어 가요</p><button type="button" data-fs-open="' + esc(app) + '">' + HEART + '동참</button></div>';
     },
     open: open,
-    /* 더보기 › 앱 설정 카드 안, 화면 설정 줄 바로 다음에 붙이는 '앱 아이콘' 줄(아이폰 앱에서 정기 후원자·운영자만, 그 밖에는 비어 있다).
+    /* 더보기 › 앱 설정 카드 바로 다음에 붙이는 '작은 선물' 묶음(제목 + 카드: 앱 아이콘, 분위기 팩). 아이폰 앱에서만 보이고 웹에서는 비어 있다.
        chev: 그 앱의 펼침 표시(화면 설정 줄과 같은 것). 처음 부를 때 앱과 서버에 물어보고, 답이 오면 스스로 채운다 */
-    iconRow: function (o) {   // o: { chev: 접힌 표시, chevOpen: 펼친 표시(디다코), mhead: false면 제목에 mhead를 붙이지 않는다 }
+    giftCard: function (o) {   // o: { chev: 접힌 표시, chevOpen: 펼친 표시(디다코), mhead: false면 제목에 mhead를 붙이지 않는다 }
       if (!IC) return '';
       inject(); icOpt = o || {};
       // 서버에 못 물었던 때(로그인 전 등)는 30초에 한 번까지 다시 묻는다. 로그인한 뒤 열면 다른 앱 동참이 보인다
