@@ -29,6 +29,8 @@
     + '.fi-join{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:var(--touch,44px);padding:0 16px;border:1px solid var(--line);border-radius:var(--r-pill,999px);background:var(--page);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}'
     + '.fi-join svg{width:20px;height:20px;fill:var(--accent);stroke:none}'
     + '.fi-tog{flex:none;display:inline-flex;align-items:center;min-width:var(--touch,44px);min-height:var(--touch,44px);justify-content:flex-end;margin:-.6em 0;padding:0;background:none;border:0;color:var(--ink-2);font:inherit;cursor:pointer}'
+    // 작은 선물 줄은 display:contents 상자(data-fi-box) 안에 있어서 앱의 :first-child·:first-of-type 규칙에 '첫 줄'로 잡혀 위 구분선과 위 여백이 빠졌다(2026-12-16 사용자). 다른 줄과 같게 되돌린다
+    + '[data-fi-box]>.mrow.mrow,[data-fi-box]>.gr.gr{border-top:1px solid var(--line)}[data-fi-box]>.mrow.mrow{padding-top:.8em}'
     + '[data-fg-open]{cursor:pointer}.fi-tog[aria-expanded="true"] .ops-chev{transform:rotate(180deg)}'
     + '.fi-note{margin:0;font-size:.85em;line-height:1.6;color:var(--ink-2);word-break:keep-all}'
     + '.fsup .fs-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg,16px);padding:var(--sp-4,16px);display:flex;flex-direction:column;gap:.7em;margin:0 0 var(--sp-3,12px)}'
@@ -676,8 +678,11 @@
    *   위에 그 화면의 바탕색(--page)을 위는 옅게, 아래는 짙게 덮어 글이 잘 읽히게 하고, 카드와 단추는 반투명 유리처럼 둔다(밝은·어두운 화면 모두 --page를 따른다).
    *   여는 한 장(코이데 기도를 열며, 디다코 말씀을 열며)은 그대로 둔다. 노트만(스크립트 줄의 data-gift-bg) 받고, 교회·공동체 화면에는 깔지 않는다 */
   var GIFT_BG_CSS = '.gift-on .pss:not(:has(> .pss-open, > [data-a="psskip"])){background:linear-gradient(color-mix(in srgb,var(--page) 40%,transparent),color-mix(in srgb,var(--page) 62%,transparent) 45%,color-mix(in srgb,var(--page) 88%,transparent)),var(--gift-bg) center/cover no-repeat var(--page)}'
-    + '.gift-on .pss:not(:has(> .pss-open, > [data-a="psskip"])) .pss-top{background:linear-gradient(color-mix(in srgb,var(--page) 70%,transparent) 60%,transparent)}'
-    + '.gift-on .pss:not(:has(> .pss-open, > [data-a="psskip"])) .pss-nav{background:linear-gradient(transparent,color-mix(in srgb,var(--page) 80%,transparent) 40%)}'
+    // 위 줄·아래 단추 줄의 덮개는 줄 상자(가운데 640px)가 아니라 화면 끝까지 깐다. 줄 상자에 깔면 그림 위에 네모 판처럼 보였다(2026-12-16 사용자 "그림자 박스 같은 게 있어")
+    + '.gift-on .pss:not(:has(> .pss-open, > [data-a="psskip"])) :is(.pss-top,.pss-nav){background:none;z-index:2}'
+    + '.gift-on .pss:not(:has(> .pss-open, > [data-a="psskip"])) :is(.pss-top,.pss-nav)::before{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);z-index:-1;pointer-events:none}'
+    + '.gift-on .pss:not(:has(> .pss-open, > [data-a="psskip"])) .pss-top::before{background:linear-gradient(color-mix(in srgb,var(--page) 55%,transparent) 50%,transparent)}'
+    + '.gift-on .pss:not(:has(> .pss-open, > [data-a="psskip"])) .pss-nav::before{background:linear-gradient(transparent,color-mix(in srgb,var(--page) 80%,transparent) 45%)}'
     + '.gift-on .pss :is(.pss-body li,.pss-body .card,.pss-x,.pss-music:not(.on),.pss-nav button:not(.pss-pray)){background:color-mix(in srgb,var(--surface) 76%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}';
   function giftBgUrl() {
     var g = giftSt(); if (!g.free) return '';
