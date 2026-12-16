@@ -110,11 +110,14 @@
 .sw-cord.loop .c { animation: sw-loop 2.4s ease-in-out infinite both; }
 @keyframes sw-loop { 0% { stroke-dashoffset: 1.01; opacity: 0; } 1% { opacity: 1; } 30% { stroke-dashoffset: 0; opacity: 1; } 70% { stroke-dashoffset: 0; opacity: 1; } 96% { stroke-dashoffset: -1.01; opacity: 0; } 100% { stroke-dashoffset: -1.01; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .splash { transition: none; } .sw-in, .splash-by, .sw-note path, .sw-cord .c, .sw-cord.loop .c, .sw-hoop .t, .sw-hoop .kn { animation: none; } }
-/* 작은 선물 · 분위기 팩(2026-12-16): 매달 동참하는 분의 처음 시작 화면 바탕에 계절 그림. 그림은 가운데를 비워 두어 타일이 하늘 위에 뜬다.
+/* 작은 선물 · 분위기 팩(2026-12-16): 매달 동참하는 분의 처음 시작 화면 바탕에 계절 그림. 그림은 가운데를 비워 두어 로고가 하늘 위에 뜬다.
+   로고는 초록·갈색 타일 바탕 없이 크림색 그림과 레터링만 그림 위에 그린다(사용자: 분위기에 맞게). 밝은 하늘에서도 보이게 부드러운 그림자를 깐다.
    이름·소개 글은 그림을 가리지 않게 감추고, 맨 아래 코이노비아 로고는 흰색으로 */
 .splash.gift { background: var(--page); }
 .gift-bg { position: absolute; inset: 0; background-position: center; background-size: cover; background-repeat: no-repeat; }
-.splash.gift .fl-tile { position: relative; box-shadow: 0 12px 32px rgba(0, 0, 0, .18); }
+.splash.gift .fl-tile { position: relative; width: 148px; height: 148px; border-radius: 0; overflow: visible; filter: drop-shadow(0 2px 3px rgba(40, 28, 16, .35)) drop-shadow(0 6px 18px rgba(40, 28, 16, .3)); }
+.splash.gift .fl-tile svg { overflow: visible; }
+.splash.gift .fl-tile svg > rect { display: none; }
 .splash.gift .splash-name, .splash.gift .splash-sub { display: none; }
 .splash.gift .splash-by { color: #fff; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .4)); }
 @media (prefers-reduced-motion: no-preference) { .gift-bg { animation: gift-in 2s cubic-bezier(.2, .7, .3, 1) both; } }
