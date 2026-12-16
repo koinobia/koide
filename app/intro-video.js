@@ -50,7 +50,7 @@ window.KoideIntroVideo = (() => {
           <p class="iv-big iv-in" ${d(2.6)}><b>코이</b>노니아 + <b>데</b>에시스</p><p class="iv-sub iv-in" ${d(3.6)}>함께 기도하고 간구해요</p>` },
       { ch: 'together', dur: 6000, cap: `우리 ${g} ${one}마다 기도의 끈에 매듭 자리가 있어요.`,
         html: cord({ homes: true }) },
-      { ch: 'together', dur: 7000, cap: `기도하면 매듭이 지어지고, 이웃한 두 ${one}을 다 기도하면 끈이 팽팽해져요.`,
+      { ch: 'together', dur: 7000, cap: `기도하면 매듭이 지어지고, 이웃한 두 ${one}을 다 기도하면 끈이 이어져요.`,
         html: cord({ tie: [.5, 1.3, 3.6, 2.1, 2.9, 4.6] }) },
       { ch: 'together', dur: 6000, cap: '누가 몇 번 기도했는지는 보이지 않아요. 끈이 이어진 모습만 보여요.',
         html: cord({ all: true, nums: [3, 1, 5, 2, 4, 1] }) + `<p class="iv-chip iv-in" ${d(3.2)}>끈이 이어진 모습만</p>` },
