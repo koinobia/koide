@@ -121,7 +121,7 @@ window.KoideBeatitudes = (() => {
     gf.className = 'bt-gift'; gf.setAttribute('role', 'region'); gf.setAttribute('aria-label', '기도한 날 선물');
     gf.innerHTML = `<p class="bt-g-day">기도한 지 ${s.n}일째예요</p>
       <p class="bt-ref">${ORD[s.t - 1]} 매듭이 묶였어요 · ${ref}</p><p class="bt-text">${esc(plain)}</p>
-      ${s.full ? '<p class="bt-plain bt-g-full">여덟 매듭이 다 묶여 끈이 팽팽해졌어요.</p>' : ''}
+      ${s.full ? '<p class="bt-plain bt-g-full">여덟 매듭이 모두 다 이어졌어요.</p>' : ''}
       <div class="bt-g-btns"><button class="btn" data-bt="go">묶음 보기</button><button class="btn ghost" data-bt="no">닫기</button></div>`;
     gf.addEventListener('click', e => {
       const b = e.target.closest('[data-bt]'); if (!b) return;
