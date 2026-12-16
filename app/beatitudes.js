@@ -119,12 +119,16 @@ window.KoideBeatitudes = (() => {
     const [ref, plain] = B[s.t - 1];
     gf = document.createElement('section');
     gf.className = 'bt-gift'; gf.setAttribute('role', 'region'); gf.setAttribute('aria-label', '기도한 날 선물');
-    gf.innerHTML = `<p class="bt-g-day">기도한 지 ${s.n}일째예요</p>
+    // 갑자기 튀어나오지 않게(2026-12-16, ux-common 113): 카드가 떠오르는 동안 매듭이 묶이고, 글이 차례로 나타나며, 단추는 맨 나중(0.9초)에 나온다.
+    //  1초 동안은 단추를 눌러도 닫히지 않는다(나도 모르게 눌러 꺼 버리지 않게). 디다코 노트 열매 장면과 같은 값
+    gf.innerHTML = `<svg class="bt-g-knot" viewBox="0 0 32 32" aria-hidden="true"><g class="bt-kn">${KNOT}</g></svg><p class="bt-g-day">기도한 지 ${s.n}일째예요</p>
       <p class="bt-ref">${ORD[s.t - 1]} 매듭이 묶였어요 · ${ref}</p><p class="bt-text">${esc(plain)}</p>
       ${s.full ? '<p class="bt-plain bt-g-full">여덟 매듭이 모두 다 이어졌어요.</p>' : ''}
       <div class="bt-g-btns"><button class="btn" data-bt="go">묶음 보기</button><button class="btn ghost" data-bt="no">닫기</button></div>`;
+    const until = Date.now() + 1000;
+    gf.classList.add('bt-wait'); setTimeout(() => { if (gf) gf.classList.remove('bt-wait'); }, 1000);
     gf.addEventListener('click', e => {
-      const b = e.target.closest('[data-bt]'); if (!b) return;
+      const b = e.target.closest('[data-bt]'); if (!b || Date.now() < until) return;
       if (b.dataset.bt === 'go') open({ n: s.n, last: !still() });
       else closeGift();
     });
