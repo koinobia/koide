@@ -29,7 +29,7 @@
     }
   };
   var PROV = { kakao: '카카오', google: '구글', apple: 'Apple' };
-  var TIP = '교회 관리자 계정처럼 다른 계정도 더해 두면, 누를 때 로그인 없이 바로 전환돼요. 계정마다 기록과 비밀번호는 따로예요. 목록에서 삭제해도 그 계정의 기록은 지워지지 않고, 다시 쓰려면 로그인하면 돼요. 이 기기에는 ' + MAX + '개까지 둘 수 있어요.';
+  var TIP = '누르면 로그인 없이 전환돼요. 목록에서 삭제해도 기록은 지워지지 않아요.';
   var C = null, A = null, editing = false, busy = '';
   var ls = {
     get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },

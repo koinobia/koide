@@ -257,7 +257,6 @@ function tplOf(s) {
   T.forEach(t => { const c = t.questions.filter(q => ids.has(q.id)).length; if (c > most) { best = t; most = c; } });
   return best;
 }
-const originText = (s, raw) => { const e = raw ? (x => String(x)) : esc; return s.from === 'blank' ? '빈 설문에서 직접 만들었어요.' : s.from === 'copy' ? `우리 교회 설문 "${e(s.fromTitle)}"을 복사했어요.` : `${e(A().name)} 기본 틀(${e(tplOf(s).nm)})을 가져왔어요. 원본은 그대로예요.`; };
 const markEdited = q => { if (!q.custom) q.edited = true; };
 const newQ = () => ({ id: 'q' + Date.now().toString(36) + Math.floor(Math.random() * 99), t: '', type: 'one', o: ['', ''], custom: true });
 
@@ -495,7 +494,7 @@ function newSheet() {
   const choices = [...ST.scope.depts.map(d => [d.id, d.name]), ...(ST.scope.all ? [['all', '교회 전체']] : [])];
   const depts = choices.length > 1 ? `<div class="tip-line"><span class="f-label">누구에게 물을까요?</span>${tip(cur === 'all' ? '링크 하나로 여러 부서가 답해요. 첫 문항에서 부서를 골라요.' : '이 부서만 쓰는 링크가 생겨요. 부서는 묻지 않아도 돼요.', '누구에게')}</div><div class="types" role="radiogroup" aria-label="부서">${choices.map(([id, n]) => `<button type="button" class="type-b${cur === id ? ' on' : ''}" role="radio" aria-checked="${cur === id}" data-sv="new-dept" data-v="${esc(id)}">${esc(n)}</button>`).join('')}</div>` : '';
   pop(`<h2 class="sheet-h">새 설문</h2><p class="sheet-sub">시작할 문항을 고르면 바로 고칠 수 있어요.</p>
-    ${depts}<div class="tip-line"><span class="f-label">${esc(A().name)} 기본 틀</span>${tip(`가져온 사본을 고쳐요. 기본 틀 원본은 바뀌지 않아요.${A().quiz ? ' 성경 이해도 스스로 점검을 더할 수 있어요.' : ''}`, '기본 틀')}</div>
+    ${depts}<div class="tip-line"><span class="f-label">${esc(A().name)} 기본 틀</span>${tip('사본을 고쳐요. 원본은 그대로예요.', '기본 틀')}</div>
     ${A().tpls.map((t, i) => pick('new-tpl', t.icon || 'spark', esc(t.nm), `${A().tpls.length > 1 ? esc(t.short) + ' ' : ''}문항 ${countQ(t.questions)}개, 약 ${t.mins}분`, i ? '' : '추천', i)).join('')}
     <div class="tip-line"><span class="f-label">우리 교회 설문</span>${closed.length ? tip('지난 설문을 복사해 같은 문항을 그대로 두면, 결과에서 작년과 나란히 볼 수 있어요.', '우리 교회 설문') : ''}</div>
     ${closed.length ? pick('new-copy', 'copy', '지난 설문 복사해서 고치기', '문항만 가져와요') : ''}
@@ -565,10 +564,10 @@ function qCard(s, q, i, no) {
       <div class="acts"><button class="link-btn" type="button" data-sv="o-add" data-i="${i}"${(q.o || []).length >= 12 ? ' disabled' : ''}>${ic('plus')}보기 더하기</button>${q.type !== 'range' && !(q.o || []).some(isOther) ? `<button class="link-btn" type="button" data-sv="o-other" data-i="${i}">${ic('plus')}'기타' 더하기</button>` : ''}</div>`;
   const last = qsAll(s).length - 1;
   return `<div class="card qc on" id="svqc-${i}"><div class="qc-ed">
-    <div class="tip-line"><label class="f-label" for="svqt-${i}">${q.sub ? '이어 묻는 문항' : no + '번 문항'}</label>${q.custom || q.edited ? '' : tip('그대로 두면 결과에서 작년과 나란히 볼 수 있어요. 고치면 나란히 보기와 두 문항 함께 보기에서 빠져요.', '문항')}</div>
+    <div class="tip-line"><label class="f-label" for="svqt-${i}">${q.sub ? '이어 묻는 문항' : no + '번 문항'}</label>${q.custom || q.edited ? '' : tip('고치면 작년과 나란히 볼 수 없어요.', '문항')}</div>
     <textarea class="field" id="svqt-${i}" data-svin="q-t" data-i="${i}" rows="2" maxlength="120" placeholder="무엇을 물을까요?">${esc(q.t)}</textarea>
     ${q.edited ? `<p class="hint">고친 문항이라 작년과 나란히 보기에서 빠져요.</p>` : ''}
-    <div class="tip-line"><span class="f-label">답 유형</span>${tip("하나만: 보기 하나를 골라요. 여러 개: 몇 개를 함께 골라요. 순위: 중요한 순서대로 3개까지 골라요. 구간: 30분 이하·30~60분처럼 작은 것부터 큰 것 순서가 있는 보기예요. 직접 쓰기: 글로 답해요.", "답 유형")}</div><div class="types">${EDIT_TYPES.map(tb).join('')}</div>
+    <div class="tip-line"><span class="f-label">답 유형</span>${tip('구간은 30분 이하, 30~60분처럼 순서가 있는 보기예요.', "답 유형")}</div><div class="types">${EDIT_TYPES.map(tb).join('')}</div>
     ${opts}
     <div class="qc-foot"><span class="req-sw"><button class="switch${q.opt ? '' : ' on'}" type="button" role="switch" aria-checked="${!q.opt}" data-sv="q-req" data-i="${i}" aria-label="필수 문항"><span></span></button>필수</span>
       <button class="icon-x" type="button" data-sv="q-move" data-i="${i}" data-v="-1" aria-label="위로"${i === 0 || (qsAll(s)[i - 1] || {}).dept ? ' disabled' : ''}>${ic('up')}</button>
@@ -592,17 +591,17 @@ function paintSaved() { const el = $('#svRoot .ed-meta .saved'); if (el) el.oute
 function viewEdit(s) {
   let no = 0; const list = qsAll(s);
   const cards = list.map((q, i) => { if (!q.sub && !q.dept) no++; return qCard(s, q, i, no); }).join('');
-  const quiz = A().quiz ? `<section class="card"><div class="set-row"><span><b>성경 이해도 스스로 점검</b>${tip(`점수는 아무도 볼 수 없고, 교회에는 합계만 남아요. 문항 모음 ${DID_BANK.length}개에서 쉬움·중간·어려움 2개씩 골라요. 바꿀 때도 같은 난이도 안에서 골라야 해마다 난이도별로 견줄 수 있어요.`, '스스로 점검')}<br><small class="soft">6문항, 약 ${A().quizMins}분</small></span>
+  const quiz = A().quiz ? `<section class="card"><div class="set-row"><span><b>성경 이해도 스스로 점검</b>${tip('점수는 아무도 볼 수 없고, 교회에는 합계만 남아요.', '스스로 점검')}<br><small class="soft">6문항, 약 ${A().quizMins}분</small></span>
       <button class="switch${s.check ? ' on' : ''}" type="button" role="switch" aria-checked="${!!s.check}" data-sv="quiz-on" aria-label="스스로 점검 넣기"><span></span></button></div>
       ${s.check ? quizPicked(s) : ''}</section>` : '';
-  const cmp = A().prepost && s.prev ? `<section class="card"><div class="tip-line"><b>지난 설문과 견주기</b>${tip('같은 문항을 고치지 않았을 때만 견줘요. 해마다: 작년 같은 설문과 한 문항을 나란히 봐요. 교재 전후: 지난 설문을 교재 시작 전, 이 설문을 교재가 끝난 뒤로 보고 문항마다 달라진 점을 견줘요. 이름 없이 받아서 같은 사람의 변화가 아니라 두 시점의 분포를 견줘요.', '견주기')}</div>
+  const cmp = A().prepost && s.prev ? `<section class="card"><div class="tip-line"><b>지난 설문과 견주기</b>${tip('같은 문항을 고치지 않았을 때만 견줘요.', '견주기')}</div>
       <div class="types" role="radiogroup" aria-label="지난 설문과 견주기"><button type="button" class="type-b${s.cmp === 'prepost' ? '' : ' on'}" role="radio" aria-checked="${s.cmp !== 'prepost'}" data-sv="cmp" data-v="year">해마다</button><button type="button" class="type-b${s.cmp === 'prepost' ? ' on' : ''}" role="radio" aria-checked="${s.cmp === 'prepost'}" data-sv="cmp" data-v="prepost">교재 전후</button></div></section>` : '';
   const side = `<section class="card pc-only"><h2>다 만들었으면</h2><p class="hint" style="margin:.4em 0 1em">답하는 화면을 미리 보고 여세요. 여는 창에서 닫는 날과 받는 방법을 정해요.</p>
       <div class="acts" style="flex-direction:column"><button class="btn" type="button" data-sv="open-sheet" data-id="${esc(s.id)}">${ic('send')}설문 열기</button><a class="btn ghost" href="${hashOf('try-' + s.id)}">${ic('eye')}답하는 화면 미리보기</a></div></section>
     <section class="card"><h2>누구에게</h2><p class="hint" style="margin:.4em 0 0">${s.linkMode === 'multi' ? '교회 전체에 묻는 설문이에요. 링크 하나로 여러 부서가 답하고, 첫 문항에서 소속을 골라요.' : `${esc(s.dept)}에 묻는 설문이에요. 이 부서만 쓰는 링크가 생겨요.`}</p></section>`;
   return `<a class="back-link" href="${hashOf('')}">${ic('back')}<span>설문</span></a><p class="eyebrow top-eyebrow">${esc(s.dept)}, 만드는 중</p>
     <input class="title-in" data-svin="title" value="${esc(s.title)}" maxlength="40" aria-label="설문 이름(눌러서 고치기)">
-    <p class="ed-meta">${savedHtml()}${tip(`${qCountText(s)}, 약 ${minsOf(s)}분이에요. 고친 것은 저절로 저장돼요. ${originText(s, true)}`, '이 설문')}</p>
+    <p class="ed-meta">${savedHtml()}${tip(`${qCountText(s)}, 약 ${minsOf(s)}분이에요. 고친 것은 저절로 저장돼요.`, '이 설문')}</p>
     <div class="two-col"><div class="col">${cards}<button class="add-q" type="button" data-sv="q-add">${ic('plus')}문항 더하기</button>${quiz}${cmp}
       <div class="acts" style="justify-content:space-between"><button class="link-btn warn" type="button" data-sv="del-draft" data-id="${esc(s.id)}">${ic('trash')}이 설문 지우기</button></div></div>
     <div class="col side pc-side">${side}</div></div>`;
@@ -683,11 +682,11 @@ function viewLive(s) {
   const hero = open ? `<section class="card hero"><span class="chip on" style="align-self:flex-start">● 받는 중</span>
       ${s.resp ? `<span class="big">${s.resp}<small>명이 답했어요</small></span>` : '<span class="big" style="font-size:1.6em">아직 답이 없어요</span>'}
       <p>${fmt(s.end)}에 저절로 닫혀요(${leftText(s.end)}).${s.limit ? ` ${s.limit}개까지 받아요.` : ''}</p>
-      <p class="note">${ic('lock')}<span>결과는 닫은 뒤에 볼 수 있어요.${tip('받는 동안 합계가 바뀌는 걸 보면 누가 어떻게 답했는지 짐작할 수 있어서 닫은 뒤에만 보여 드려요.', '결과')}</span></p></section>`
+      <p class="note">${ic('lock')}<span>결과는 닫은 뒤에 볼 수 있어요.${tip('받는 동안 보면 누가 답했는지 짐작할 수 있어서요.', '결과')}</span></p></section>`
     : `<section class="card hero"><span class="chip sched" style="align-self:flex-start">${ic('clock')}예약됨</span>
       <span class="big" style="font-size:1.45em">${fmt(s.start)}에 열려요</span><p>${fmt(s.end)}에 저절로 닫혀요.</p>
       <div class="acts" style="margin-top:.6em"><button class="btn small" type="button" data-sv="open-now" data-id="${esc(s.id)}">지금 바로 열기</button></div></section>`;
-  const share = `<section class="card"><h2>링크·QR 보내기${tip(open ? '앱이 없어도 이 링크나 QR로 답할 수 있어요. 단톡방에 올리거나 주보나 화면에 띄우세요.' : '미리 보내 둬도 돼요. 열리기 전에 들어오면 "아직 열리지 않았어요"가 보여요.', '링크와 QR')}</h2>
+  const share = `<section class="card"><h2>링크·QR 보내기${tip(open ? '앱이 없어도 이 링크나 QR로 답할 수 있어요.' : '미리 보내 둬도 돼요. 열리기 전에 들어오면 "아직 열리지 않았어요"가 보여요.', '링크와 QR')}</h2>
       <div class="share" style="margin-top:.8em"><div class="qr">${qrSvg(url)}</div><div class="share-r"><span class="url">${esc(url)}</span>
         <div class="acts"><button class="btn" type="button" data-sv="copy-link" data-id="${esc(s.id)}">${ic('copy')}링크 복사</button><button class="btn ghost" type="button" data-sv="share-link" data-id="${esc(s.id)}">${ic('send')}보내기</button></div>
         <div class="acts"><button class="btn small ghost" type="button" data-sv="qr-big" data-id="${esc(s.id)}">${ic('qr')}QR 크게 띄우기</button><button class="btn small ghost" type="button" data-sv="print-sheet" data-id="${esc(s.id)}">${ic('print')}안내지 인쇄</button></div></div></div></section>`;

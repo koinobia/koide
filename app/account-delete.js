@@ -43,7 +43,7 @@ window.KoideAcctDel = (() => {
   const WHY = [['', '고르지 않을게요'], ['rarely', '잘 쓰지 않게 됐어요'], ['hard', '쓰기 어려웠어요'], ['other', '다른 방법을 쓰기로 했어요'],
     ['privacy', '개인정보가 걱정돼요'], ['moved', '교회나 모임이 바뀌었어요'], ['restart', '새 계정으로 다시 시작해요'], ['etc', '그 밖의 이유']];
   const whyLabel = '떠나시는 이유';
-  const whyTip = '고르지 않아도 돼요. 고른 이유는 계정과 이어지지 않고 앱마다 합계로만 남아서, 누가 어떤 이유로 떠났는지는 운영자도 알 수 없어요.';
+  const whyTip = '고른 이유는 이름 없이 합계로만 남아요.';
   const whyOptions = cur => WHY.map(([v, t]) => `<option value="${v}"${v === (cur || '') ? ' selected' : ''}>${t}</option>`).join('');
   // 서버에 060이 아직 없을 때(함수 없음)만 예전 탈퇴로 돌아간다. 서버가 'bad: 글'로 막은 것(확인 글·막힘)은 그대로 알린다
   const noWhyFn = e => !!e && e.code === 'bad' && /받지 못했어요|준비하지 않았어요/.test(String(e.message || ''));

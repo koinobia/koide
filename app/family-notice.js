@@ -16,8 +16,8 @@
   'use strict';
   var STORE = { koide: 'koide-note-sb', didako: 'didako-note-sb' };
   var NAME = { koide: '코이데', didako: '디다코' };
-  var TIP = '코이노비아 운영자가 읽고 이 화면에 답해요. 답이 오면 앱을 열 때 알려 드려요. 문의는 13개월 동안 보관해요.';
-  var HARD_TIP = '이 버전에서는 바뀐 서버와 맞지 않는 곳이 있어서 더 쓸 수 없어요. 앱스토어에서 업데이트하면 기록은 그대로 이어져요.';
+  var TIP = '운영자가 이 화면에 답해요. 답이 오면 앱을 열 때 알려 드려요.';
+  var HARD_TIP = '업데이트해도 기록은 그대로예요.';
   var MAX = 1000, AGAIN = 30 * 60 * 1000, LATER = 3 * 24 * 60 * 60 * 1000;
   var C = null, notices = [], mine = null, ver = null, queue = [], band = null, ov = null, hard = null;
   var ui = { text: '', sending: false, err: '' }, lastLoad = 0, loading = false, pushed = false;
