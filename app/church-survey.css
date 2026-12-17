@@ -30,7 +30,8 @@
 .sv .top-eyebrow { margin: 0 0 2px; }
 .sv .top-eyebrow + h1 { margin-top: 0; }
 .sv .seg2 button { font: inherit; font-size: .84em; border: 0; border-radius: 8px; padding: .3em 1em; min-height: var(--touch); background: transparent; color: var(--ink-2); cursor: pointer; }
-.sv .admin-seg { max-width: 480px; margin: 0 0 14px; grid-template-columns: repeat(3, 1fr); }
+.sv .seg2 button.on { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px var(--shadow); }   /* 고른 칸(family-ui.css .seg2 button.on과 같다. 위 줄이 덮지 않게) */
+.sv .admin-seg { max-width: 320px; margin: 0 0 14px; }   /* 분석 칸의 [분석 | 설문] 두 칸(앱의 .admin-seg와 같다) */
 .sv .two-col { display: grid; gap: 14px; align-items: start; margin-top: 12px; }
 .sv .two-col > .col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .sv .two-col > .col > .card { margin: 0; }

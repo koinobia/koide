@@ -4497,7 +4497,6 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
       </div><div class="col side">${aSec('사람', [admRow])}</div></div>${aLock()}`;
     // 기도: 함께 기도해요는 부서마다 따로라 부서를 고르면 그 부서의 기도 칸으로 간다
     if (at === 'pray') return `${aHead(where, '기도')}
-      <p class="hint">함께 기도해요는 부서마다 따로 써요. 부서를 고르면 그 부서의 기도 칸으로 가요.</p>
       <section class="card mrows">${live.map(d => `<button class="mrow" data-act="opsgo" data-v="${esc(d.id)}"><span><b>${esc(d.name)}</b></span>${ICON.chevR}</button>`).join('')}</section>${aLock()}`;
     const dp = deptCard(), nClosed = C.depts.length - live.length;
     return `${aHead(where, '더보기')}
@@ -6235,12 +6234,11 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
         S.menu = null; S.atab = 'dept'; return enterOps(d1.id);
       }
       // 관리 모드 아래 메뉴(2026-12-13): 칸을 바꾸면 보는 곳(교회 전체·부서)은 그대로 두고 그 칸을 보인다.
-      //  교회 관리자가 부서 안에서 지금 칸을 한 번 더 누르면 교회 전체로 올라간다(휴대폰 앱의 "같은 칸 다시 누르면 맨 처음으로"와 같다)
+      //  지금 칸을 다시 눌러도 보는 곳은 그대로다. 교회 전체로는 맨 위 "‹ 교회 전체"로만 올라간다(2026-12-17)
       case 'atab': {
         const k = b.dataset.a;
         if (!inAdmin() || !k) return;
         S.menu = null;
-        if (S.op && k === atab() && S.tab === 'admin' && S.me && S.me.ops && S.me.ops.all) return enterChurch();
         svLeave();
         const go = () => {
           S.atab = k;
