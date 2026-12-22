@@ -3040,7 +3040,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
   //  [이 기도제목 담기]는 위 쓰기 칸에 "대상ㅡ내용" 한 줄로 넣어 준다(저장은 [대상별로 정리하기] → [추가하기]로 내가 한다). 따라 하기·화면 지도 장면에서는 그리지 않는다
   const EG = [['나', '', '바쁜 하루에도 마음이 조급하지 않도록'], ['엄마', '엄마', '무릎 통증이 줄고 밤에 편히 주무시도록'], ['교회', '교회', '주일학교 선생님들이 지치지 않도록']];
   const egOn = () => !QUIET && !!window.FamilySample && !D.items.length && FamilySample.on('koide-note');
-  const egList = () => `${FamilySample.bar('예시로 넣어 둔 기도제목이에요. 내 기도제목을 처음 더하면 저절로 사라져요.', 'data-a="eg-hide"')}
+  const egList = () => `${FamilySample.bar('예시 기도제목이에요.' + KoideTip.btn('내 기도제목을 처음 더하면 저절로 사라져요.', '예시'), 'data-a="eg-hide"')}
     <ul class="edit-list" style="margin-top:.7em">${EG.map(([name, , text], k) => `<li class="edit"><div class="edit-top fsm-head"><span class="tgt-btn" style="cursor:default">${esc(name)}</span>${FamilySample.tag()}</div>
       <p style="margin:0;padding:.2em .1em;line-height:1.5;word-break:keep-all">${esc(text)}</p>
       <div class="edit-foot" style="justify-content:flex-end"><button class="link" data-a="eg-take" data-v="${k}">이 기도제목 담기</button></div></li>`).join('')}</ul>`;
@@ -3490,7 +3490,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
           <section class="card"><p class="label">나만 보는 기록 · 동기화</p><p class="plain">기도제목과 기도한 기록은 먼저 이 기기에 남아요. 다른 기기에서도 이어 쓰려면 계정과 동기화에서 동기화를 켜고 비밀번호를 정해 주세요. 비밀번호와 복구용 낱말은 잘 보관해 주세요.</p>${go('계정과 동기화','sync')}</section>
         </div><div class="col">
           <section class="card"><p class="label">코이데는 기도를 이렇게 이해해요${KoideTip.btn('웨스트민스터 대요리문답이 풀어 쓴 기도의 뜻을 쉬운 말로 옮겼어요.', '코이데는 기도를 이렇게 이해해요')}</p><ol class="na-list">${teach.map(([a,b,t,l],i)=>`<li><span class="na-n">${i+1}</span><div><h3>${a}</h3><p class="plain">${b}</p>${go(l,t)}</div></li>`).join('')}</ol></section>
-          <section class="card"><p class="label">만든 곳 · 의견 보내기</p><p class="plain">쓰는 분들이 함께 만들어 가고 있어요. 불편한 점이나 바라는 점, 고마운 점을 보내 주세요.</p><button class="link" data-a="fbopen">의견 보내기 ›</button></section>
+          <section class="card"><p class="label">의견 보내기</p><p class="plain">쓰는 분들이 함께 만들어 가고 있어요. 불편한 점이나 바라는 점, 고마운 점을 보내 주세요.</p><button class="link" data-a="fbopen">의견 보내기 ›</button></section>
           <section class="card"><p class="label">쓴 것들</p><ul class="na-keep na-credit"><li><b>그림</b><span>나의 배지 그림과 첫 화면 영상은 AI로 만들었어요.</span></li><li><b>음악</b><span>기도하기의 찬송가 1~8장(송영) 연주</span></li><li><b>글꼴</b><span>고운바탕, IBM Plex Sans KR (SIL Open Font License)</span></li></ul></section>
         </div></div>
       </div>`;
@@ -3625,7 +3625,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
         <p class="hint" style="color:var(--warm)">기도제목은 여기 쓰지 말아 주세요.</p>
         <textarea id="fb-t" class="field" rows="6" maxlength="500" placeholder="불편한 점, 바라는 점, 고마운 점 무엇이든 좋아요." aria-label="의견">${esc(F.text)}</textarea>
         <p class="hint" style="margin:0;text-align:right"><span id="fb-n">${[...F.text].length}</span>/500</p>
-        <div class="row"><div><p class="label" style="margin:0">이름 밝히기</p><p class="hint" style="margin:.2em 0 0">${F.named ? namedHint : '끄면 누가 보냈는지 남기지 않아요.'}</p></div>
+        <div class="row"><div><p class="label" style="margin:0">이름 밝히기${KoideTip.btn('끄면 누가 보냈는지 남기지 않아요.', '이름 밝히기')}</p>${F.named ? `<p class="hint" style="margin:.2em 0 0">${namedHint}</p>` : ''}</div>
           <button type="button" class="switch${F.named ? ' on' : ''}" role="switch" aria-checked="${F.named}" aria-label="이름 밝히기" data-a="fbnamed"><span></span></button></div>
         <button class="btn wide" data-a="fbsend"${S.fbBusy ? ' disabled' : ''}>${S.fbBusy ? '보내는 중…' : '보내기'}</button></section>`}`;
   }
