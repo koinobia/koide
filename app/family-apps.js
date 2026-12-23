@@ -7,8 +7,9 @@
  *   ② 웹(브라우저): 그 앱의 웹 화면을 새 창으로 연다.
  * 갈 곳(to)
  *   코이데: 'ask'(노트의 새 기도제목 칸에 text를 채워 연다), 'church'(교회 화면), 'community'(코이데 공동체), 'home'(노트)
- *   디다코: 'home'(노트)
- *   받는 쪽 주소: 코이데 note.html?ask=글, index.html, koinonia.html / 디다코 note/. 앱 주소는 koide://ask?text=글, koide://church, koide://community, koide://, didako://
+ *   디다코: 'keep'(노트의 남기기 칸에 text를 채워 연다, 2026-12-23), 'home'(노트)
+ *   받는 쪽 주소: 코이데 note.html?ask=글, index.html, koinonia.html / 디다코 note/#keep=글, note/. 앱 주소는 koide://ask?text=글, koide://church, koide://community, koide://, didako://keep?text=글, didako://
+ *   keep의 글은 내가 쓴 감사와 기도라서 주소의 ? 뒤가 아니라 # 뒤에 싣는다(# 뒤는 인터넷으로 보내지 않아 서버에 남지 않는다)
  * 쓰는 법(화면 파일): family-apps.js를 불러온 뒤
  *   FamilyApps.open('koide', 'ask', { text: '질문 글' })
  *   더보기 줄에는 data-fa-open="koide"(갈 곳은 data-fa-to, 없으면 home)를 단 단추를 두면 누름은 이 파일이 받는다.
@@ -21,18 +22,19 @@
     didako: { name: '디다코', scheme: 'didako', web: 'https://didako.koinobia.com/' }
   };
   var STORE = { koide: '', didako: '' };   // 앱스토어 번호(숫자만). 출시 뒤 채운다
-  var MAX = 500;                           // 채워 보내는 글의 최대 길이
+  var MAX = 500, KEEP_MAX = 1500;          // 채워 보내는 글의 최대 길이(질문, 남길 글)
 
   // 갈 곳마다 [앱 주소, 웹 주소]
   function target(app, to, opt) {
     var a = APPS[app]; if (!a) return null;
-    var text = String((opt && opt.text) || '').trim().slice(0, MAX);
+    var text = String((opt && opt.text) || '').trim().slice(0, to === 'keep' ? KEEP_MAX : MAX);
     if (app === 'koide') {
       if (to === 'ask' && text) return ['koide://ask?text=' + encodeURIComponent(text), a.web + 'note.html?ask=' + encodeURIComponent(text)];
       if (to === 'church') return ['koide://church', a.web];
       if (to === 'community') return ['koide://community', a.web + 'koinonia.html'];
       return ['koide://', a.web + 'note.html'];
     }
+    if (to === 'keep' && text) return ['didako://keep?text=' + encodeURIComponent(text), a.web + 'note/#keep=' + encodeURIComponent(text)];
     return ['didako://', a.web + 'note/'];
   }
 
