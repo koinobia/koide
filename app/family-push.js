@@ -95,11 +95,13 @@
     if (!s && create) s = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(C.vapid) });
     return s;
   }
+  // 코이데는 신청과 승인 알림(family-push-account.js)이 같은 웹 알림 구독을 쓴다. 그 알림이 켜져 있으면 구독은 풀지 않는다(2026-12-23)
+  const acctUses = () => { try { return C.app === 'koide' && !!localStorage.getItem('koide-push-acct'); } catch (e) { return false; } };
   // 서버와 맞춘다: 켜진 알림이 있으면 등록(바꾸기), 없으면 지우고 구독도 푼다
   async function webSync() {
     if (!anyOn()) {
       const s = await sub(false);
-      if (s) { try { await rpc('push_unregister', { p_secret: ST.secret, p_endpoint: s.endpoint }); } catch (e) { if (e.status && e.status < 500) { /* 서버에 없던 기기 */ } else throw e; } await s.unsubscribe().catch(() => {}); }
+      if (s) { try { await rpc('push_unregister', { p_secret: ST.secret, p_endpoint: s.endpoint }); } catch (e) { if (e.status && e.status < 500) { /* 서버에 없던 기기 */ } else throw e; } if (!acctUses()) await s.unsubscribe().catch(() => {}); }
       ST.endpoint = ''; dirty = false; save(); return;
     }
     let s = await sub(true), j = s.toJSON(), p = j.keys || {};
