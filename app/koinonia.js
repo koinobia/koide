@@ -88,7 +88,7 @@
       '<button class="btn" data-a="join"'+(S.busy||!S.ok?' disabled':'')+'>동의하고 함께하기 신청</button>'+
       '<button class="link" data-a="back">나중에 할게요</button></div>';
   }
-  const waiting=()=>'<div class="card"><h1>함께하기를 신청했어요</h1><p>모임장이 승인하면 들어갈 수 있어요.</p><button class="btn ghost" data-a="back">코이데 노트로</button></div>';
+  const waiting=()=>'<div class="card"><h1>함께하기를 신청했어요</h1><p>모임장이 승인하면 들어갈 수 있어요.</p><button class="btn ghost" data-a="back">코이데 노트로</button></div>'+FamilyPushAccount.waitRow();
   const failed=()=>'<div class="card"><h1>초대 링크를 열 수 없어요</h1>'+error()+'<button class="btn ghost" data-a="back">코이데 노트로</button></div>';
   // 공동체 만들기는 겹쳐 뜨는 창 대신 독립된 카드 페이지로 보여 준다.
   function createPage(){
@@ -198,6 +198,9 @@
     S.ok=ev.target.checked;
     const b=document.querySelector('[data-a="join"],[data-a="create"]');if(b)b.disabled=!S.ok||S.busy;
   });
+  // 승인되면 알림 받기(2026-12-23, 공용 family-push-account.js): 기다리는 화면의 스위치
+  if(!demo)FamilyPushAccount.init({app:'koide',line:'mrow',sb:window.KoideSb,url:CFG.SUPABASE_URL,key:CFG.SUPABASE_KEY,vapid:CFG.PUSH_KEY||'',rpc:(n,a)=>window.KoideSb.rpc(n,a),session:()=>window.KoideSb.session()});
+  document.addEventListener('click',ev=>{if(ev.target.closest('[data-act="pushacct"]')){FamilyPushAccount.toggle().then(render);render();}});
   document.addEventListener('click',async ev=>{
     const b=ev.target.closest('[data-a]');
     if(S.menu&&!ev.target.closest('.menu')&&!(b&&b.dataset.a==='menu')){S.menu=null;render();if(!b)return;}
