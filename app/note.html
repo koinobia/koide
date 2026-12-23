@@ -2962,10 +2962,20 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
   const pilotBand = () => KoidePilot.mount($('#root > .wrap'), 'header.top', !QUIET && !S.ps && !KoideGuide.running() && !KoidePilot.isRoom());
   // 같은 사람(나 또는 내가 기도하는 사람)을 위한 기도제목이 두 개 이상인지
   const pilotTwo = () => { const n = {}; D.items.forEach(i => { if (!i.done && (i.target === 'me' || i.target.startsWith('p:'))) n[i.target] = (n[i.target] || 0) + 1; }); if (Object.keys(n).some(t => n[t] >= 2)) KoidePilot.done('n-two'); };
+  // 응답이나 감사를 디다코 노트에도 남긴다(2026-12-23, family-apps.js). 디다코의 남기기 칸에 글을 채워 열고, 저장은 거기서 누를 때 된다
+  const thxText = x => { const it = x.item && D.items.find(i => i.id === x.item); return it ? it.text + '\n' + (x.text === '응답받았어요' ? x.text : '응답: ' + x.text) : x.text; };
+  function toDidako(v) {
+    const text = D.thanks.filter(x => v ? x.id === v : x.date === TODAY()).map(thxText).join('\n'); if (!text) return;
+    if (DEMO) return toast('데모라 넘어가지 않아요');
+    if (FamilyApps.inApp() || navigator.standalone !== true) return FamilyApps.open('didako', 'keep', { text });
+    // 홈 화면에 둔 웹앱은 다른 웹앱에 글을 넘길 수 없어서 복사하고 알린다
+    let p; try { p = navigator.clipboard.writeText(text); } catch (e) { /* 아래에서 안내한다 */ }
+    Promise.resolve(p || Promise.reject()).then(() => toast('글을 복사했어요. 디다코를 열어 붙여 넣어 보세요'), () => toast('복사하지 못했어요. 글을 길게 눌러 복사해 주세요'));
+  }
   function thanksQuick() {
     const t = D.thanks.filter(x => x.date === TODAY());
     return `<section class="card t-thx"><p class="label">오늘 감사한 것</p>
-      ${t.length ? `<ul class="thanks">${t.map(x => `<li>${esc(x.text)}</li>`).join('')}</ul>` : ''}
+      ${t.length ? `<ul class="thanks">${t.map(x => `<li>${esc(x.text)}</li>`).join('')}</ul>${TUT ? '' : '<button class="link" type="button" style="align-self:flex-start" data-a="todidako">디다코에 남기기 → 디다코로 이동</button>'}` : ''}
       <form data-f="thanks" class="row" style="align-items:stretch"><input class="field" id="th-in" maxlength="200" placeholder="한 줄이면 충분해요" aria-label="오늘 감사한 것" value="${esc(S.thDraft || '')}"><button class="btn small" type="submit">남기기</button></form></section>`;
   }
   // 디다코에서 들고 온 질문을 이 기기에 30분 맡겨 둔다(로그인이나 따라 하기로 화면이 바뀌어도 쓰기 칸에 다시 채우려고). 저장하면 지운다
@@ -3264,7 +3274,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
       return `<i class="${prayedDays.has(d) ? 'on' : ''}${d === TODAY() ? ' today' : ''}" title="${short(d)}">${k + 1}</i>`; })].join('');
     const tab = S.lookTab === 'done' ? 'done' : 'thanks';
     const list = tab === 'thanks'
-      ? (thanks.length ? `<ul class="thanks">${thanks.map(x => { const it = x.item && D.items.find(i => i.id === x.item); return `<li><small>${short(x.date)}${x.kind === 'answer' ? ' · 응답' : ''}</small>${esc(x.text)}${it ? `<q>기도제목: ${esc(it.text)}</q>` : ''}</li>`; }).join('')}</ul>` : '<p class="hint">이 달에 남긴 감사와 응답은 없어요.</p>')
+      ? (thanks.length ? `<ul class="thanks">${thanks.map(x => { const it = x.item && D.items.find(i => i.id === x.item); return `<li><small>${short(x.date)}${x.kind === 'answer' ? ' · 응답' : ''}</small>${esc(x.text)}${it ? `<q>기도제목: ${esc(it.text)}</q>` : ''}${TUT ? '' : `<button class="link quiet" type="button" style="display:block" data-a="todidako" data-v="${x.id}">디다코에 남기기</button>`}</li>`; }).join('')}</ul>` : '<p class="hint">이 달에 남긴 감사와 응답은 없어요.</p>')
       : (doneL.length ? doneL.map(i => `<div class="note"><p><span class="tag">${esc(targetName(i.target))}</span>${esc(i.text)}</p><span class="days">${short(i.created)} ~ ${short(i.done.date)} · ${i.done.how === 'answer' ? '응답받았어요' : '맡겨 두었어요'}</span>
         <button class="link quiet" data-a="undone" data-v="${i.id}" style="align-self:flex-start">다시 기도하기</button></div>`).join('') : '<p class="hint">이 달에 마친 기도는 없어요.</p>');
     return head + `<div class="n-two"><div class="n-main"><div class="month-nav"><button class="btn ghost small" data-a="lookm" data-v="${shift(-1)}"${M > first ? '' : ' disabled'} aria-label="이전 달">‹</button><b>${y}년 ${m}월</b><button class="btn ghost small" data-a="lookm" data-v="${shift(1)}"${M < cur ? '' : ' disabled'} aria-label="다음 달">›</button></div>
@@ -4381,6 +4391,7 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
       case 'mode': setPref('mode', v === 'system' ? '' : v); KoidePilot.done('c-style'); earn('a-style'); return render();
       case 'accent': setPref('accent', v); KoidePilot.done('c-style'); earn('a-style'); return render();
       case 'style': setPref('style', v); KoidePilot.done('c-style'); earn('a-style'); return render();
+      case 'todidako': return toDidako(v);
       case 'lookm': S.lookM = v; return render();
       case 'lookv': S.lookV = v; return render();
       case 'badges': go('badges'); return;
