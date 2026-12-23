@@ -18,7 +18,7 @@
     ],
     didako: [
       { k: 'today', type: 'time', def: '07:00', name: '오늘의 질문', desc: '', text: '오늘의 질문이 기다리고 있어요.', go: '#/today' },
-      { k: 'week', type: 'weekday', t: '08:00', def: 0, name: '이번 주의 질문', desc: '정한 요일 아침 8시에 알려요.', text: '이번 주의 질문이 열렸어요. 천천히 펴 보세요.', go: '#/explore' }
+      { k: 'week', type: 'weekday', t: '08:00', def: 0, name: '통독', desc: '정한 요일 아침 8시에 알려요.', text: '통독을 이어서 읽어 볼까요?', go: '#/explore' }
     ]
   };
   // 알림 글과 눌렀을 때 열 곳은 서버(pray-for supabase/functions/push-send)의 TEXT와 같아야 한다. 위 KINDS의 text·go가 그 사본이다
