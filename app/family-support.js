@@ -144,9 +144,11 @@
   var USES = [['서버와 기록 보관', 25000], ['도메인과 사이트', 2000], ['앱 유지보수', 22000], ['앱스토어 등록', 11000]];
   function won(n) { return n.toLocaleString('ko-KR') + '원'; }
   function useTotal() { return USES.reduce(function (a, u) { return a + u[1]; }, 0); }
+  // 웹사이트의 후원 방법이 열렸는가. koinobia 저장소 site.js의 donate(또는 donateUrl)를 채우는 날 true로 바꾼다. 닫혀 있는 동안은 "준비 중"뿐인 쪽으로 보내지 않는다(2026-12-23)
+  var SITE_OPEN = false;
   var KEEPS = [
     ['마음이 원할 때만', '한 번만 보내셔도 되고, 매달 보내셔도 돼요. 언제든 멈출 수 있어요. 앱 안에서 후원을 권하는 알림은 보내지 않아요.'],
-    ['모두에게 같은 앱', '마음을 보내셔도, 보내지 않으셔도 앱의 기능은 같아요. 후원자만 쓰는 기능이나 등급은 없어요.'],
+    ['모두에게 같은 앱', '마음을 보내셔도, 보내지 않으셔도 앱의 기능은 같아요. 매달 함께하는 분께는 앱 아이콘과 앱 분위기 같은 꾸밈을 작은 선물로 드려요.'],
     ['가장 큰 도움은 기도예요', '금액이 아니어도 괜찮아요. 응원 한 줄과 기도가 가장 큰 힘이에요.']
   ];
   // 아이폰 앱 안 후원. 앱(Swift)이 만든 통로가 있을 때만 일한다. 웹에는 없다
@@ -745,8 +747,9 @@
         + '<section class="card fs-card"><p class="fs-label">함께 이어 가는 작은 일</p>' + aboutHtml('fs-text').replace(/fo-sub/g, 'fs-sub') + '</section>'
         + '<section class="card fs-card"><p class="fs-label">후원금은 이렇게 쓰여요</p><p class="fs-text">코이노비아가 두 앱을 이어 가는 데 드는 한 달 비용이에요.</p><ul class="fs-keep">' + uses + '</ul><p class="fs-text">모두 합해 한 달에 ' + won(useTotal()) + '이 들어요. 남는 마음은 다음 교재를 만드는 데 써요.</p></section>'
         + '<section class="card fs-card"><p class="fs-label">우리가 지키는 것</p><ul class="fs-keep">' + keeps + '</ul></section>'
-        + '<section class="card fs-card"><p class="fs-label">자세한 안내</p><p class="fs-text">후원 방법과 후원금 사용 내역은 코이노비아 웹사이트에서 볼 수 있어요.</p>'
+        + (SITE_OPEN ? '<section class="card fs-card"><p class="fs-label">자세한 안내</p><p class="fs-text">후원 방법과 후원금 사용 내역은 코이노비아 웹사이트에서 볼 수 있어요.</p>'
         + '<a class="btn fs-btn" href="' + URL + '" target="_blank" rel="noopener">웹사이트에서 보기</a></section>'
+          : '<section class="card fs-card"><p class="fs-label">후원하는 방법</p><p class="fs-text">웹에서 후원하는 방법은 준비하고 있어요. 열리면 이 자리에서 알려 드릴게요.</p></section>')
         + '</div>';
     }
   };
