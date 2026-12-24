@@ -13,11 +13,13 @@
     + '@media (min-width:1000px){.fsh-tab{font-size:1.625rem}}'
     + '.fsh-title{font:700 1.875rem/1.3 var(--f-display);margin:14px 0 0;color:var(--ink)}'
     + '.fsh-title + .card,.fsh-title + .fsup{margin-top:18px}'
-    /* 더보기 두 칸(넓은 화면): 교회·공동체 더보기(.more-grid)와 같은 값이다. 왼쪽·오른쪽 폭이 같은 두 칸, 칸 사이 16px, 전체 폭은 위 막대 안쪽(1160px, 안쪽 여백 포함)이다. 노트의 더보기 두 칸 틀에 fsh-more를 붙여 쓴다(2026-12-01) */
+    /* 더보기 두 칸(넓은 화면): 교회·공동체 더보기(.more-grid)와 같은 값이다. 왼쪽·오른쪽 폭이 같은 두 칸, 칸 사이 16px, 전체 폭은 위 막대 안쪽(1004px, 안쪽 여백 포함)이다. 노트의 더보기 두 칸 틀에 fsh-more를 붙여 쓴다(2026-12-01) */
     + '@media (min-width:1000px){html .fsh-more{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;align-items:start}html .fsh-more > .n-side{position:static;max-height:none;overflow:visible}}'
     /* 위쪽 메뉴(넓은 화면): 교회·공동체 화면이 쓰는 family-ui.css의 .topnav 규칙과 같은 값이다(.92em · 높이 40px · 선택은 600). 노트는 family-ui.css를 안 불러서 여기에 같이 둔다 */
     + '.topnav :is(button,a){display:inline-flex;align-items:center;text-decoration:none;font-family:var(--f-body);font-size:.92em;font-weight:400;background:none;border:0;color:var(--ink-2);padding:.5em .9em;border-radius:var(--r-sm,10px);cursor:pointer;min-height:40px;white-space:nowrap}'
     + '.topnav :is(button,a).on{background:var(--accent-soft);color:var(--accent);font-weight:600}'
+    /* 위 막대 톱니와 제목 줄 오른쪽 그림 단추(넓은 화면): 그림의 오른쪽 끝이 내용(카드) 오른쪽 끝과 맞는다. family-ui.css와 같은 값이다(2026-12-24) */
+    + '@media (min-width:1000px){.topbar :is(.icon-btn,.ic-btn),.top:has(> * > .fsh-tab) > .icon-btn:last-child,.page-top > div > .ib:last-child:not([style]){margin-right:calc((1.35em - var(--touch,44px))/2)}}'
     /* 단추: family-ui.css의 .btn과 같은 값(높이 44px · 굵기 600 · 둥글기 12px · 옆 여백 1.1em). 큰 단추(.lg, 코이데 .help-go)는 56px · 1.1em · 700. 앱 안 .btn 규칙보다 먼저 이기도록 html을 앞에 붙였다 */
     + 'html .btn{min-height:var(--touch,44px);padding-top:0;padding-bottom:0;padding-left:1.1em;padding-right:1.1em;border-radius:var(--r-md,12px);font-weight:600}'
     + 'html .btn.lg,html .btn.help-go{min-height:56px;font-size:1.1em;font-weight:700;border-radius:var(--r-md,12px)}'

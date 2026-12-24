@@ -76,8 +76,8 @@ button, a, label, summary, select, input, [role="button"], [data-a], .brand { to
   .topnav { display: flex; }
   .tabs { display: none !important; }
   .topbar .wrap { max-width: var(--w-shell); }
-  .wrap.has-top { max-width: var(--w-page); padding-top: 28px; padding-bottom: 56px; }   /* 하위 페이지(소개·사용법·의견 보내기·계정·배지·그물 등)는 640px 한 줄: 디다코 노트와 같다(--w-page). 첫 화면(탭 화면)은 아래 두 칸 틀이 1160px로 넓힌다 */
-  /* 오늘 화면: 왼쪽에 오늘 기도할 제목, 오른쪽에 끈과 감사(공동체 '이번 달'과 같은 짜임). 위쪽 메뉴와 같은 폭으로 맞춘다 */
+  .wrap.has-top { max-width: var(--w-page); padding-top: 28px; padding-bottom: 56px; }   /* 하위 페이지(소개·사용법·의견 보내기·계정·배지·그물 등)는 640px 한 줄: 디다코 노트와 같다(--w-page). 첫 화면(탭 화면)은 아래 두 칸 틀이 위 막대 폭(--w-shell)으로 넓힌다 */
+  /* 오늘 화면: 왼쪽에 오늘 기도할 제목, 오른쪽에 끈과 감사와 순례길(공동체 '이번 달'과 같은 짜임). 위쪽 메뉴와 같은 폭으로 맞춘다 */
   .wrap.has-top:has(.t-grid) { max-width: var(--w-shell); }
   .t-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 0 24px; align-items: start; }
   .t-side { position: sticky; top: calc(4.4em + env(safe-area-inset-top, 0px)); }
@@ -2941,8 +2941,8 @@ window.FAMILY_IAP_PREFIX = 'koide.support.'; window.FAMILY_SUPPORT_IMG = 'img/su
       ${set.map(i => { const on = prayedToday(i.id); return `<div class="today-item${on ? ' on' : ''}"><p><span class="tag">${esc(targetName(i.target))}</span>${esc(i.text)}</p>
         <div class="row"><span class="days">${daysSince(i.created)}일째</span><button class="pray-btn${on ? ' on' : ''}" data-a="pray" data-v="${i.id}" aria-pressed="${on}">${on ? ICON.check + '기도했어요' : '기도했어요'}</button></div></div>`; }).join('')}
       ${done === set.length ? `<p class="hint">오늘 기도할 제목을 다 기도했어요.${all.length > set.length ? ' 다른 기도제목도 함께 기도해 볼까요?' : ''}</p>` : ''}
-      <button class="btn ghost" data-a="psopen" data-v="${done === set.length ? 'all' : 'today'}">${done === set.length && all.length > set.length ? '모든 기도제목으로 기도하기' : '한 장씩 기도하기'}</button></section>${pgCardHtml()}</div>
-      <div class="t-side">${cordHtml()}${thanksQuick()}</div></div>`;
+      <button class="btn ghost" data-a="psopen" data-v="${done === set.length ? 'all' : 'today'}">${done === set.length && all.length > set.length ? '모든 기도제목으로 기도하기' : '한 장씩 기도하기'}</button></section></div>
+      <div class="t-side">${cordHtml()}${thanksQuick()}${pgCardHtml()}</div></div>`;
   }
   // ── 시범 설문(survey.js): 시작한 지 3·7·14일째에 오늘 화면이 그려진 1.5초 뒤 팝업 카드(앱을 연 뒤 한 번만). 로그인하지 않았거나 장면 주소, 안내·기도하기·다른 창이 떠 있으면 없다 ──
   //  시작한 날 = 기도제목·기도한 날·감사 기록 중 가장 이른 날(아직 없으면 survey.js가 이 기기에서 처음 연 날로 센다). 보내는 숫자는 사용자가 켰을 때만, 기도 내용은 없다
