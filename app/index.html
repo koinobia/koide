@@ -63,6 +63,7 @@ html { touch-action: manipulation; }
 @media (max-width: 430px) { :root[data-big="2"] .topbar .wrap { gap: .4em; } :root[data-big="2"] .badge-btn { padding-left: .7em; gap: .3em; } }
 /* 따라 하기(guide.js) 중에는 위·아래 막대를 늘 보이게: 안내가 가리키는 탭이 스크롤로 숨지 않게 */
 html.kg-on body.hide-bars .topbar, html.kg-on body.hide-bars .tabs { transform: none; }
+.kg { --kg-c: #2B6A62; }   /* 따라 하기 방울 색: 코이데 초록(2026-12-24, 공용 family-guide.css가 이 색 하나로 방울을 그린다) */
 main.wrap { padding-top: 14px; padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
 /* 화면 제목 줄: 왼쪽 사랑방·제목, 오른쪽 날짜와 버튼 */
 .page-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; }

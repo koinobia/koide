@@ -411,6 +411,7 @@ body.hide-bars .topbar { transform: translateY(calc(-100% - 32px)); }   /* 그�
 body.hide-bars .tabs { transform: translateY(calc(100% + 32px)); }
 /* 따라 하기(guide.js) 중에는 위·아래 막대를 늘 보이게: 안내가 가리키는 탭이 스크롤로 숨지 않게 */
 html.kg-on body.hide-bars .topbar, html.kg-on body.hide-bars .tabs { transform: none; }
+.kg { --kg-c: #2B6A62; }   /* 따라 하기 방울 색: 코이데 초록(2026-12-24, 공용 family-guide.css가 이 색 하나로 방울을 그린다) */
 @media (prefers-reduced-motion: reduce) { .topbar, .tabs { transition: none; } }
 /* 기도하기 판 */
 .sheet-back { position: fixed; inset: 0; background: color-mix(in srgb, var(--ink) 45%, transparent); z-index: 30; display: grid; place-items: end center; padding: 16px; }

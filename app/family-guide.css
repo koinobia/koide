@@ -1,6 +1,7 @@
 /* 따라 하기(family-guide.js): 비출 곳만 밝고 나머지는 어둡게 눌리지 않는 안내. 코이노비아 유리 방울이 화면 아래 한 자리에서 말한다(2026-12-15)
-   가족 앱 공용 부품. 원본은 디다코 저장소 shared/family-ui/에만 두고 sync.sh로 복사한다. 색은 앱 변수(--accent, --surface …)를 쓰고, 방울만 코이노비아 남색(소개 사이트의 --navy)으로 두 앱이 같다 */
-.kg { position: fixed; z-index: 100; pointer-events: none; overflow: hidden; --kg-navy: #142230; --kg-navy-2: #22384D; --kg-navy-3: #3B5670; --kg-cream: #F4EFE4; }
+   가족 앱 공용 부품. 원본은 디다코 저장소 shared/family-ui/에만 두고 sync.sh로 복사한다. 색은 앱 변수(--accent, --surface …)를 쓴다.
+   방울은 그림 없이 빛나는 유리 방울 하나(2026-12-24, 코이노비아 로고를 뺐다). 색은 --kg-c 하나로 정하고 앱 파일이 덧씌운다(코이데 초록 #2B6A62, 디다코 갈색 #6B4A2E). 없으면 앱 색 */
+.kg { position: fixed; z-index: 100; pointer-events: none; overflow: hidden; --kg-o: var(--kg-c, var(--accent)); }
 .kg-safe { position: absolute; left: 0; bottom: 0; width: 1px; height: env(safe-area-inset-bottom, 0px); visibility: hidden; }
 @property --kg-a { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
 @keyframes kg-spin { to { --kg-a: 360deg; } }
@@ -22,22 +23,24 @@
 .kg-edge-b { padding: 10px; filter: blur(14px); opacity: .5; }
 @keyframes kg-wake { 0% { opacity: 0; } 35% { opacity: 1; } }
 
-/* 방울(말하는 자리): 아래 한 곳에 떠 있는 유리 판. 위 가운데에 코이노비아 방울이 걸쳐 있다 */
+/* 방울(말하는 자리): 아래 한 곳에 떠 있는 유리 판. 위 가운데에 빛나는 방울이 걸쳐 있다 */
 .kg-bubble { position: absolute; pointer-events: auto; box-sizing: border-box; max-height: calc(100% - 24px); overflow: visible; color: var(--ink); border-radius: 26px; padding: 30px var(--sp-4) var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-2); outline: none;
   background: color-mix(in srgb, var(--surface) 84%, transparent); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6);
   border: 1px solid color-mix(in srgb, var(--surface) 60%, #fff); box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), 0 18px 40px rgb(0 0 0 / .28); }
 .kg-in { display: flex; flex-direction: column; gap: var(--sp-2); }
 .kg-bar-p { position: absolute; left: 22px; right: 22px; top: 12px; height: 3px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 10%, transparent); overflow: hidden; }
 .kg-bar-p i { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 3px; background: var(--accent); transition: width .45s ease; }
-.kg-orb { position: absolute; z-index: 1; left: 50%; top: -32px; width: 60px; height: 60px; margin-left: -30px; border-radius: 50%; }
+.kg-orb { position: absolute; z-index: 1; left: 50%; top: -32px; width: 60px; height: 60px; margin-left: -30px; border-radius: 50%; animation: kg-idle 6s ease-in-out infinite; }
 .kg-orb > i { position: absolute; border-radius: 50%; }
-.kg-orb-halo { inset: -9px; background: conic-gradient(from var(--kg-a), var(--kg-navy), var(--kg-navy-3), var(--accent-mid), var(--kg-navy-2), var(--kg-navy)); filter: blur(12px); opacity: .45; animation: kg-spin 5s linear infinite; }
-.kg-orb-liq { inset: 0; background: radial-gradient(circle, var(--kg-navy) 0 38%, transparent 72%), conic-gradient(from var(--kg-a), var(--kg-navy), var(--kg-navy-2), var(--kg-navy-3), var(--kg-navy-2), var(--kg-navy)); filter: blur(4px); animation: kg-spin 5s linear infinite; }
-.kg-orb-glass { inset: 0; background: radial-gradient(ellipse 34% 22% at 36% 20%, rgb(255 255 255 / .8), rgb(255 255 255 / 0)), radial-gradient(circle at 50% 100%, rgb(255 255 255 / .3), rgb(255 255 255 / 0) 45%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .55), inset 0 -6px 12px rgb(0 0 0 / .25), 0 8px 18px rgb(0 0 0 / .25); }
-.kg-mark { position: absolute; inset: 11px; width: 38px; height: 38px; fill: var(--kg-cream); filter: drop-shadow(0 1px 1px rgb(0 0 0 / .3)); animation: kg-float 6s ease-in-out infinite; }
-.kg-orb.kg-talk .kg-orb-liq, .kg-orb.kg-talk .kg-orb-halo { animation-duration: 1.6s; }
-.kg-orb.kg-talk { animation: kg-breathe .9s ease-in-out 2; }
-@keyframes kg-float { 50% { transform: translateY(-1.5px) rotate(-4deg); } }
+/* 둘레 빛 → 안쪽 물빛(가운데 흰빛이 천천히 돈다) → 유리 윤기. 셋 다 --kg-o 한 색에서 밝고 어두운 빛을 섞어 만든다 */
+.kg-orb-halo { inset: -8px; background: conic-gradient(from var(--kg-a), var(--kg-o), color-mix(in srgb, var(--kg-o) 45%, #fff), var(--kg-o)); filter: blur(10px); opacity: .38; animation: kg-spin 9s linear infinite; }
+.kg-orb-liq { inset: 0; overflow: hidden; background: color-mix(in srgb, var(--kg-o) 82%, #000); }
+.kg-orb-liq::before { content: ''; position: absolute; inset: -6%; background: radial-gradient(circle at 50% 60%, #fff 0 7%, color-mix(in srgb, var(--kg-o) 22%, #fff) 20%, transparent 54%), conic-gradient(from var(--kg-a), color-mix(in srgb, var(--kg-o) 80%, #000), var(--kg-o), color-mix(in srgb, var(--kg-o) 55%, #fff), var(--kg-o), color-mix(in srgb, var(--kg-o) 80%, #000)); filter: blur(3.6px); animation: kg-spin 9s linear infinite; }
+.kg-orb-glass { inset: 0; background: radial-gradient(ellipse 34% 20% at 35% 19%, rgb(255 255 255 / .85), rgb(255 255 255 / 0)), radial-gradient(circle at 50% 100%, rgb(255 255 255 / .28), rgb(255 255 255 / 0) 45%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .5), inset 0 -5px 12px rgb(0 0 0 / .2), 0 8px 18px rgb(0 0 0 / .25); }
+/* 말할 때: 물빛이 빨리 돌고 두 번 크게 숨 쉰 뒤 다시 천천히 숨 쉰다 */
+.kg-orb.kg-talk .kg-orb-liq::before, .kg-orb.kg-talk .kg-orb-halo { animation-duration: 1.6s; }
+.kg-orb.kg-talk { animation: kg-breathe .9s ease-in-out 2, kg-idle 6s ease-in-out 1.8s infinite; }
+@keyframes kg-idle { 50% { transform: scale(1.06); } }
 @keyframes kg-breathe { 50% { transform: scale(1.07); } }
 
 .kg-head { display: flex; align-items: center; min-height: 36px; gap: var(--sp-2); }
