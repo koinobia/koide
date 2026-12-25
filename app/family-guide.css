@@ -23,20 +23,21 @@
 .kg-edge-b { padding: 10px; filter: blur(14px); opacity: .5; }
 @keyframes kg-wake { 0% { opacity: 0; } 35% { opacity: 1; } }
 
-/* 방울(말하는 자리): 아래 한 곳에 떠 있는 유리 판. 위 가운데에 빛나는 방울이 걸쳐 있다 */
-.kg-bubble { position: absolute; pointer-events: auto; box-sizing: border-box; max-height: calc(100% - 24px); overflow: visible; color: var(--ink); border-radius: 26px; padding: 30px var(--sp-4) var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-2); outline: none;
+/* 방울(말하는 자리): 아래 한 곳에 떠 있는 유리 판. 빛나는 방울이 글 바로 왼쪽에 놓여, 대화창에서 말하는 사람처럼 보인다(2026-12-25. 그전에는 판 위 가운데에 걸쳐 걸음 막대를 가렸다) */
+.kg-bubble { position: absolute; pointer-events: auto; box-sizing: border-box; max-height: calc(100% - 24px); overflow: visible; color: var(--ink); border-radius: 26px; padding: 22px var(--sp-4) var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-2); outline: none;
   background: color-mix(in srgb, var(--surface) 84%, transparent); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6);
   border: 1px solid color-mix(in srgb, var(--surface) 60%, #fff); box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), 0 18px 40px rgb(0 0 0 / .28); }
 .kg-in { display: flex; flex-direction: column; gap: var(--sp-2); }
 .kg-bar-p { position: absolute; left: 22px; right: 22px; top: 12px; height: 3px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 10%, transparent); overflow: hidden; }
 .kg-bar-p i { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 3px; background: var(--accent); transition: width .45s ease; }
-.kg-orb { position: absolute; z-index: 1; left: 50%; top: -32px; width: 60px; height: 60px; margin-left: -30px; border-radius: 50%; animation: kg-idle 6s ease-in-out infinite; }
+/* 높이(top)는 글이 시작하는 곳에 엔진이 맞춘다(제목 줄이 없거나 큰 글씨여도 글 옆에 오게) */
+.kg-orb { position: absolute; z-index: 1; left: 14px; top: 66px; width: 46px; height: 46px; border-radius: 50%; animation: kg-idle 6s ease-in-out infinite; }
 .kg-orb > i { position: absolute; border-radius: 50%; }
 /* 둘레 빛 → 안쪽 물빛(가운데 흰빛이 천천히 돈다) → 유리 윤기. 셋 다 --kg-o 한 색에서 밝고 어두운 빛을 섞어 만든다 */
-.kg-orb-halo { inset: -8px; background: conic-gradient(from var(--kg-a), var(--kg-o), color-mix(in srgb, var(--kg-o) 45%, #fff), var(--kg-o)); filter: blur(10px); opacity: .38; animation: kg-spin 9s linear infinite; }
+.kg-orb-halo { inset: -6px; background: conic-gradient(from var(--kg-a), var(--kg-o), color-mix(in srgb, var(--kg-o) 45%, #fff), var(--kg-o)); filter: blur(8px); opacity: .38; animation: kg-spin 9s linear infinite; }
 .kg-orb-liq { inset: 0; overflow: hidden; background: color-mix(in srgb, var(--kg-o) 82%, #000); }
-.kg-orb-liq::before { content: ''; position: absolute; inset: -6%; background: radial-gradient(circle at 50% 60%, #fff 0 7%, color-mix(in srgb, var(--kg-o) 22%, #fff) 20%, transparent 54%), conic-gradient(from var(--kg-a), color-mix(in srgb, var(--kg-o) 80%, #000), var(--kg-o), color-mix(in srgb, var(--kg-o) 55%, #fff), var(--kg-o), color-mix(in srgb, var(--kg-o) 80%, #000)); filter: blur(3.6px); animation: kg-spin 9s linear infinite; }
-.kg-orb-glass { inset: 0; background: radial-gradient(ellipse 34% 20% at 35% 19%, rgb(255 255 255 / .85), rgb(255 255 255 / 0)), radial-gradient(circle at 50% 100%, rgb(255 255 255 / .28), rgb(255 255 255 / 0) 45%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .5), inset 0 -5px 12px rgb(0 0 0 / .2), 0 8px 18px rgb(0 0 0 / .25); }
+.kg-orb-liq::before { content: ''; position: absolute; inset: -6%; background: radial-gradient(circle at 50% 60%, #fff 0 7%, color-mix(in srgb, var(--kg-o) 22%, #fff) 20%, transparent 54%), conic-gradient(from var(--kg-a), color-mix(in srgb, var(--kg-o) 80%, #000), var(--kg-o), color-mix(in srgb, var(--kg-o) 55%, #fff), var(--kg-o), color-mix(in srgb, var(--kg-o) 80%, #000)); filter: blur(2.8px); animation: kg-spin 9s linear infinite; }
+.kg-orb-glass { inset: 0; background: radial-gradient(ellipse 34% 20% at 35% 19%, rgb(255 255 255 / .85), rgb(255 255 255 / 0)), radial-gradient(circle at 50% 100%, rgb(255 255 255 / .28), rgb(255 255 255 / 0) 45%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .5), inset 0 -4px 9px rgb(0 0 0 / .2), 0 4px 10px rgb(0 0 0 / .2); }
 /* 말할 때: 물빛이 빨리 돌고 두 번 크게 숨 쉰 뒤 다시 천천히 숨 쉰다 */
 .kg-orb.kg-talk .kg-orb-liq::before, .kg-orb.kg-talk .kg-orb-halo { animation-duration: 1.6s; }
 .kg-orb.kg-talk { animation: kg-breathe .9s ease-in-out 2, kg-idle 6s ease-in-out 1.8s infinite; }
@@ -47,7 +48,7 @@
 .kg-sec { flex: 1; min-width: 0; font-size: var(--fs-label); font-weight: 700; color: var(--accent); }
 .kg-count { font-size: var(--fs-label); color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .kg-quit { background: none; border: 0; padding: 0 0 0 var(--sp-2); min-height: 36px; color: var(--ink-2); font: inherit; font-size: var(--fs-label); cursor: pointer; }
-.kg-text { margin: 0; font-size: 1.125em; line-height: 1.6; word-break: keep-all; min-height: 4.8em; }   /* 세 줄 자리를 늘 비워 둔다: 글 길이에 따라 판이 커졌다 작아졌다 하지 않게 */
+.kg-text { margin: 0; padding-left: 58px; font-size: 1.125em; line-height: 1.6; word-break: keep-all; min-height: 4.8em; }   /* 세 줄 자리를 늘 비워 둔다: 글 길이에 따라 판이 커졌다 작아졌다 하지 않게 */
 .kg-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .kg-act { display: flex; gap: var(--sp-2); align-items: center; }
 .kg-prev { flex: none; width: 56px; min-height: 56px; border-radius: var(--r-lg); border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 70%, transparent); color: var(--ink-2); font: inherit; font-size: 1.4em; line-height: 1; cursor: pointer; }
@@ -55,7 +56,7 @@
 .kg-go { flex: 1; min-height: 56px; border-radius: var(--r-lg); border: 0; background: var(--accent); color: var(--on-accent); font: inherit; font-size: 1.125em; font-weight: 700; cursor: pointer; }
 .kg-go.kg-soft { background: none; color: var(--ink-2); font-weight: 500; flex: none; padding: 0 var(--sp-3); }
 /* 알림 판(nudge): 세 줄 자리를 비워 두지 않고 글 길이만큼, 그림 칸은 글 아래 */
-.kg-nudge .kg-text { min-height: 0; }
+.kg-nudge .kg-text { min-height: 50px; }   /* 한 줄이어도 방울이 아래 단추에 닿지 않게 */
 .kg-extra { margin: var(--sp-2) 0 var(--sp-1); }
 .kg-bubble button:focus-visible { outline: 3px solid var(--accent-mid); outline-offset: 2px; }
 /* 방울이 대신 누를 때 비춘 단추 위에 톡 번지는 동그라미 */
@@ -68,6 +69,6 @@
 .kg-bubble.kg-bar { left: 8px !important; top: calc(env(safe-area-inset-top, 0px) + 8px) !important; width: calc(100% - 16px) !important; min-height: 54px; flex-direction: row; align-items: center; gap: 10px; padding: 6px 8px 6px 14px; border-radius: 14px; max-height: none; will-change: transform; }
 .kg-bubble.kg-bar .kg-orb, .kg-bubble.kg-bar .kg-bar-p, .kg.kg-typing .kg-edge { display: none; }
 .kg-bubble.kg-bar .kg-in { flex-direction: row; align-items: center; flex: 1; }
-.kg-bubble.kg-bar .kg-text { flex: 1; min-width: 0; min-height: 0; font-size: .95em; line-height: 1.4; }
+.kg-bubble.kg-bar .kg-text { flex: 1; padding-left: 0; min-width: 0; min-height: 0; font-size: .95em; line-height: 1.4; }
 .kg-bubble.kg-bar .kg-act .kg-go { min-height: 40px; padding: 0 1.1em; white-space: nowrap; }
 .kg-arrow { display: none; }
