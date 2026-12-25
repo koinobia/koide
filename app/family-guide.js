@@ -248,6 +248,9 @@ window.FamilyGuide = (() => {
     // 보이는 화면 틀: 값이 바뀔 때만 쓴다(매 프레임 쓰면 휴대폰이 버벅인다)
     const rs = [V.x, V.y, V.w, V.h].map(Math.round).join();
     if (rs !== G.rsig) { G.rsig = rs; Object.assign(G.root.style, { left: V.x + 'px', top: V.y + 'px', width: V.w + 'px', height: V.h + 'px' }); }
+    // 칸이 옆에서 들어오는 동안 휴대폰은 화면 틀(폭과 높이)이 잠깐 커진다. 그때 잰 자리로 판이 아래 메뉴를 덮은 채 머무르지 않게, 폭이 바뀌면 막대 자리를 다시 재고
+    // 걸음에 막 들어온 때면 끌어오기도 다시 한다(키보드와 주소 막대는 폭을 바꾸지 않아 여기 걸리지 않는다, 2026-12-25)
+    if (G.iw !== innerWidth) { if (G.iw && !G.lifted && now - G.born < 1500) G.seen = false; G.iw = innerWidth; G.dock = null; G.psig = ''; }
     G.els = els;
     let state;
     if (!s.target) state = 'center';
@@ -324,6 +327,9 @@ window.FamilyGuide = (() => {
         if (delta > room + 1) {
           if (!G.spacer) { G.spacer = document.createElement('div'); G.spacer.setAttribute('aria-hidden', 'true'); document.body.appendChild(G.spacer); }
           G.spacer.style.height = Math.ceil((parseFloat(G.spacer.style.height) || 0) + delta - room) + 'px';
+          // 화면 틀에 남는 자리가 있으면 빈 자리가 거기에 먹혀 덜 늘어난다: 모자란 만큼 한 번 더
+          const lack = delta - (Math.max(document.documentElement.scrollHeight, document.body.scrollHeight) - innerHeight - scrollY);
+          if (lack > 0) G.spacer.style.height = Math.ceil(parseFloat(G.spacer.style.height) + lack) + 'px';
         }
       }
     }
