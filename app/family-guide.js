@@ -385,8 +385,10 @@ window.FamilyGuide = (() => {
     return { left: (V.w - w) / 2, w, top: bot - h, bot, h };
   }
   const safeB = () => { const p = G.root.querySelector('.kg-safe'); return p ? p.offsetHeight : 0; };   // 아이폰 아래 둥근 모서리 여백(env)
-  // 방울 윗변(방울 그림이 걸친 만큼 더 위). reveal이 비출 곳을 이보다 위로 끌어온다
-  function dockTop(V, B) { const d = dockBox(V, B || bars(V)); return d.top - 30; }
+  // 판 윗변. reveal이 비출 곳을 이보다 위로 끌어온다(방울이 판 안에 있어 따로 뺄 것이 없다, 2026-12-25)
+  function dockTop(V, B) { return dockBox(V, B || bars(V)).top; }
+  // 방울은 늘 글 첫 줄 옆(제목 줄이 없는 판, 큰 글씨에서도)
+  const orbBeside = () => { const t = G.inner.querySelector('.kg-text'); if (t) G.orb.style.top = t.offsetTop + 'px'; };
   // 떠 있는 창(아래에서 올라온 창 등) 안을 비추는데 방울과 겹치면 그 창을 방울 위로 들어 올린다(걸음을 옮기면 되돌린다)
   function lift(els, V) {
     let t = 1e9, b = -1e9; els.forEach(e => { const q = e.getBoundingClientRect(); t = Math.min(t, q.top - V.y); b = Math.max(b, q.bottom - V.y); });
@@ -403,7 +405,7 @@ window.FamilyGuide = (() => {
   function place(h, V) {
     const psig = [h ? [h.left, h.top, h.width, h.height].map(Math.round).join() : '-', Math.round(V.w), Math.round(V.h), G.bsig, G.bubble.offsetHeight].join('|');
     if (psig === G.psig) return;
-    G.psig = psig;
+    G.psig = psig; orbBeside();
     const b = G.bubble, B = G.dock || (G.dock = bars(V)), d = dockBox(V, B);
     G.arrow.hidden = true;
     // 방울은 늘 이 한 자리에 있다(비춘 곳을 따라 위로 피하지 않는다: 화면이 끌려 올라가는 사이 위아래로 튀어 보였다, 2026-12-15 사용자). 비출 곳은 reveal·lift가 방울 위로 끌어온다
@@ -423,6 +425,7 @@ window.FamilyGuide = (() => {
   function say(box, text, live) {
     clearInterval(G.typer);
     const vis = box.querySelector('.kg-say'), sr = box.querySelector('.kg-sr');
+    orbBeside();
     const emo = EMO.test(text);
     if (sr) sr.textContent = emo ? noEmo(text) : text;
     if (!vis) return;
