@@ -1859,7 +1859,8 @@ try { const p = JSON.parse(localStorage.getItem('koide-pref') || '{}'), d = docu
         // ① 써 보기: 글 칸은 비추지 않는다(직접 쓰지 않으니 키보드가 열리지 않는다)
         { mode: 'tap', target: () => tabBtn('mine'), text: '여기서 기도제목을 써요. 내 기도로 가 볼게요.' },
         { mode: 'tap', target: () => [$('#add-t'), $('[data-act=split]')], inert: () => $('#add-t'), wait: onMine,
-          before: () => { if (TUT && ev && !ev.sample) { S.draft = tutorialSampleText(); S.preview = null; ev.sample = true; render(); } },
+          // 예시 글은 칸에도 같이 넣는다: 다시 그릴 때(draw) 칸에 있던 빈 글을 도로 읽어서 예시가 지워지고 이 걸음에서 멈췄다(2026-12-25)
+          before: () => { if (TUT && ev && !ev.sample) { S.draft = tutorialSampleText(); const at = $('#add-t'); if (at) at.value = S.draft; S.preview = null; ev.sample = true; render(); } },
           skip: () => !!S.preview, done: () => !!S.preview,
           text: '예시를 넣어 두었어요. 대상별로 정리해 볼게요.' },
         { mode: 'tap', target: () => $('.preview'), press: () => $('.preview [data-act=addparts]'), wait: () => S.tab === 'mine' && S.preview, done: () => ev.added, back: () => !S.preview && !ev.added,
